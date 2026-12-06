@@ -137,6 +137,9 @@ nix flake check    # reproducible CI (includes templ generate in preBuild)
 > diagnostics). The 4 "bloop" warnings from the 2026-09-28 pass (b.N bench
 > loops, unnamed benchmark sizes) are CLOSED; no open gopls findings.
 
+- Plain `buildflow` is the canonical gate (`--dry-run --verbose` first); never overlap two
+  full BuildFlow runs (SQLITE_BUSY on every checkpoint).
+
 ### CI Architecture
 
 Nine GitHub workflows; six are gates, three are automation (auto-tag, deploy-site,
