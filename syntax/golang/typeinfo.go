@@ -226,7 +226,16 @@ func loadModuleTypeAware(
 				continue
 			}
 
-			filename := pkg.Fset.File(syntaxFile.Pos()).Name()
+			// A packageless file (doc-comment-only, empty, or unparseable
+			// before the package clause) yields an ast.File whose Pos() is
+			// NoPos; Fset.File returns nil for it and there is no type
+			// information to harvest, so skip rather than dereference.
+			tokFile := pkg.Fset.File(syntaxFile.Pos())
+			if tokFile == nil {
+				continue
+			}
+
+			filename := tokFile.Name()
 
 			absName, err := filepath.Abs(filename)
 			if err != nil {
