@@ -13,6 +13,36 @@ import (
 	"github.com/LarsArtmann/art-dupl/syntax"
 )
 
+// TestTypeAware_PackagelessFileDoesNotPanic pins the go-appkit crash: a .go
+// file with no package clause (doc-comment-only docs file, consumer snippet)
+// parses to an ast.File whose Pos() is NoPos, so Fset.File returns nil and a
+// bare .Name() dereference panics. The loader must skip the file instead.
+func TestTypeAware_PackagelessFileDoesNotPanic(t *testing.T) {
+	t.Parallel()
+
+	dir := t.TempDir()
+	writeFile(t, filepath.Join(dir, "go.mod"), "module fixture\n\ngo 1.27\n")
+
+	validPath := filepath.Join(dir, "valid.go")
+	writeFile(t, validPath, "package fixture\n\nfunc Valid() int { return 1 }\n")
+
+	junkPath := filepath.Join(dir, "docs.go")
+	writeFile(t, junkPath, "// Package docs comment only, no package clause.\n")
+
+	typeData, err := LoadTypeAwareData(context.Background(), []string{validPath, junkPath}, false)
+	if err != nil {
+		t.Fatalf("LoadTypeAwareData failed: %v", err)
+	}
+
+	if typeData.LookupPreloaded(junkPath) != nil {
+		t.Error("packageless file must not appear in type data")
+	}
+
+	if typeData.LookupPreloaded(validPath) == nil {
+		t.Error("valid sibling file must still be loaded")
+	}
+}
+
 // writeFile writes content to path, creating parent dirs.
 func writeFile(t *testing.T, path, content string) {
 	t.Helper()
