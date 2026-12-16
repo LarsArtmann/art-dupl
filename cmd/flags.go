@@ -164,6 +164,9 @@ func AddFlags(rootCmd *cobra.Command) {
 		String("html-out", "", "write HTML report to this file instead of stdout (use with --html); when stdout is a terminal, the report auto-writes to art-dupl-report.html with a notice")
 
 	rootCmd.Flags().
+		String("json-out", "", "also write the machine-readable JSON document to this file, rendered from the SAME analysis (no second scan); works alongside any primary output format, e.g. --html --json-out triage.json")
+
+	rootCmd.Flags().
 		Bool("list-patterns", false, "list all actionability pattern labels and exit")
 
 	rootCmd.Flags().

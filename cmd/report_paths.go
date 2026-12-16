@@ -1,0 +1,206 @@
+package cmd
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+
+	"github.com/LarsArtmann/art-dupl/config"
+	duplerrors "github.com/LarsArtmann/art-dupl/errors"
+	"github.com/LarsArtmann/art-dupl/job"
+	"github.com/LarsArtmann/art-dupl/syntax"
+	"github.com/spf13/cobra"
+)
+
+// matchesBufferHint sizes the initial buffer of a drained match stream. Real
+// trees land in the low hundreds of clone groups, so 64 avoids a chain of
+// small regrowths without reserving memory a clean codebase never uses.
+const matchesBufferHint = 64
+
+// jsonOutTarget reads the --json-out destination, or "" when the flag is unset.
+func jsonOutTarget(cmd *cobra.Command) string {
+	target, _ := cmd.Flags().GetString("json-out")
+
+	return target
+}
+
+// validateJSONOutTarget rejects --json-out combinations that would silently
+// drop the file the flag names: modes that never run the standard analysis
+// (nothing would render the document), a --diff-report run (it renders its own
+// comparison), and a destination shared with the HTML report (the second write
+// would overwrite the first).
+func validateJSONOutTarget(cmd *cobra.Command, format config.OutputFormat) error {
+	target := jsonOutTarget(cmd)
+
+	if target == "" {
+		return nil
+	}
+
+	modes := []struct {
+		flag    string
+		instead string
+	}{
+		{flag: "all", instead: "writes every format into --output-dir"},
+		{flag: "dump-tokens", instead: "dumps the serialized token stream instead of running detection"},
+		{flag: "list-patterns", instead: "prints the actionability pattern labels instead of running detection"},
+		{flag: "recommend-threshold", instead: "prints a threshold recommendation instead of running detection"},
+	}
+
+	for _, mode := range modes {
+		enabled, _ := cmd.Flags().GetBool(mode.flag)
+		if !enabled {
+			continue
+		}
+
+		return duplerrors.NewValidationError(
+			fmt.Sprintf(
+				"--json-out cannot be combined with --%s, which %s, so nothing would render the JSON document; drop one of the two flags",
+				mode.flag,
+				mode.instead,
+			),
+			nil,
+		)
+	}
+
+	if baselinePath, _ := cmd.Flags().GetString("diff-report"); baselinePath != "" {
+		return duplerrors.NewValidationError(
+			"--json-out cannot be combined with --diff-report, which renders its own comparison report; drop one of the two flags",
+			nil,
+		)
+	}
+
+	htmlOut, _ := cmd.Flags().GetString("html-out")
+	if htmlOut != "" && sameReportPath(target, htmlOut) {
+		return duplerrors.NewValidationError(
+			fmt.Sprintf(
+				"--json-out and --html-out both point at %s, so the second write would overwrite the first; give --json-out its own file",
+				target,
+			),
+			nil,
+		)
+	}
+
+	// With --html and no --html-out, a terminal stdout makes the report
+	// auto-write to defaultHTMLReportPath; a sidecar on that same path would be
+	// replaced by the report (or replace it).
+	if format == config.OutputFormatHTML && htmlOut == "" && sameReportPath(target, defaultHTMLReportPath) {
+		return duplerrors.NewValidationError(
+			fmt.Sprintf(
+				"--json-out %s collides with the HTML report path used when stdout is a terminal; name a different file (e.g. --json-out triage.json)",
+				target,
+			),
+			nil,
+		)
+	}
+
+	return nil
+}
+
+// sameReportPath reports whether two report destinations name the same file,
+// comparing absolute paths so "./triage.json" and "triage.json" collide.
+func sameReportPath(a, b string) bool {
+	absA, errA := filepath.Abs(a)
+	absB, errB := filepath.Abs(b)
+
+	if errA != nil || errB != nil {
+		return filepath.Clean(a) == filepath.Clean(b)
+	}
+
+	return absA == absB
+}
+
+// drainMatches buffers the detector's match stream so a single analysis can
+// feed a second render target (--json-out). The match channel is the only part
+// of the pipeline that cannot be replayed; everything downstream of it can.
+func drainMatches(ctx context.Context, matches <-chan syntax.Match) ([]syntax.Match, error) {
+	buffered := make([]syntax.Match, 0, matchesBufferHint)
+
+	for {
+		select {
+		case match, ok := <-matches:
+			if !ok {
+				return buffered, nil
+			}
+
+			buffered = append(buffered, match)
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+	}
+}
+
+// replayMatches re-feeds a buffered match set through the channel shape
+// printDupls consumes, so every renderer sees the same analysis result.
+func replayMatches(ctx context.Context, matches []syntax.Match) <-chan syntax.Match {
+	out := make(chan syntax.Match)
+
+	go func() {
+		defer close(out)
+
+		for _, match := range matches {
+			select {
+			case out <- match:
+			case <-ctx.Done():
+				return
+			}
+		}
+	}()
+
+	return out
+}
+
+// writeJSONOut renders the document --json-out names from the run's single
+// match set. It delegates to writeFormatFile, the same one-analysis renderer
+// `--all` uses, so the sidecar matches what a `--json` run emits for the same
+// matches, suppression, and sort order.
+func writeJSONOut(
+	ctx context.Context,
+	cfg *config.Config,
+	target string,
+	matches []syntax.Match,
+	parseStats job.ParseStats,
+	sortBy string,
+	suppression SuppressionConfig,
+	stderr io.Writer,
+) error {
+	err := ensureParentDir(target)
+	if err != nil {
+		return err
+	}
+
+	err = writeFormatFile(
+		ctx,
+		cfg,
+		matches,
+		parseStats,
+		config.OutputFormatJSON,
+		target,
+		config.SortCriteria(sortBy),
+		detectionMethodsToString(cfg.DetectionMethods),
+		suppression,
+		stderr,
+	)
+	if err != nil {
+		return duplerrors.Wrap(err, duplerrors.IOError, "--json-out file "+target)
+	}
+
+	return nil
+}
+
+// ensureParentDir creates the directory chain a report file needs; a bare
+// filename in the working directory needs nothing.
+func ensureParentDir(path string) error {
+	dir := filepath.Dir(path)
+	if dir == "" || dir == "." {
+		return nil
+	}
+
+	err := os.MkdirAll(dir, 0o750)
+	if err != nil {
+		return duplerrors.Wrap(err, duplerrors.IOError, "creating report directory "+dir)
+	}
+
+	return nil
+}
