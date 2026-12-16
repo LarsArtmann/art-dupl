@@ -171,3 +171,13 @@ Nothing landed broken: exit 0, no source edits, no commits by me, gates green at
 - `~/.cache/art-dupl-k8s/run.err` — progress + combined-mode note + stage timing
 - `~/.cache/art-dupl-k8s/art-dupl` — binary, v0.10.0-37-g996ea5d0 (built from `996ea5d0`)
 - `~/.cache/art-dupl-k8s/kubernetes` — shallow clone, HEAD `b63bb470`
+
+## Errata (2026-12-16, added after source verification while filing the issues)
+
+1. **The print stage is not formatting cost.** "print 45m = 26%" and "text previews read file content" above are wrong. `executeAnalysis` returns right after spawning the search goroutine (`cmd/run_analysis.go:496-500`), `duplChan` is unbuffered (`:509`), and the print row spans the whole drain (`cmd/run_flags.go:218-232`): it is search wait plus formatting, in unknown proportion. Filed as art-dupl#17.
+2. **Marker-less generated files: 67, not ~300.** The 300 figure matched `defaults.go`/`conversion.go`/`register.go` names that are hand-written in kubeadm. Census at `b63bb470`: `deepcopy.go` 6/6 marker-less, `*_swagger_doc_generated.go` 61/61 marker-less, `zz_generated*.go` 1,249/1,249 marked; `openapi.go` (6) is hand-written test support. k8s's `hack/boilerplate/boilerplate.generatego.txt` is license-only. Filed as gogenfilter#104.
+3. **Modules: 41 `go.mod` roots** (37 under `staging/`), not "~30 staging modules". The loop that loads them is sequential (`syntax/golang/typeinfo.go:129-137`) — filed as art-dupl#16.
+4. Dual output was already tracked as art-dupl#15 (`--json-out FILE`); the k8s data point went in as a comment, not a new issue.
+5. Considered and NOT filed: "CLI filters 6 generated categories, the provider filters all". The CLI's `FilterGeneric` catch-all (`cmd/run_analysis.go:342`) catches every marked file, so the clone sets do not diverge.
+
+Filed from this report: art-dupl#16, #17, #18 (session-start script), #19 (scanned-tree provenance), #20 (k8s scale corpus); gogenfilter#104. Drafts: `docs/drafts/2026-12-16_*.md`.
