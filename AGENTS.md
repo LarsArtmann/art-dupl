@@ -311,6 +311,20 @@ only a `nix build`/`nix flake check` surfaces it.
   `--simple-json` emitted byte-identical full JSON (dead `OutputSimpleJSON`) — the documented impact-score shape
   never reached the CLI (pin: `TestSimpleJSONFormatEmitsImpactArray`). Adding a format that shares a printer must
   add its document branch here, not a second printer.
+- **`--json-out FILE` is a second render target, never a second scan** (2026-12-16, issue #15): `--html` puts the
+  human report on stdout and nothing machine-readable, so triage used to re-pay the whole analysis with `--json`
+  (54.6 s / 771 MB on a 301-file tree). `runStandardAnalysis` now drains the match channel once
+  (`cmd/report_paths.go::drainMatches`) and replays it (`replayMatches`) to the primary printer AND to
+  `writeJSONOut`, which delegates to the SAME `writeFormatFile` `--all` uses — so the sidecar equals a plain
+  `--json` document for the same matches/suppression/sort (pinned by `TestJSONOutSharesOneAnalysis`, which also
+  asserts every sidecar `anchor_id` exists in the HTML report from the same run). Contract points: the flag is
+  root-only and read from cobra (like `--html-out`, no `config.Config` field); it creates missing parent dirs;
+  and `validateJSONOutTarget` REJECTS the combinations that would silently drop the file (`--all`,
+  `--dump-tokens`, `--list-patterns`, `--recommend-threshold`, `--diff-report`) or clobber the HTML report
+  (same path as `--html-out`, or `defaultHTMLReportPath` under `--html`) — never turn those into silent no-ops.
+  `-a` output is unchanged by this (only the previously-ignored `--rich-text`/`--explain` setters were added to
+  `writeFormatFile`); note `-a` itself is not byte-deterministic across identical runs (size-tie group order),
+  so compare hash SETS, not bytes, when checking it.
 - **`check --json` emits a document** (2026-11-06): the JSON document is produced by `JSONPrinter.OutputJSON`, which
   only the main analysis path called — so `check --json` printed **nothing at all**. `runCheck` now calls
   `handleJSONOutput` (plus `setJSONPrinterFilesCount`, otherwise `files_analyzed` is 0) and `JSONPrinter` implements
