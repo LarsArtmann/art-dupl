@@ -89,6 +89,29 @@ report's deep-link anchor for the same group, so cross-format links (issue
 references, dashboards) stay valid regardless of sort order. The minimal
 `--simple-json` and `--plumbing` outputs deliberately omit it.
 
+#### Human Report Plus Machine-Readable List (One Scan)
+
+`--json-out <file>` writes the JSON document as a second render target from the
+**same analysis** as the primary format, so a triage list never costs a second
+scan of the tree:
+
+```bash
+# HTML for the human, JSON for triage — one crawl, one detection pass
+./art-dupl --html --json-out triage.json -t 1 --type-aware ./src
+
+# Also works when the primary format is text
+./art-dupl --json-out triage.json -t 5 ./src
+```
+
+`--json-out` renders exactly what `--json` alone would for the same matches,
+suppression settings, and `--sort` order (same `clone_groups[].hash` set, same
+`anchor_id` values the HTML report deep-links to). It creates missing parent
+directories, mirroring `--html-out`. It cannot be combined with modes that
+never render clone groups (`--all`, `--dump-tokens`, `--list-patterns`,
+`--recommend-threshold`, `--diff-report`), and it refuses a path that collides
+with `--html-out` (or with the terminal HTML report path), so one write never
+overwrites the other.
+
 ### 3. Analyzing Specific Code
 
 #### Target Directories
@@ -834,6 +857,19 @@ art-dupl --html-out report.html --quiet ./src
 
 # Clone groups have stable IDs for deep-linking
 # Open report.html#group-a1b2c3d4 to jump directly to a group
+```
+
+## JSON Document to File
+
+`--json-out <file>` writes the JSON document alongside any primary format, from
+the same analysis:
+
+```bash
+# Human report on stdout, triage list in a file, one scan
+art-dupl --html --json-out triage.json ./src
+
+# Text output plus the machine-readable list
+art-dupl --json-out triage.json -t 5 ./src
 ```
 
 ## Output Interpretation
