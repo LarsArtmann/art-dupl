@@ -13,6 +13,7 @@ import (
 	"github.com/LarsArtmann/art-dupl/internal/utils"
 	"github.com/LarsArtmann/art-dupl/printer"
 	"github.com/LarsArtmann/art-dupl/printer/actionability"
+	"github.com/LarsArtmann/art-dupl/syntax"
 	"github.com/charmbracelet/x/term"
 	"github.com/spf13/cobra"
 )
@@ -91,6 +92,11 @@ func runCmd(cmd *cobra.Command, args []string) error {
 	}
 
 	mergedConfig.OutputFormat = parseOutputFormat(cmd)
+
+	err = validateJSONOutTarget(cmd, mergedConfig.OutputFormat)
+	if err != nil {
+		return err
+	}
 
 	err = config.ValidateConfig(mergedConfig)
 	if err != nil {
@@ -177,6 +183,26 @@ func runStandardAnalysis(
 		return ctx.Err()
 	}
 
+	// A second render target (--json-out) needs the match stream once more, so
+	// the single analysis is buffered and replayed instead of re-run: the
+	// crawl and detection phases are the expensive part, not rendering.
+	jsonOut := jsonOutTarget(cmd)
+
+	var matches []syntax.Match
+
+	matchStream := (<-chan syntax.Match)(duplChan)
+
+	if jsonOut != "" {
+		matches, err = drainMatches(ctx, matchStream)
+		if err != nil {
+			// drainMatches only fails on cancellation; surface the bare context
+			// error so the run keeps exit 130 instead of an analysis failure.
+			return err
+		}
+
+		matchStream = replayMatches(ctx, matches)
+	}
+
 	metadata := newReportMetadata(mergedConfig, sortBy)
 
 	out, cleanup, err := openHTMLOutput(cmd, mergedConfig.OutputFormat)
@@ -221,7 +247,7 @@ func runStandardAnalysis(
 		ctx,
 		p,
 		os.ReadFile,
-		duplChan,
+		matchStream,
 		config.SortCriteria(sortBy),
 		mergedConfig.OutputFormat,
 		mergedConfig.Threshold,
@@ -229,6 +255,19 @@ func runStandardAnalysis(
 		mergedConfig.DetectionMode.IsSemantic(),
 		suppression,
 	)
+	if err == nil && jsonOut != "" {
+		err = writeJSONOut(
+			ctx,
+			mergedConfig,
+			jsonOut,
+			matches,
+			parseStats,
+			sortBy,
+			suppression,
+			cmd.ErrOrStderr(),
+		)
+	}
+
 	timing.recordPrintPhase(ctx, printStart)
 
 	if err != nil {
