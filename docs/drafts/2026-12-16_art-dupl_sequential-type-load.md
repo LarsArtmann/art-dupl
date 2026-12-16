@@ -3,8 +3,8 @@
 `--type-aware --suggest-generics` on `kubernetes/kubernetes@b63bb470` (41 `go.mod` roots, 9,668 Go files after filtering), art-dupl `v0.10.0-37-g996ea5d0`:
 
 ```console
-  type-load    2h7m12.887s   wall; go/packages type check (--type-aware/--suggest-generics)
-  total        2h53m56.144s   wall
+type-load    2h7m12.887s   wall; go/packages type check (--type-aware/--suggest-generics)
+total        2h53m56.144s   wall
 ```
 
 74% of the run is the type check. Crawl, parse, serialize and tree-build together take under 4 minutes.

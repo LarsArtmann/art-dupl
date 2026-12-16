@@ -3,15 +3,15 @@
 `--timing` on `kubernetes/kubernetes@b63bb470` (9,668 files, art-dupl `v0.10.0-37-g996ea5d0`, `--sort total-tokens --suggest-generics --type-aware`):
 
 ```console
-  crawl            2.872s   wall; includes back-pressure while feeding parsers
-  parse         1m59.832s   active, summed across workers
-  serialize        2.002s   active
-  tree-build    1m45.779s   active, excludes channel waits
-  type-load    2h7m12.887s   wall; go/packages type check (--type-aware/--suggest-generics)
-  search       1h3m6.619s   wall; includes print back-pressure
-  print        44m52.803s   wall
-  total        2h53m56.144s   wall
-  allocations: 510553627 objects, 137 GiB total, 465 GC cycles, 245.074ms GC pause
+crawl            2.872s   wall; includes back-pressure while feeding parsers
+parse         1m59.832s   active, summed across workers
+serialize        2.002s   active
+tree-build    1m45.779s   active, excludes channel waits
+type-load    2h7m12.887s   wall; go/packages type check (--type-aware/--suggest-generics)
+search       1h3m6.619s   wall; includes print back-pressure
+print        44m52.803s   wall
+total        2h53m56.144s   wall
+allocations: 510553627 objects, 137 GiB total, 465 GC cycles, 245.074ms GC pause
 ```
 
 Three questions this output cannot answer:
@@ -31,8 +31,8 @@ All at d3c3178d.
 `cmd/run_analysis.go:496-500` returns right after spawning the search goroutine, `duplChan` is unbuffered (`:509`), and `cmd/run_flags.go:218-232` stamps the print row from before the drain to after it. So `print` is search wait plus formatting. Its note says `wall` while `search` says `includes print back-pressure` (`cmd/timing.go:76-77`):
 
 ```go
-	job.PhaseSearch:    "wall; includes print back-pressure",
-	job.PhasePrint:     "wall",
+job.PhaseSearch:    "wall; includes print back-pressure",
+job.PhasePrint:     "wall",
 ```
 
 ## Design

@@ -25,17 +25,17 @@ Build gotchas hit (both self-inflicted, ~3 min wasted): `go build .` at repo roo
 
 ## Stage timing (verbatim from `--timing` stderr)
 
-| Stage | Time | Note (from the report itself) |
-|---|---|---|
-| crawl | 2.872s | wall; includes back-pressure while feeding parsers |
-| parse | 1m59.832s | active, summed across workers |
-| serialize | 2.002s | active |
-| tree-build | 1m45.779s | active, excludes channel waits |
-| **type-load** | **2h7m12.887s** | wall; go/packages type check — 74% of total wall |
-| search | 1h3m6.619s | wall; includes print back-pressure |
-| print | 44m52.803s | wall — 26% of total for formatting 664 groups |
-| total | 2h53m56.144s | wall |
-| allocations | 510,553,627 objects, 137 GiB, 465 GC cycles, 245.074ms pause | peak RSS not sampled |
+| Stage         | Time                                                         | Note (from the report itself)                      |
+| ------------- | ------------------------------------------------------------ | -------------------------------------------------- |
+| crawl         | 2.872s                                                       | wall; includes back-pressure while feeding parsers |
+| parse         | 1m59.832s                                                    | active, summed across workers                      |
+| serialize     | 2.002s                                                       | active                                             |
+| tree-build    | 1m45.779s                                                    | active, excludes channel waits                     |
+| **type-load** | **2h7m12.887s**                                              | wall; go/packages type check — 74% of total wall   |
+| search        | 1h3m6.619s                                                   | wall; includes print back-pressure                 |
+| print         | 44m52.803s                                                   | wall — 26% of total for formatting 664 groups      |
+| total         | 2h53m56.144s                                                 | wall                                               |
+| allocations   | 510,553,627 objects, 137 GiB, 465 GC cycles, 245.074ms pause | peak RSS not sampled                               |
 
 type-load + search + print ≈ 3h55m > 2h54m total: print ran under search via back-pressure (the stage note says so explicitly). Type-load is sequential wall time; staging modules' go/packages loads also download module-cache deps over the network (not separately measured).
 
@@ -46,20 +46,20 @@ type-load + search + print ≈ 3h55m > 2h54m total: print ran under search via b
 - Shown-group member paths: staging 713, pkg 497, test 180, cmd 46, plugin 23, hack 5, third_party 2 (awk bucket of `run.log`).
 - Top groups (block order = `--sort total-tokens` desc; `N` = instance count):
 
-| N | First member (rel. to repo root) | Generics hint |
-|---|---|---|
-| 2 | test/e2e_node/criproxy/proxy_runtime_service.go (38-676) | yes — types identical after rename, so plain Type-2 too |
-| 3 | staging/…/dynamic-resource-allocation/structured/internal/experimental/pools_experimental.go (167-565) | yes — 142 type diffs, over-engineering veto |
-| 2 | staging/…/internal/experimental/allocator_experimental.go (851-1641) | yes — 337 type diffs, over-engineering veto |
-| 2 | pkg/apis/core/types.go (3043-3300) ↔ staging/k8s.io/api/core/v1/types.go | no |
-| 2 | pkg/apis/core/types.go (374-1001) ↔ staging api/core/v1 | no |
-| 2 | staging/…/apiextensions-api/…/v1/marshal.go ↔ v1beta1 | yes — 76 type diffs |
-| 2 | cmd/kubeadm/…/v1/defaults.go ↔ v1beta4/defaults.go | yes — 112 type diffs |
-| 2 | staging/…/internal/experimental/pools_experimental.go (36-565) ↔ incubating | yes — 88 type diffs, over-engineering veto |
-| 2 | staging/k8s.io/api/resource/v1/types.go ↔ v1beta2 | no |
-| 4 | staging/…/apiserver/…/matching_test.go + webhook_test.go (4×) | no |
-| 2 | staging/…/internal/incubating/consumable_capacity.go ↔ stable | yes — 9 type diffs |
-| 2 | staging/k8s.io/api/flowcontrol/v1beta1/types.go ↔ v1beta2 | no |
+| N | First member (rel. to repo root)                                                                       | Generics hint                                           |
+| - | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| 2 | test/e2e_node/criproxy/proxy_runtime_service.go (38-676)                                               | yes — types identical after rename, so plain Type-2 too |
+| 3 | staging/…/dynamic-resource-allocation/structured/internal/experimental/pools_experimental.go (167-565) | yes — 142 type diffs, over-engineering veto             |
+| 2 | staging/…/internal/experimental/allocator_experimental.go (851-1641)                                   | yes — 337 type diffs, over-engineering veto             |
+| 2 | pkg/apis/core/types.go (3043-3300) ↔ staging/k8s.io/api/core/v1/types.go                               | no                                                      |
+| 2 | pkg/apis/core/types.go (374-1001) ↔ staging api/core/v1                                                | no                                                      |
+| 2 | staging/…/apiextensions-api/…/v1/marshal.go ↔ v1beta1                                                  | yes — 76 type diffs                                     |
+| 2 | cmd/kubeadm/…/v1/defaults.go ↔ v1beta4/defaults.go                                                     | yes — 112 type diffs                                    |
+| 2 | staging/…/internal/experimental/pools_experimental.go (36-565) ↔ incubating                            | yes — 88 type diffs, over-engineering veto              |
+| 2 | staging/k8s.io/api/resource/v1/types.go ↔ v1beta2                                                      | no                                                      |
+| 4 | staging/…/apiserver/…/matching_test.go + webhook_test.go (4×)                                          | no                                                      |
+| 2 | staging/…/internal/incubating/consumable_capacity.go ↔ stable                                          | yes — 9 type diffs                                      |
+| 2 | staging/k8s.io/api/flowcontrol/v1beta1/types.go ↔ v1beta2                                              | no                                                      |
 
 The ranking is dominated by k8s's structural reality: versioned-API copies (v1/v1beta1/v1beta2/v1alpha3), the internal→versioned scheme mirror (`pkg/apis/core` ↔ `staging/k8s.io/api/core/v1`), DRA's experimental/incubating/stable triplets, kubeadm per-apiVersion defaults, and e2e_node vs e2e_node_windows criproxy twins.
 

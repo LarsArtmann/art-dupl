@@ -13,7 +13,7 @@ Detected 2046 clone groups, 664 shown (363 non-actionable, 1019 filtered suppres
 `printer/text.go:75` (d3c3178d):
 
 ```go
-	return fmt.Sprintf(" [art-dupl %s]", p.versionFooter)
+return fmt.Sprintf(" [art-dupl %s]", p.versionFooter)
 ```
 
 `cmd/baseline_identity.go:52` — `analyzerIdentity` describes the analyzer only. ADR-0029 scoped it that way on purpose (the binary must not gate compatibility); the scanned tree was not part of it.
