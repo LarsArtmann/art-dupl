@@ -1,0 +1,795 @@
+# Plan: every update LarsArtmann/art-dupl needs (2026-12-17)
+
+**Date:** 2026-12-17 00:09 CET
+**Repo pin:** `d305ed76` on `fork` (1 ahead of `origin/fork` when planning started). Latest release `v0.10.0` is 64 commits behind HEAD.
+**Inputs:** GitHub issues #15 (closed today) and #16–#20 (open), gogenfilter#104 (shipped upstream as v3.8.0, not adopted here yet), `TODO_LIST.md`, `ROADMAP.md`, `FEATURES.md`, the three most recent status reports, CI/dependency/hook facts.
+
+## Scope line — what this plan verified, and what it did not
+
+**Verified by command in the planning session:** branch state (`git status -sb`, `git rev-list`), issue states (`gh issue list/view`), `core.hooksPath` unset, jsonv2gate green (`go test -count=1 ./internal/jsonv2gate/`), two live BuildFlow pipelines (`pgrep`), the red CI run and its cause (`gh run view 49755260806 --log-failed`: five `gosec G602` findings), the CHANGELOG gap (`grep`: no entry for the type-aware panic fix), `date`.
+
+**Delegated to four read-only subagents and not re-read by me:** the backlog digest (TODO_LIST 39 open rows, ROADMAP ideas, FEATURES non-DONE rows), the open items of the three most recent status reports, the infra/CI/dependency/release facts (CI history, `go list -m -u all`, upstream drift, nix, hooks, website), and the #15 / gogenfilter#104 touch points. Their numbers are quoted below with the source named; a number that decides a task should be re-checked when that task starts.
+
+**Not verified:** whether each G602 site is a real bounds bug or a provably safe index (read at execution, A1.2); the dated-live-report count that the cadence gate computes (`docs-gates cadence .`, A14.0); whether gogenfilter `master` equals the `v3.8.0` tag commit; the size of most "rest" tasks (estimated, not measured).
+
+## 1. Facts the ranking rests on
+
+| #   | Fact                                                                                                                                                                                                                                                                       | Evidence                                                                               | Source                                 |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------- |
+| F1  | **CI is red on `fork`**: the `CI` workflow fails in `Nix Flake Check`, `art-dupl-lint.drv`, with five `gosec G602 slice index out of range` findings: `pkg/artdupl/detector_conversion.go:70,108,110,115`, `printer/diff.go:273`                                           | run `49755260806`, 2026-12-16; sandbox golangci-lint 2.16.0                            | personally verified                    |
+| F2  | `[Unreleased]` holds one entry (`--json-out`, #15). The type-aware SIGSEGV fix on packageless files and the go-line pin restore from the 2026-12-16 02:54 session have **no CHANGELOG entry**                                                                              | `grep -i 'packageless\|SIGSEGV' CHANGELOG.md` → 0 hits; Unreleased section is 13 lines | personally verified                    |
+| F3  | gogenfilter **v3.8.0 is tagged** with the #104 fix: `FilterDeepcopy` matches marker-less `deepcopy.go` by content signature, new `FilterSwaggerDoc`. **Consumers that enumerate generators explicitly must opt in**                                                        | gogenfilter CHANGELOG `[v3.8.0] — 2026-12-16`; `git ls-remote --tags`                  | touch-point read                       |
+| F4  | art-dupl pins gogenfilter v3.7.0 (`go.mod:83`, `flake.nix:15`) and `setupFilter` enables exactly six categories (`cmd/run_analysis.go:336-343`), so a plain version bump changes nothing for CLI users                                                                     | source read                                                                            | touch-point read                       |
+| F5  | 11 direct dependencies have updates: gogenfilter, templ v0.3.1070→v0.3.1118, lipgloss/v2 v2.0.6→v2.1.1, ginkgo, gomega, go-diff, pflag, xxh3 v1.1.0→v1.2.1, x/sync, x/tools; `fang v1` is deprecated (v1.0.1 is the last release)                                          | `go list -m -u all`                                                                    | infra read                             |
+| F6  | `core.hooksPath` is unset at every level: git runs the untracked BuildFlow `.git/hooks/pre-commit`, and the tracked `.githooks/pre-commit` (the jsonv2 recurrence blocker) never executes. The tracked hook's header still claims a global hooksPath                       | `git config --list --show-origin` → no match                                           | infra read + my own `git config --get` |
+| F7  | `docs/status/` holds 48 top-level files (561 archived); the README "Recent Reports" table lists 7 and omits everything after 2026-11-06                                                                                                                                    | `ls docs/status/*.md \| wc -l` → 48                                                    | infra read + status read               |
+| F8  | Living docs carry stale claims: FEATURES header says v0.9.0 (v0.10.0 shipped 2026-11-23), a truncated table row at `FEATURES.md:208`, provider row lacks `DetectV2`, TODO_LIST/ROADMAP stamps predate their content, README's output table lacks `--json-out`/`--html-out` | backlog digest §E, touch-point read                                                    | delegated                              |
+| F9  | Two cadences are overdue since 2026-12-14: the monthly self-scan and the monthly docs-health pass                                                                                                                                                                          | `AGENTS.md` cadence notes; TODO_LIST rows 50 and 127                                   | delegated                              |
+| F10 | 39 open actionable TODO rows, of which 14 wait on an owner decision; 7 parked; 5 deferred by design                                                                                                                                                                        | TODO_LIST digest                                                                       | delegated                              |
+| F11 | Release pipeline fix never exercised: the only `Release` run (v0.10.0) failed on the nix pipe; `skip_upload: true` landed afterwards                                                                                                                                       | run `45355769903`; `.goreleaser.yaml:171-183`                                          | infra read                             |
+| F12 | Latent defects without tests: `-a` never asserts `report.csv`/SARIF (issue #15's probe saw a 0-byte CSV); `-a` size-tie ordering is nondeterministic; `--json-out` is root-only                                                                                            | `cmd/cmd_integration_test.go:299-326`; json-out report items 12–15                     | touch-point read                       |
+| F13 | No upstream drift: `fork` is 2792 ahead and 0 behind `upstream/master`                                                                                                                                                                                                     | `git rev-list --left-right --count`                                                    | infra read                             |
+| F14 | Kubernetes-scale run (HEAD `b63bb470`): 2h53m56s wall, type-load 2h7m13s (74%), 41 `go.mod` roots loaded one after another, 67 marker-less generated files                                                                                                                 | `docs/status/2026-12-16_02-56_kubernetes-combined-mode-first-run.md`                   | previous session, measured             |
+
+## 2. Errata — backlog claims that are stale (pareto Step 0)
+
+Read this before trusting `TODO_LIST.md` or `FEATURES.md`; A12 fixes the files.
+
+1. `TODO_LIST.md` row id **"#15"** is the old fleet-audit numbering (filepath.Separator matching), not GitHub #15. GitHub #15 (`--json-out`) is done and closed.
+2. `TODO_LIST.md:3` says "Last Updated 2026-11-23" while nine rows are dated 2026-11-24; `:50` and `:127` pin a 2026-12-14 cadence that has lapsed.
+3. `FEATURES.md:3-4` claims v0.9.0 is the latest release; `:208` is a truncated table row; `:40` describes only v1 `Detect`.
+4. `AGENTS.md` says 15 live reports after the 2026-12-13 archive wave; the directory holds 48 top-level files. The cadence gate counts only DATED reports, so the true number is between the two and must be measured (A14.0).
+5. My own 2026-12-16 report overstated two things, already corrected in its errata: the `print` timing row is search wait plus formatting (not print cost), and the marker-less k8s file count is 67 (not ~300).
+6. `TODO_LIST.md:133` (a struck row) still carries unstruck residual scope ("check every other LarsArtmann repo on Go 1.27 for the json/v2 class") that no open row owns; same pattern at `:118` and `:143`. A12.3 gives them rows.
+7. Not stale, but commonly assumed: the goreleaser nix pipe is intentionally `skip_upload: true` until `LarsArtmann/nur-packages` exists.
+
+## 3. Who gets value from what
+
+| Customer                                                                 | What they feel                                                                           | Plan tasks                |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ------------------------- |
+| CLI users on v0.10.0                                                     | a `--type-aware` crash on packageless files; generated k8s-style files polluting results | A1, A2, A3                |
+| Lars's own dedup audits (`--type-aware --sort total-tokens -t 1 --html`) | one scan instead of two since #15; type-load is nearly all of the wait                   | A7, A8, A9, A11, A28      |
+| Every future session in this repo                                        | stale maps (TODO_LIST/FEATURES), a dead commit gate, a red CI                            | A1, A5, A6, A12, A13, A14 |
+| BuildFlow (provider lane)                                                | already gets the new filters through `FilterAll`; the dupl-gate pin lags                 | A23a                      |
+| The fleet (other LarsArtmann repos)                                      | the gogenfilter fix and the json/v2 class reach them only by sweep                       | A23                       |
+
+## 4. Pareto breakdown
+
+48 macro tasks, about 58 hours. The tiers are nested: each one contains the tier above.
+
+### The 1% that delivers 51% — 1 task, 60 min
+
+**A1 — Make CI green.** Five gosec findings in one lint derivation. While CI is red nothing can be released, `pre-release-check` refuses, and every later task's verification signal is missing. This one task restores the signal every other task is verified against.
+
+### The 4% that delivers 64% — 3 tasks, 4h10
+
+- **A1** (above).
+- **A2 — Adopt gogenfilter v3.8.0 end to end.** The upstream fix exists; without the CLI opt-in it reaches nobody. This is the update the day's work was aimed at.
+- **A3 — Release v0.11.0.** 64 commits are sitting unreleased, including the panic fix and `--json-out`. It is also the first exercise of the fixed release pipeline (F11).
+
+### The 20% that delivers 80% — 11 tasks, 13h35
+
+The three above, plus:
+
+- **A4 — Owner decision packet** (30 min of owner time). 14 TODO rows and three of the tasks below wait on answers that only Lars can give. Cheapest unblock in the repo.
+- **A5 — Restore the pre-commit gate wiring.** The jsonv2 class fired 21 times; its only structural blocker is dead (F6).
+- **A6 — Session-start script** (#18). Turns A1's and A5's lessons into something that runs, instead of prose two sessions skipped in one day.
+- **A7 — `--timing` tells the truth** (#17). Per-module rows and the wait/format split are the prerequisite for every speed decision (A8, A9, A28).
+- **A10 — Regression hardening for this week's fixes.** Two sessions shipped today and neither closed `-a` CSV/determinism, packageless edge cases, or `--json-out` combos (F12).
+- **A12 — Living-docs truth sync.** FEATURES says v0.9.0; TODO_LIST's map is three weeks stale; AGENTS.md is 506 lines against a 220-line health target (F8, §2).
+- **A13 — Monthly self-scan** and **A14a — Docs-health drain, part 1.** Both cadences lapsed on 2026-12-14 (F7, F9).
+
+### The other 80% of the tasks — the last 20% of the value (37 tasks, about 44 h)
+
+Speed after the measurement (A8, A9, A28), `--json-out` on `check`/`stats` (A11), the archive half of the docs drain (A14b), dependency refresh (A15), provenance (A16), lane alignment (A17), fang v2 (A18), code-structure debt (A19a/b), flake lanes (A20a/b), docs tooling (A21a/b/c), error handling (A22a/b), cross-repo ripple (A23a–d), Windows lane (A24), branch protection (A25), daemon hygiene (A26a–c), overdue reviews (A27a–d), ROADMAP quick wins (A29a–c), website polish (A30a/b), mutation-testing spike (A31). Several of these are high-value but low-urgency, blocked on owners, or belong to other repos; they are sequenced in the graph and table below, not dropped.
+
+## 5. Execution graph
+
+```mermaid
+flowchart LR
+  subgraph T1["1% tier: the unlock"]
+    A1["A1 CI green<br/>5x gosec G602"]
+  end
+  subgraph T4["4% tier: ship it"]
+    A2["A2 gogenfilter v3.8.0<br/>+ CLI opt-in"]
+    A3["A3 release v0.11.0"]
+  end
+  subgraph T20["20% tier: keep it trustworthy"]
+    direction TB
+    A4["A4 owner decision packet"]
+    A5["A5 pre-commit gate wiring"]
+    A6["A6 session-start script"]
+    A7["A7 timing truth"]
+    A10["A10 regression hardening"]
+    A12["A12 living-docs sync"]
+    A13["A13 monthly self-scan"]
+    A14a["A14a docs-health drain 1"]
+  end
+  subgraph SPEED["speed: type-aware wait"]
+    A8["A8 module concurrency"]
+    A9["A9 k8s scale script + sweep"]
+    A28["A28 type-load cache spike"]
+  end
+  subgraph REST["the other 80% of tasks: last 20% of value"]
+    direction TB
+    R1["A11 json-out on check/stats"]
+    R2["A14b archive drain"]
+    R3["A15 dependency refresh"]
+    R4["A16 tree provenance"]
+    R5["A17 lane alignment"]
+    R6["A18 to A31"]
+  end
+  A1 --> A2
+  A2 --> A10
+  A10 --> A3
+  A1 --> R5
+  R5 --> A3
+  A4 --> A5
+  A5 --> A6
+  A1 --> A12
+  A3 --> A14a
+  A14a --> R2
+  A3 --> R1
+  A10 --> R1
+  A3 --> R3
+  R3 --> R6
+  A7 --> A8
+  A8 --> A9
+  A9 --> A28
+  A7 -.-> A3
+  R4 -.-> A3
+```
+
+Three lanes run independently and can be worked in parallel sessions: **ship** (A1 → A2 → A10 → A3), **trust** (A4 → A5 → A6, plus A12, A13, A14), **speed** (A7 → A8 → A9 → A28). A7 and A16 are dashed into the release: nice to have in v0.11.0, not required.
+
+## 6. Macro plan — every update as a 30–100 min task, sorted
+
+Sorted by tier (1% → 4% → 20% → rest), then by execution order inside the tier. `min` is the estimate for the whole task; section 7 splits each into TODOs of at most 12 minutes. Impact and customer value are my judgment (H/M/L); "Needs" names tasks that must land first.
+
+| #    | Task                                                                                                                                                                                                                          | Tier | min | Impact | Cust. value | Needs       | Closes / sources                          |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | --- | ------ | ----------- | ----------- | ----------------------------------------- |
+| A1   | **Make CI green**: fix the five `gosec G602` findings, reproduce in the sandbox toolchain, confirm the newest `CI` run green                                                                                                  | 1%   | 60  | H      | H           | —           | run `49755260806`                         |
+| A2   | **Adopt gogenfilter v3.8.0 end to end**: module + flake rev + vendorHash; enable `FilterDeepcopy`/`FilterSwaggerDoc` in `setupFilter` with two `--include-generated` categories; tests, docs, website; prove on the k8s clone | 4%   | 100 | H      | H           | A1          | gogenfilter#104; k8s report               |
+| A3   | **Release v0.11.0**: CHANGELOG (incl. the missing panic-fix entry), full gate, `nix flake check`, `pre-release-check`, tag, verify proxy/assets, first exercise of the fixed release pipeline                                 | 4%   | 90  | H      | H           | A1, A2, A10 | F2, F11                                   |
+| A4   | **Owner decision packet**: 18 parked questions, one recommendation each, answers recorded in `TODO_LIST.md`                                                                                                                   | 20%  | 30  | H      | M           | —           | §8; TODO_LIST owner rows                  |
+| A5   | **Restore the pre-commit gate wiring**: `core.hooksPath=.githooks` per decision, layering versus BuildFlow's hook, go-line check in the hook, scratch-clone proof                                                             | 20%  | 45  | H      | M           | A4 (Q1)     | AGENTS recurrence #12; TODO G5            |
+| A6   | **`scripts/session-start.sh`**: HEAD pin, fresh jsonv2gate, live BuildFlow check, `.buildflow.yml` check                                                                                                                      | 20%  | 45  | M      | M           | —           | #18                                       |
+| A7   | **`--timing` tells the truth**: per-module type-load rows, progress ticks, print wait/format split, peak memory row                                                                                                           | 20%  | 100 | M      | M           | —           | #17; panic-pin 17–18                      |
+| A10  | **Regression hardening for this week's fixes**: packageless 0-byte + vanished-file cases, nil-guard, skipped-files report, `-a` CSV + determinism, `--json-out` combos                                                        | 20%  | 100 | H      | H           | —           | json-out report 1–6, 14–15; panic-pin 4–7 |
+| A12  | **Living-docs truth sync**: FEATURES header/rows, README output table, TODO_LIST stamp + residual rows + plan rows, ROADMAP stamp, AGENTS.md diet, status README                                                              | 20%  | 100 | M      | H           | —           | §2; F8                                    |
+| A13  | **Monthly self-scan** (overdue since 2026-12-14): run, judge every shown group, append `docs/SELF_CLEAN_LEDGER.md`                                                                                                            | 20%  | 45  | M      | L           | —           | F9                                        |
+| A14a | **Docs-health drain, part 1**: measure the dated-live count, harvest the three recent reports into TODO_LIST (deduped), annotate resolved items inline                                                                        | 20%  | 100 | M      | M           | —           | F7; F9                                    |
+| A14b | **Docs-health drain, part 2**: archive fully-resolved reports (banner + manifest + README), decide the ~29 undated legacy reports, re-run the docs-gates battery                                                              | rest | 100 | M      | M           | A14a        | F7                                        |
+| A11  | **`--json-out` on `check` and `stats`**: shared sidecar helper, baseline split in the sidecar, reject `-`, tests, docs                                                                                                        | rest | 60  | M      | M           | A10         | json-out report 12–13, 17, 23             |
+| A15  | **Dependency refresh** (everything but gogenfilter): templ, lipgloss/v2, ginkgo, gomega, go-diff, pflag, xxh3, x/sync, x/tools, indirect batch; `templ generate`, goldens, alloc-gate, benchstat, vendorHash                  | rest | 100 | M      | M           | A3          | F5                                        |
+| A16  | **Scanned-tree provenance**: `tree <sha>` in footers, optional `tree` field in baselines                                                                                                                                      | rest | 75  | M      | M           | —           | #19                                       |
+| A17  | **CI lane alignment + release-pipeline proof**: one Go-version source for all workflows, `goreleaser check`, snapshot build, `-a` non-empty assertion in CI                                                                   | rest | 45  | M      | M           | A1          | F11; Go `stable` vs `1.27.1`              |
+| A8   | **Module type-load concurrency behind a flag** (default 1 = today): bounded errgroup, merged results, first-error and ctx semantics, SDK mirror, race test                                                                    | rest | 100 | M      | M           | A7          | #16                                       |
+| A9   | **k8s scale script + worker sweep**: `scripts/corpus-scale.sh`, 1/2/4/8 workers on `b63bb470`, benchmark doc, precision sample                                                                                                | rest | 100 | M      | L           | A7, A8      | #16, #20                                  |
+| A28  | **Type-load cache spike**: design note, prototype on a go-appkit-scale tree, ADR draft, go/no-go                                                                                                                              | rest | 100 | M      | M           | A7          | ROADMAP L81–L82; panic-pin 26             |
+| A18  | **fang v1 → v2** (module deprecated): imports, help goldens, docs                                                                                                                                                             | rest | 65  | L      | M           | A15         | TODO_LIST:39                              |
+| A19a | **`cmd/run_suppression.go` carve-out** from the run command file                                                                                                                                                              | rest | 40  | L      | L           | —           | TODO_LIST:41                              |
+| A19b | **file-size-check policy execution** for the top offenders, per the A4 decision                                                                                                                                               | rest | 100 | L      | L           | A4 (Q6)     | TODO_LIST:49                              |
+| A20a | **statix + govet lanes** for `flake.nix`                                                                                                                                                                                      | rest | 80  | L      | L           | —           | TODO_LIST:40                              |
+| A20b | **Small lanes**: bandit INFO exclusion, empty-snapshot guard C, test-flake sandbox-exclusion decision, `-timeout` preflight                                                                                                   | rest | 75  | L      | L           | —           | TODO_LIST:47, 51, 33; panic-pin 11        |
+| A21a | **Harden docs-health batch tools**: anchor-uniqueness abort, `--dry-run`, self-test fixture                                                                                                                                   | rest | 75  | L      | L           | —           | TODO_LIST:44                              |
+| A21b | **check-rows leveling** over the 160 wave-archived files                                                                                                                                                                      | rest | 100 | L      | L           | A14b        | TODO_LIST:43                              |
+| A21c | **docs-gates annotator upstream fixes** (repo: docs-gates)                                                                                                                                                                    | rest | 60  | L      | L           | A4 (Q7)     | TODO_LIST:46                              |
+| A22a | **Error-handling follow-ups**: `capture.go` seams + typing test, bare `fmt.Errorf` production sweep                                                                                                                           | rest | 90  | L      | L           | A4 (Q8)     | erraudit report 3–6                       |
+| A22b | **v2-JSON audit** beyond the jsonv2gate allowlist                                                                                                                                                                             | rest | 45  | L      | L           | —           | panic-pin 35                              |
+| A23a | **BuildFlow dupl-gate bump to v0.11.0 + gogenfilter consumer sweep, part 1** (repo: BuildFlow + 4 repos)                                                                                                                      | rest | 100 | M      | L           | A3          | TODO_LIST:128, 132                        |
+| A23b | **gogenfilter consumer sweep, part 2** (remaining repos)                                                                                                                                                                      | rest | 100 | L      | L           | A23a        | TODO_LIST:132                             |
+| A23c | **Fleet audits**: filepath.Separator fleet audit, packageless `.go` sweep, go-appkit corpus pin                                                                                                                               | rest | 100 | L      | L           | A10         | TODO_LIST:134; panic-pin 19, 30           |
+| A23d | **Installs**: multi-copy sweep across machines, corrected binary into the nix profile (owner-gated)                                                                                                                           | rest | 60  | L      | L           | A4 (Q10)    | TODO_LIST:28, 31                          |
+| A24  | **Windows lane**: confirm the exe-start fix on the windows lane, retire the GOEXPERIMENT env split (G9)                                                                                                                       | rest | 75  | L      | L           | A3          | TODO_LIST:85, 136                         |
+| A25  | **Branch protection + failure notifications** (owner action on GitHub settings; recipe M20)                                                                                                                                   | rest | 45  | M      | L           | A4 (Q11)    | TODO_LIST:135                             |
+| A26a | **`.buildflow.yml` deleter forensics** (it was deleted twice by an unidentified actor)                                                                                                                                        | rest | 50  | M      | L           | —           | AGENTS recurrence #20–#21; panic-pin 32   |
+| A26b | **Pre-commit brick triage** (3 BuildFlow finding classes) + sqlite resume-DB policy doc                                                                                                                                       | rest | 60  | L      | L           | A5          | panic-pin 33; TODO_LIST:48                |
+| A26c | **pma auto-commit blind spot** (repo: pma)                                                                                                                                                                                    | rest | 40  | L      | L           | —           | TODO_LIST:145                             |
+| A27a | **ADR-0029 rollout checks + re-review of the 5 NOT-ADOPTED libs on their flip triggers**                                                                                                                                      | rest | 90  | L      | L           | A15         | panic-pin 41–42                           |
+| A27b | **Linter Pareto re-review** (106 keep verdicts aging)                                                                                                                                                                         | rest | 50  | L      | L           | A15         | panic-pin 49                              |
+| A27c | **Trends-proposal cross-repo cite verification** + appendix amendment                                                                                                                                                         | rest | 75  | L      | L           | A4 (Q12)    | TODO_LIST:29                              |
+| A27d | **Benchmark baseline regen** after the dependency refresh (benchstat doc)                                                                                                                                                     | rest | 50  | M      | L           | A15         | F5; infra read                            |
+| A29a | **ROADMAP quick wins 1**: README before/after example, `scripts/ledger-diff.sh`, `--files` stdin doc                                                                                                                          | rest | 75  | L      | M           | A12         | ROADMAP L76, L84; panic-pin 47            |
+| A29b | **ROADMAP quick wins 2**: suffix-tree micro-benchmark trio + A/B runner                                                                                                                                                       | rest | 65  | L      | L           | A15         | ROADMAP L83                               |
+| A29c | **Performance optimization guide** (`--workers`, `--search-workers`, `--incremental`, `--cache-dir`)                                                                                                                          | rest | 40  | L      | M           | A9          | ROADMAP L113                              |
+| A30a | **Website**: OG image + `og:` meta, sitemap + canonical                                                                                                                                                                       | rest | 50  | L      | L           | —           | ROADMAP L102, L104                        |
+| A30b | **Website**: Lighthouse budgets wired, Dependabot for website deps                                                                                                                                                            | rest | 65  | L      | L           | —           | ROADMAP L103, L106                        |
+| A31  | **Mutation-testing spike** on `suffixtree/`, decide lane or drop                                                                                                                                                              | rest | 100 | L      | L           | —           | ROADMAP L59                               |
+
+Totals: 48 tasks, 3,515 min (about 58.6 h). The 20% tier is 11 tasks and 815 min (13.6 h); the 4% tier is 3 tasks and 250 min.
+
+Not scheduled, by decision (section 9): the ROADMAP's language-support, LSP, watch-mode, UI, suffix-array, winnowing, CFG and ML items, and the trigger-bound rows (toolsdk validation hook G11, `emit-suppressed-accepted` flip, incremental type checking implementation until A28 says go).
+
+## 7. Micro breakdown — every macro task as TODOs of at most 12 minutes
+
+Same order as section 6. "Proof" is what must be true when the row is done; a row without a observable proof is not done. Every code row ends with the package's tests green before the next row starts.
+
+### A1 — Make CI green (60 min)
+
+| #    | micro-TODO                                                                                                                                               | min | proof                                               |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | --------------------------------------------------- |
+| A1.1 | Reproduce in the sandbox toolchain: `nix develop -c golangci-lint run --timeout 5m ./...`                                                                | 8   | the five G602 lines print locally                   |
+| A1.2 | Read the four `pkg/artdupl/detector_conversion.go` sites (70, 108, 110, 115); classify each: real bounds bug or provably safe index                      | 10  | one-line verdict per site, kept for the commit body |
+| A1.3 | Fix the four `detector_conversion.go` sites (guard, or a named bounds helper that makes the limit visible to gosec; `//nolint:gosec` only with a reason) | 10  | `go build ./...` green                              |
+| A1.4 | Fix `printer/diff.go:273` the same way                                                                                                                   | 5   | build green                                         |
+| A1.5 | `go test -count=1 ./pkg/artdupl/ ./printer/`                                                                                                             | 8   | both packages `ok`                                  |
+| A1.6 | Re-run the sandbox lint over the whole tree                                                                                                              | 8   | `0 issues`                                          |
+| A1.7 | Push, then poll workflow-scoped: `gh run list --workflow ci.yml --limit 1` until the newest run is `completed / success`                                 | 10  | newest `CI` run success                             |
+
+### A2 — Adopt gogenfilter v3.8.0 end to end (100 min)
+
+| #     | micro-TODO                                                                                                                                                                                                                                | min | proof                                            |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ------------------------------------------------ |
+| A2.1  | `go get github.com/LarsArtmann/gogenfilter/v3@v3.8.0` + tidy; `flake.nix:15` rev to the v3.8.0 commit; `go build ./...`                                                                                                                   | 6   | builds against v3.8.0                            |
+| A2.2  | `vendorHash = lib.fakeHash`, `nix build .#art-dupl --no-link`, take `got:`                                                                                                                                                                | 12  | the real hash is printed                         |
+| A2.3  | Paste the hash, rebuild; `trash result` if a link appeared                                                                                                                                                                                | 8   | `nix build` succeeds, no `result` link left      |
+| A2.4  | `config.Config`: `IncludeDeepcopy`, `IncludeSwaggerDoc` (json tags, defaults); `cmd/config_builder.go`: two `generatedCategory*` constants, `generatedCategories()`, the switch, the `all` expansion                                      | 10  | `go test ./config/ ./cmd/ -run 'Include          |
+| A2.5  | `setupFilter` (`cmd/run_analysis.go:336-343`): two `filterEntry` rows; `cmd/flags.go:30` help text lists `deepcopy`, `swagger-doc`                                                                                                        | 8   | verbose log names both filters                   |
+| A2.6  | `cmd/util.go`: `newGeneratorIncludes` entries for `ReasonDeepcopy`/`ReasonSwaggerDoc`; `allowsContent` delegates to `IsDeepcopyGenerated`/`IsSwaggerDocGenerated` (the mockgen/stringer pattern at `:196-215`)                            | 12  | override unit test for one category passes       |
+| A2.7  | Tests, part 1: marker-less `deepcopy.go` fixture and a `_swagger_doc_generated.go` fixture get their reasons (next to `TestMarkersMatchGogenfilter`)                                                                                      | 12  | new test green                                   |
+| A2.8  | Tests, part 2: `--include-generated deepcopy`, `swagger-doc`, `all` restore the files; filter stats count the new reasons                                                                                                                 | 8   | new tests green                                  |
+| A2.9  | Docs: README `:122-131`, HOW_TO_USE `:178-196`, FEATURES `:152,375`, `docs/DOMAIN_LANGUAGE.md:40` — append the two categories                                                                                                             | 10  | `go test ./cmd/ -run DocsHealth` green           |
+| A2.10 | Website: `cli-flags.mdx:46`, `guides/filtering.mdx:19-31`, `quick-start.mdx:64`                                                                                                                                                           | 8   | `TestWebsiteFlagsMatchBinary` green; site builds |
+| A2.11 | Proof on the k8s clone, scoped to three dirs (`staging/src/k8s.io/apiextensions-api`, `.../apiextensions-apiserver`, `staging/src/k8s.io/api/scheduling`): the `deepcopy.go` and swagger-doc groups are gone, the files count as filtered | 6   | command output pasted into the commit body       |
+
+### A3 — Release v0.11.0 (90 min)
+
+| #    | micro-TODO                                                                                                                                                                                                           | min | proof                                                           |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | --------------------------------------------------------------- |
+| A3.1 | CHANGELOG: cut `[0.11.0] - <date>`; **Fixed**: type-aware SIGSEGV on packageless/empty `.go` files; **Added**: `--json-out FILE`, deepcopy and swagger-doc generated-code filtering; **Chore**: go-line pin restored | 12  | no user-facing change since v0.10.0 is missing from the section |
+| A3.2 | FEATURES header: version and date                                                                                                                                                                                    | 4   | header names v0.11.0                                            |
+| A3.3 | `pgrep -af buildflow` empty, then `scripts/check-boundary.sh --full`                                                                                                                                                 | 12  | gate prints pass                                                |
+| A3.4 | `nix flake check` + `nix build .#art-dupl --no-link`                                                                                                                                                                 | 12  | all checks pass                                                 |
+| A3.5 | `scripts/pre-release-check.sh` (12 steps, workflow-scoped CI poll)                                                                                                                                                   | 10  | script exits 0                                                  |
+| A3.6 | Push; newest run of each of the six gate workflows green                                                                                                                                                             | 8   | six green runs                                                  |
+| A3.7 | Annotated tag `v0.11.0`, push the tag, watch the `Release` workflow (first run of the fixed nix pipe)                                                                                                                | 12  | Release run `success`                                           |
+| A3.8 | Verify: `gh release view v0.11.0` assets, `go install github.com/LarsArtmann/art-dupl/cmd/art-dupl@v0.11.0`, `art-dupl version --short`; strike the release rows in TODO_LIST                                        | 12  | installed binary reports v0.11.0                                |
+
+### A4 — Owner decision packet (30 min, owner time)
+
+| #    | micro-TODO                                                                                                                      | min | proof                          |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------- | --- | ------------------------------ |
+| A4.1 | Read the 18 rows in section 8, each with a recommendation                                                                       | 15  | —                              |
+| A4.2 | Accept or override each row; record the answers as `DECIDED` lines in `TODO_LIST.md` (A4 = the only task that writes decisions) | 15  | every §8 row carries a verdict |
+
+### A5 — Restore the pre-commit gate wiring (45 min, after A4 Q1)
+
+| #    | micro-TODO                                                                                                                                                       | min | proof                                        |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | -------------------------------------------- |
+| A5.1 | `git config core.hooksPath .githooks` (this repo) or the global flip, as decided                                                                                 | 2   | `git config --get core.hooksPath` prints it  |
+| A5.2 | Decide the layering with BuildFlow's `.git/hooks/pre-commit` (chain in warn-only mode, or leave it un-run) and write the decision into the tracked hook's header | 10  | header states the decision                   |
+| A5.3 | Correct the header's false claim about a global hooksPath                                                                                                        | 5   | claim removed                                |
+| A5.4 | Add the go-line pin check to `.githooks/pre-commit` (`go 1.27.1` unquoted in go.mod and `.golangci.yml`)                                                         | 10  | a flipped pin is rejected in a scratch clone |
+| A5.5 | Scratch-clone proof: poisoned `pkg/enum/enum.go` → exit 1; clean tree → commit passes                                                                            | 10  | both outcomes observed                       |
+| A5.6 | AGENTS.md recurrence #12 paragraph: "DISCONNECTED" note replaced by the resolved state                                                                           | 8   | paragraph updated                            |
+
+### A6 — `scripts/session-start.sh` (45 min)
+
+| #    | micro-TODO                                                                                                             | min | proof                                        |
+| ---- | ---------------------------------------------------------------------------------------------------------------------- | --- | -------------------------------------------- |
+| A6.1 | Script skeleton: `set -euo pipefail`, HEAD sha + dirty count                                                           | 8   | prints the sha                               |
+| A6.2 | jsonv2gate `go test -count=1 ./internal/jsonv2gate/`; on red print the restore ritual from AGENTS.md and exit non-zero | 8   | planted v2 import → non-zero naming the file |
+| A6.3 | `pgrep -af buildflow`: list pipelines, one warning line when any is live                                               | 5   | warning printed while a pipeline runs        |
+| A6.4 | `.buildflow.yml` present with `go-auto-upgrade` and `golangci-lint-auto-configure` in `skip_steps`                     | 8   | removing the file → non-zero                 |
+| A6.5 | Healthy-tree run: three lines, exit 0                                                                                  | 8   | observed                                     |
+| A6.6 | AGENTS.md Build section: one line pointing at the script                                                               | 5   | line present                                 |
+| A6.7 | Close #18 with the commit reference                                                                                    | 3   | issue closed                                 |
+
+### A7 — `--timing` tells the truth (100 min)
+
+| #     | micro-TODO                                                                                                                                  | min | proof                                              |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | --- | -------------------------------------------------- |
+| A7.1  | `job/timing.go`: per-module stage keys (`type-load:<module>`)                                                                               | 8   | stage names documented                             |
+| A7.2  | `LoadTypeAwareData`: optional progress callback (module, file count, duration) that does not change the call signature for existing callers | 12  | existing callers compile untouched                 |
+| A7.3  | `cmd/type_aware.go` and the combined path: pass a callback that records the stage and prints one tick per finished module                   | 12  | a two-module fixture prints two ticks              |
+| A7.4  | `spawnCloneDetection`: stamp the `duplChan` close time; `run_flags.go`: split the print row into wait and format                            | 12  | both numbers recorded                              |
+| A7.5  | `cmd/timing.go`: print `wall (Xs waiting for search, Ys formatting)`; note text updated                                                     | 6   | report line shows both                             |
+| A7.6  | Peak memory row: `VmHWM` from `/proc/self/status` on Linux, `runtime.MemStats.Sys` elsewhere (build-tagged file)                            | 12  | row printed on Linux, fallback compiles for darwin |
+| A7.7  | Per-module rows: sorted descending, top 10 plus `and N more`, with file counts                                                              | 10  | fixture prints the table                           |
+| A7.8  | Tests: extend `TestTimingFlagPrintsStageReport`; slow-producer fixture shows wait > format                                                  | 12  | tests green                                        |
+| A7.9  | Tests: two-`go.mod` fixture prints two type-load rows; peak row asserted with a non-zero value                                              | 10  | tests green                                        |
+| A7.10 | HOW_TO_USE `--timing` section, FEATURES row, CHANGELOG entry; close #17                                                                     | 6   | docs gate green                                    |
+
+### A10 — Regression hardening for this week's fixes (100 min)
+
+| #      | micro-TODO                                                                                                                 | min | proof                                    |
+| ------ | -------------------------------------------------------------------------------------------------------------------------- | --- | ---------------------------------------- |
+| A10.1  | Type-aware regression test: a 0-byte `.go` file among the inputs                                                           | 10  | test green, no panic                     |
+| A10.2  | Type-loader test: a file that vanishes between crawl and load                                                              | 10  | test green                               |
+| A10.3  | Defense-in-depth nil-guard at `syntax/golang/parse.go:75` with a comment on what it guards                                 | 8   | guard covered by A10.1                   |
+| A10.4  | `LoadTypeAwareData` reports which files it skipped (verbose stderr summary)                                                | 12  | summary printed for A10.1/A10.2 fixtures |
+| A10.5  | `-a` test: `report.csv` and `report.sarif` exist and are non-empty                                                         | 10  | test green or fails with the 0-byte CSV  |
+| A10.6  | If the CSV is 0 bytes: trace the CSV branch of `writeFormatFile` and fix it                                                | 12  | A10.5 green                              |
+| A10.7  | `-a` size-tie order: run the integration 20 times and record the orderings                                                 | 10  | a reproducible nondeterminism, or none   |
+| A10.8  | If unstable: add a stable secondary sort key (hash) and a determinism test                                                 | 12  | 20 runs identical                        |
+| A10.9  | `--json-out` combos: `--json` primary, `--simple-json` primary, `--plumbing` primary, `-a --explain`, `-a` without sidecar | 12  | five tests green                         |
+| A10.10 | `rejectSameDestination` shared helper for the collision checks (json-out report item 27)                                   | 4   | helper used by both call sites           |
+
+### A12 — Living-docs truth sync (100 min)
+
+| #     | micro-TODO                                                                                                                                                  | min | proof                                         |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | --------------------------------------------- |
+| A12.1 | FEATURES.md: header version and date; the truncated Version Subcommand row (`:208`); provider row gains `DetectV2`/`FilesScanned`; `--json-out` row wording | 12  | `go test ./cmd/ -run DocsHealth` green        |
+| A12.2 | README output-format table: add `--json-out` and `--html-out`                                                                                               | 8   | table lists both                              |
+| A12.3 | TODO_LIST: header stamp; strike rows done by #15; add the three residual-scope rows (json/v2 fleet audit, BuildFlow train push, PATH re-verify)             | 12  | three new open rows                           |
+| A12.4 | TODO_LIST: add rows for #16–#20 and this plan's tasks that no row covers yet (dedupe by meaning)                                                            | 12  | every plan task maps to a row or a struck row |
+| A12.5 | ROADMAP.md stamp                                                                                                                                            | 5   | stamp current                                 |
+| A12.6 | AGENTS.md diet, part 1 (needs A4 Q15): move the jsonv2 recurrence ledger (#1–#21) to `docs/history/jsonv2-recurrence-ledger.md`                             | 12  | history file exists, AGENTS links it          |
+| A12.7 | AGENTS.md diet, part 2: leave a 10-line summary with the restore ritual and the link; line count under 300                                                  | 12  | `wc -l AGENTS.md`                             |
+| A12.8 | `docs/status/README.md` live table: add the 2026-11-24 to 2026-12-17 reports                                                                                | 10  | table lists them                              |
+| A12.9 | Citation sweep + docs count gate                                                                                                                            | 8   | both green                                    |
+
+### A13 — Monthly self-scan (45 min)
+
+| #     | micro-TODO                                                                              | min | proof                  |
+| ----- | --------------------------------------------------------------------------------------- | --- | ---------------------- |
+| A13.1 | No BuildFlow pipeline running, then `scripts/self-scan.sh`                              | 12  | scan output saved      |
+| A13.2 | Triage every shown group: extract, accept with a directive, or new-pattern candidate    | 12  | a verdict per group    |
+| A13.3 | Apply the verdicts (directives or TODO rows)                                            | 12  | tree reflects them     |
+| A13.4 | Append the decisions to `docs/SELF_CLEAN_LEDGER.md`; set the next due date in AGENTS.md | 5   | ledger entry with date |
+
+### A14a — Docs-health drain, part 1 (100 min)
+
+| #     | micro-TODO                                                                                                                        | min | proof                              |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------- | --- | ---------------------------------- |
+| A14.0 | `docs-gates cadence .` — the dated live count the gate computes                                                                   | 5   | number recorded in the commit body |
+| A14.1 | HARVEST the 2026-12-16 02:54 and 08:57 reports into TODO_LIST (items already in this plan are referenced, not duplicated)         | 12  | rows added                         |
+| A14.2 | HARVEST the 2026-12-16 02:56 and 2026-11-25 reports the same way                                                                  | 12  | rows added                         |
+| A14.3 | ANNOTATE the 08:57 report: items 8, 10, 11, 36, 38–40, 49, 50 are done (gate run, commit, #15 closed) — mark inline with evidence | 12  | struck with `done at`              |
+| A14.4 | ANNOTATE the 02:54 report: items 12, 20–21 (if released), 38, 44 as the evidence allows                                           | 12  | struck with evidence               |
+| A14.5 | ANNOTATE the 11-25 erraudit report: items 7–9 and 11–13 map to existing TODO rows (routed)                                        | 12  | routed verdicts                    |
+| A14.6 | ANNOTATE the 02:56 k8s report: its errata already resolve the wrong claims; mark items resolved by issues #16–#20 as filed        | 12  | verdicts inline                    |
+| A14.7 | Re-run `docs-gates` on the four reports; the unharvested count dropped                                                            | 12  | before/after counts                |
+
+### A14b — Docs-health drain, part 2 (100 min)
+
+| #      | micro-TODO                                                                                                                                                                   | min | proof                        |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---------------------------- |
+| A14.3b | ARCHIVE the erraudit report (fully resolved after A14.5): `git mv`, `> **Live remainder:**` banner, MANIFEST row, README removal; commit or unstage right after the `git mv` | 12  | three places agree           |
+| A14.8  | ARCHIVE the next fully-resolved report the same way                                                                                                                          | 12  | three places agree           |
+| A14.9  | ARCHIVE a third one                                                                                                                                                          | 12  | three places agree           |
+| A14.10 | The ~29 undated legacy reports: list them with sizes, apply the A4 decision (batch-archive with manifest, or leave)                                                          | 24  | decision applied or recorded |
+| A14.11 | Full docs-gates battery                                                                                                                                                      | 12  | green                        |
+| A14.12 | AGENTS.md cadence line: "next due" date in the future                                                                                                                        | 5   | line updated                 |
+
+### A11 — `--json-out` on `check` and `stats` (60 min)
+
+| #     | micro-TODO                                                                 | min | proof                                     |
+| ----- | -------------------------------------------------------------------------- | --- | ----------------------------------------- |
+| A11.1 | Extract the sidecar write into a helper both subcommands can call          | 12  | `run` behavior unchanged (existing tests) |
+| A11.2 | `check`: sidecar carries the baseline split (`SetBaselineSplit` forwarded) | 12  | test asserts the `baseline` block         |
+| A11.3 | `stats`: sidecar carries the stats document                                | 8   | test green                                |
+| A11.4 | `--json-out -` is rejected with a message naming stdout as reserved        | 8   | exit 2 test                               |
+| A11.5 | Docs: HOW_TO_USE, website `cli-flags.mdx`, counts gate; CHANGELOG          | 12  | docs gate green                           |
+| A11.6 | Close the json-out report items 12, 13, 17, 23 inline                      | 3   | verdicts                                  |
+
+### A15 — Dependency refresh (100 min)
+
+| #      | micro-TODO                                                                                                                                                          | min | proof                                       |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ------------------------------------------- |
+| A15.1  | `go get` the batch: templ v0.3.1118, lipgloss/v2 v2.1.1, ginkgo v2.38.0, gomega v1.46.0, go-diff v1.4.5, pflag v1.1.0, xxh3 v1.2.1, x/sync v0.25.0, x/tools v0.54.0 | 10  | go.mod updated                              |
+| A15.2  | `a-h/parse` line equals what templ v0.3.1118's go.mod requires                                                                                                      | 6   | the two lines match                         |
+| A15.3  | `go build ./...` first (the templ/parse mismatch class shows here)                                                                                                  | 8   | builds                                      |
+| A15.4  | `go run github.com/a-h/templ/cmd/templ generate`; review the generated diff                                                                                         | 10  | diff is generated-only                      |
+| A15.5  | `go test -count=1 ./...`                                                                                                                                            | 12  | all packages ok                             |
+| A15.6  | Golden refresh only where positions or ids moved (review the diff before `-update`)                                                                                 | 10  | goldens current                             |
+| A15.7  | `scripts/check-alloc-regression.sh` (xxh3 bump may move the budgets)                                                                                                | 10  | within budget, or a justified budget change |
+| A15.8  | Benchstat against `docs/benchmarks/` baselines                                                                                                                      | 12  | no unexplained regression                   |
+| A15.9  | Nix `vendorHash` refresh + `nix build .#art-dupl --no-link`                                                                                                         | 12  | builds                                      |
+| A15.10 | CHANGELOG chore entry                                                                                                                                               | 5   | entry present                               |
+
+### A16 — Scanned-tree provenance (75 min)
+
+| #     | micro-TODO                                                                                                               | min | proof                          |
+| ----- | ------------------------------------------------------------------------------------------------------------------------ | --- | ------------------------------ |
+| A16.1 | `cmd/tree_identity.go`: `git rev-parse --short HEAD` + dirty flag for the crawl root; empty outside git or without `git` | 12  | unit tests for all three cases |
+| A16.2 | Footer `[art-dupl <version>, tree <sha>]` in text; `tree` field in JSON and HTML metadata                                | 12  | formats updated                |
+| A16.3 | `baseline.File`: optional `tree: {rev, dirty}`, recorded, never compared                                                 | 10  | round-trip test                |
+| A16.4 | Tests: in-repo footer names the sha; outside git byte-identical to today                                                 | 12  | both green                     |
+| A16.5 | Tests: old baseline without the field loads; new baseline loads in a binary that ignores it                              | 12  | both green                     |
+| A16.6 | Docs, CHANGELOG; close #19                                                                                               | 8   | issue closed                   |
+
+### A17 — CI lane alignment + release-pipeline proof (45 min)
+
+| #     | micro-TODO                                                                                            | min | proof                                 |
+| ----- | ----------------------------------------------------------------------------------------------------- | --- | ------------------------------------- |
+| A17.1 | `ci.yml` and `art-dupl-check.yml`: `go-version: stable` → `go-version-file: go.mod`                   | 8   | one source for the Go version         |
+| A17.2 | Check that the pinned golangci-lint-action's bundled lint reads the export data of go.mod's toolchain | 8   | Lint job green after the change       |
+| A17.3 | `goreleaser check` and a local snapshot build (`--snapshot --skip=publish`)                           | 12  | both succeed                          |
+| A17.4 | `-a` non-empty assertion runs in the Test lane (from A10.5)                                           | 8   | assertion visible in the workflow run |
+| A17.5 | Push; six gate workflows green                                                                        | 9   | six green runs                        |
+
+### A8 — Module type-load concurrency behind a flag (100 min)
+
+| #    | micro-TODO                                                                                          | min | proof                                                     |
+| ---- | --------------------------------------------------------------------------------------------------- | --- | --------------------------------------------------------- |
+| A8.1 | Design comment: bounded errgroup, one goroutine per module, default limit 1 equals today's behavior | 5   | comment in `typeinfo.go`                                  |
+| A8.2 | Worker parameter in `LoadTypeAwareData`; per-goroutine result maps merged after the load            | 12  | single-worker result identical to before (existing tests) |
+| A8.3 | First-error and ctx semantics with `errgroup.WithContext`: a failing module cancels its siblings    | 10  | failing-module test                                       |
+| A8.4 | `--type-load-workers N` flag, `config.Config.TypeLoadWorkers`, default 1, validation                | 12  | flag listed, invalid values exit 2                        |
+| A8.5 | SDK: `Options.TypeLoadWorkers` mirror                                                               | 8   | SDK test                                                  |
+| A8.6 | `-race` test: four workers on a multi-module fixture produce the same `TypeAwareData` as one        | 12  | race-clean                                                |
+| A8.7 | Cancellation test: ctx cancelled mid-load returns `ctx.Err()`                                       | 10  | test green                                                |
+| A8.8 | Docs (HOW_TO_USE, website flag row, counts gate) and CHANGELOG                                      | 8   | docs gate green                                           |
+
+### A9 — k8s scale script + worker sweep (100 min active time; the runs themselves take hours in the background)
+
+| #    | micro-TODO                                                                                                                     | min | proof                               |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------ | --- | ----------------------------------- |
+| A9.1 | `scripts/corpus-scale.sh <repo> <sha>`: shallow clone into `~/.cache/`, verify the sha, refuse a moved sha without an override | 12  | script run on `kubernetes b63bb470` |
+| A9.2 | Run wrapper: fixed flags, stdout/stderr to files, `--timing` captured                                                          | 10  | one run recorded                    |
+| A9.3 | Start the 1/2/4/8-worker sweep in the background                                                                               | 10  | four jobs running                   |
+| A9.4 | Collect: per-module rows, wall per worker count, peak memory                                                                   | 10  | one table                           |
+| A9.5 | `docs/benchmarks/kubernetes-2026-12.md`: host, sha, flags, stage table, sweep table, result line identical across runs         | 12  | file committed                      |
+| A9.6 | Precision sample: 20 non-actionable and 20 suppressed groups judged, verdicts in a ledger file                                 | 12  | 40 verdicts                         |
+| A9.7 | Close #20 and #16 with links to the benchmark doc                                                                              | 4   | both closed                         |
+
+### A28 — Type-load cache spike (100 min)
+
+| #     | micro-TODO                                                                                                                                  | min | proof                    |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | --- | ------------------------ |
+| A28.1 | Read the A7 per-module rows for go-appkit-scale and k8s: which modules dominate                                                             | 12  | the split written down   |
+| A28.2 | Design note: cache key (module go.mod + go.sum hash, per-file content hashes, mode, toolchain, GOEXPERIMENT), invalidation, storage, memory | 36  | note in `docs/planning/` |
+| A28.3 | Prototype on a go-appkit-scale tree: second-run type-load wall                                                                              | 36  | before/after numbers     |
+| A28.4 | ADR draft with a go/no-go recommendation                                                                                                    | 12  | ADR draft exists         |
+
+### A18 — fang v1 → v2 (65 min)
+
+| #     | micro-TODO                                                                    | min | proof            |
+| ----- | ----------------------------------------------------------------------------- | --- | ---------------- |
+| A18.1 | Read the `charm.land/fang/v2` migration notes; list every call site in `cmd/` | 12  | list written     |
+| A18.2 | Bump the module; fix imports until it compiles                                | 12  | `go build ./...` |
+| A18.3 | Capture help and error output before/after; review the diffs                  | 12  | diff reviewed    |
+| A18.4 | Update goldens intentionally; add an error-output test                        | 12  | tests green      |
+| A18.5 | Docs that name fang (AGENTS architecture line, FEATURES)                      | 5   | mentions updated |
+| A18.6 | Boundary gate + CHANGELOG                                                     | 12  | gate pass        |
+
+### A19a — `cmd/run_suppression.go` carve-out (40 min)
+
+| #      | micro-TODO                                                                  | min | proof                            |
+| ------ | --------------------------------------------------------------------------- | --- | -------------------------------- |
+| A19a.1 | List the functions and tests that move                                      | 8   | list                             |
+| A19a.2 | Move + fix references                                                       | 12  | build green                      |
+| A19a.3 | Docs count gate (AST dispatch counts are unaffected; flag counts unchanged) | 10  | `go test ./cmd/ -run DocsHealth` |
+| A19a.4 | Boundary gate                                                               | 10  | gate pass                        |
+
+### A19b — file-size-check policy execution (100 min, after A4 Q6)
+
+| #      | micro-TODO                                                     | min | proof                             |
+| ------ | -------------------------------------------------------------- | --- | --------------------------------- |
+| A19b.1 | Top 10 files from the file-size-check output, with line counts | 10  | list                              |
+| A19b.2 | Split offender 1 along a responsibility seam                   | 12  | file under the limit, tests green |
+| A19b.3 | Split offender 2                                               | 12  | same                              |
+| A19b.4 | Split offender 3                                               | 12  | same                              |
+| A19b.5 | Apply the test-file threshold decision in the check config     | 12  | `_test.go` rows drop out          |
+| A19b.6 | TODO rows for the remaining offenders                          | 12  | rows exist                        |
+| A19b.7 | Full boundary gate                                             | 12  | gate pass                         |
+| A19b.8 | CHANGELOG + AGENTS note                                        | 8   | note present                      |
+
+### A20a — statix + govet lanes (80 min)
+
+| #      | micro-TODO                                | min | proof           |
+| ------ | ----------------------------------------- | --- | --------------- |
+| A20a.1 | Add the `statix` check to `flake.nix`     | 12  | check evaluates |
+| A20a.2 | Fix statix findings, part 1               | 12  | count drops     |
+| A20a.3 | Fix statix findings, part 2               | 12  | check green     |
+| A20a.4 | Add the govet static-check lane           | 12  | check evaluates |
+| A20a.5 | Fix its findings                          | 12  | check green     |
+| A20a.6 | `nix flake check` + AGENTS gate table row | 20  | all checks pass |
+
+### A20b — Small lanes (75 min)
+
+| #      | micro-TODO                                                   | min | proof                             |
+| ------ | ------------------------------------------------------------ | --- | --------------------------------- |
+| A20b.1 | bandit lane: exclude INFO                                    | 10  | lane green                        |
+| A20b.2 | Empty-snapshot guard C in `check-docs-freshness.sh`, part 1  | 12  | guard written                     |
+| A20b.3 | Guard C test                                                 | 12  | guard fires on an empty snapshot  |
+| A20b.4 | Test-flake sandbox-exclusion list: document or decide "none" | 12  | decision in AGENTS                |
+| A20b.5 | `-timeout` / uptime preflight in `check-boundary.sh`         | 12  | preflight message on a loaded box |
+| A20b.6 | AGENTS note + gate                                           | 17  | gate pass                         |
+
+### A21a — Harden docs-health batch tools (75 min)
+
+| #      | micro-TODO                             | min | proof                            |
+| ------ | -------------------------------------- | --- | -------------------------------- |
+| A21a.1 | `fix-rows.py`: anchor-uniqueness abort | 12  | ambiguous anchor → non-zero exit |
+| A21a.2 | `fix-prose.py`: same                   | 12  | same                             |
+| A21a.3 | `--dry-run` on both                    | 12  | no writes under the flag         |
+| A21a.4 | Self-test fixture, part 1              | 12  | fixture runs                     |
+| A21a.5 | Self-test fixture, part 2 + doc header | 12  | `--self-test` green              |
+| A21a.6 | Strike the TODO row                    | 5   | row struck                       |
+
+### A21b — check-rows leveling over the 160 archived files (100 min)
+
+| #      | micro-TODO                                                            | min | proof         |
+| ------ | --------------------------------------------------------------------- | --- | ------------- |
+| A21b.1 | Run `verify-group.sh` over `docs/status/archived/`; save the report   | 12  | report saved  |
+| A21b.2 | Fix flagged rows, batch 1 (content-anchored, never line-number keyed) | 12  | count drops   |
+| A21b.3 | Batch 2                                                               | 12  | count drops   |
+| A21b.4 | Batch 3                                                               | 12  | count drops   |
+| A21b.5 | Batch 4                                                               | 12  | count drops   |
+| A21b.6 | Batch 5 (or remaining)                                                | 12  | zero findings |
+| A21b.7 | Re-run + ledger note                                                  | 16  | green, noted  |
+
+### A21c — docs-gates annotator upstream fixes (60 min, repo: docs-gates)
+
+| #      | micro-TODO                                                        | min | proof              |
+| ------ | ----------------------------------------------------------------- | --- | ------------------ |
+| A21c.1 | Read `annotate.go` strike emission                                | 12  | notes              |
+| A21c.2 | Per-cell strikes instead of whole-row spans                       | 12  | upstream test      |
+| A21c.3 | Its test                                                          | 12  | green upstream     |
+| A21c.4 | Ambiguous-key warning                                             | 12  | warning printed    |
+| A21c.5 | Upstream PR with the two fixes; art-dupl TODO row struck on merge | 12  | PR link in the row |
+
+### A22a — Error-handling follow-ups (90 min)
+
+| #      | micro-TODO                                                              | min | proof                |
+| ------ | ----------------------------------------------------------------------- | --- | -------------------- |
+| A22a.1 | `internal/testutil/capture.go`: code the `errors.Join` seam (per A4 Q8) | 8   | coded error returned |
+| A22a.2 | Unit test: pipe-failure error is typed IOError                          | 8   | test green           |
+| A22a.3 | List bare `fmt.Errorf` in production paths                              | 12  | list                 |
+| A22a.4 | Wrap batch 1                                                            | 12  | list shrinks         |
+| A22a.5 | Wrap batch 2                                                            | 12  | list shrinks         |
+| A22a.6 | Wrap batch 3                                                            | 12  | list shrinks         |
+| A22a.7 | Wrap batch 4 (or remaining)                                             | 12  | list empty           |
+| A22a.8 | Boundary gate                                                           | 14  | gate pass            |
+
+### A22b — v2-JSON audit beyond the allowlist (45 min)
+
+| #      | micro-TODO                                                         | min | proof      |
+| ------ | ------------------------------------------------------------------ | --- | ---------- |
+| A22b.1 | Grep `encoding/json/v2` and `jsontext` imports in production files | 10  | list       |
+| A22b.2 | Classify each against the two allowlisted test-support files       | 12  | table      |
+| A22b.3 | Migrate or allowlist with rationale, part 1                        | 12  | gate green |
+| A22b.4 | Part 2 + AGENTS note                                               | 11  | gate green |
+
+### A23a — BuildFlow dupl-gate bump + gogenfilter consumer sweep, part 1 (100 min, other repos)
+
+| #      | micro-TODO                                                     | min | proof                     |
+| ------ | -------------------------------------------------------------- | --- | ------------------------- |
+| A23a.1 | BuildFlow: bump the dupl-gate pin to v0.11.0 (repo: BuildFlow) | 12  | pin updated               |
+| A23a.2 | BuildFlow: lane soak, note the result                          | 12  | note in the row           |
+| A23a.3 | Read the per-repo checklist (F11)                              | 12  | checklist at hand         |
+| A23a.4 | Consumer 1 → gogenfilter v3.8.0                                | 12  | build + tests green there |
+| A23a.5 | Consumer 2                                                     | 12  | same                      |
+| A23a.6 | Consumer 3                                                     | 12  | same                      |
+| A23a.7 | Consumer 4                                                     | 12  | same                      |
+| A23a.8 | Record results in the TODO row                                 | 6   | row updated               |
+
+### A23b — gogenfilter consumer sweep, part 2 (100 min)
+
+| #      | micro-TODO                     | min | proof       |
+| ------ | ------------------------------ | --- | ----------- |
+| A23b.1 | Consumer 5 → v3.8.0            | 12  | green there |
+| A23b.2 | Consumer 6                     | 12  | green       |
+| A23b.3 | Consumer 7                     | 12  | green       |
+| A23b.4 | Consumer 8                     | 12  | green       |
+| A23b.5 | Consumer 9                     | 12  | green       |
+| A23b.6 | Verify all nine build and test | 24  | nine green  |
+| A23b.7 | Strike the TODO row            | 4   | row struck  |
+
+### A23c — Fleet audits (100 min)
+
+| #      | micro-TODO                                        | min | proof         |
+| ------ | ------------------------------------------------- | --- | ------------- |
+| A23c.1 | `filepath.Separator` matching audit, repos 1–3    | 12  | findings list |
+| A23c.2 | Audit, repos 4–6                                  | 12  | findings list |
+| A23c.3 | Audit, repos 7–9                                  | 12  | findings list |
+| A23c.4 | Packageless `.go` sweep, first-party repos part 1 | 12  | list          |
+| A23c.5 | Packageless sweep, part 2                         | 12  | list          |
+| A23c.6 | Add go-appkit to the corpus pins                  | 12  | pin exists    |
+| A23c.7 | TODO rows for every real finding                  | 24  | rows exist    |
+
+### A23d — Installs (60 min)
+
+| #      | micro-TODO                                                        | min | proof            |
+| ------ | ----------------------------------------------------------------- | --- | ---------------- |
+| A23d.1 | Multi-copy sweep, machine 1 (`~/go/bin`, `~/.local/bin`, profile) | 12  | list             |
+| A23d.2 | Sweep, machine 2                                                  | 12  | list             |
+| A23d.3 | Install the corrected binary into the nix profile (after A4 Q10)  | 12  | profile switched |
+| A23d.4 | `art-dupl version --short` on PATH reports v0.11.0                | 12  | output           |
+| A23d.5 | Strike TODO rows 28 and 31                                        | 12  | rows struck      |
+
+### A24 — Windows lane (75 min)
+
+| #     | micro-TODO                                                | min | proof             |
+| ----- | --------------------------------------------------------- | --- | ----------------- |
+| A24.1 | Confirm `TestExitCodes_Process` green on the windows lane | 5   | run log           |
+| A24.2 | `ci.yml`: retire the GOEXPERIMENT env split, part 1       | 12  | diff              |
+| A24.3 | Part 2 + matrix simplification                            | 12  | actionlint green  |
+| A24.4 | One full green windows Test lane after the change         | 12  | run green         |
+| A24.5 | AGENTS paragraph on the historical env split              | 8   | paragraph updated |
+| A24.6 | Strike TODO rows 85 and 136                               | 26  | rows struck       |
+
+### A25 — Branch protection + failure notifications (45 min, owner action)
+
+| #     | micro-TODO                                                         | min | proof           |
+| ----- | ------------------------------------------------------------------ | --- | --------------- |
+| A25.1 | Apply recipe M20: required checks = the six gate job display names | 12  | settings screen |
+| A25.2 | Failure notifications on                                           | 12  | settings screen |
+| A25.3 | Prove a red run blocks merge                                       | 12  | observed        |
+| A25.4 | AGENTS note; strike the TODO row                                   | 9   | row struck      |
+
+### A26a — `.buildflow.yml` deleter forensics (50 min)
+
+| #      | micro-TODO                                                                                | min | proof                 |
+| ------ | ----------------------------------------------------------------------------------------- | --- | --------------------- |
+| A26a.1 | Reconstruct the two deletion windows from commit and file mtimes (`8ce90a47`, `57782482`) | 12  | timeline              |
+| A26a.2 | Daemon and pipeline logs for both windows                                                 | 12  | log lines             |
+| A26a.3 | List actors active in each window                                                         | 12  | candidate list        |
+| A26a.4 | Write-up with the most likely actor and a guard proposal                                  | 14  | doc in `docs/status/` |
+
+### A26b — Pre-commit brick triage + sqlite policy (60 min)
+
+| #      | micro-TODO                                                                | min | proof              |
+| ------ | ------------------------------------------------------------------------- | --- | ------------------ |
+| A26b.1 | Triage the file-size-check class (81 findings): fix, threshold, or exempt | 12  | decision per group |
+| A26b.2 | Triage the docs-gates class (3 red)                                       | 12  | green or exempt    |
+| A26b.3 | Triage the cue-vet finding (ci.yml / cue-policy schema)                   | 12  | green              |
+| A26b.4 | Manual commit goes through the BuildFlow hook without `--no-verify`       | 12  | commit created     |
+| A26b.5 | sqlite resume-DB policy doc (single instance, `busy_timeout`)             | 12  | doc                |
+
+### A26c — pma auto-commit blind spot (40 min, repo: pma)
+
+| #      | micro-TODO                                                     | min | proof        |
+| ------ | -------------------------------------------------------------- | --- | ------------ |
+| A26c.1 | Reproduce: a format-only change committed without its hook run | 12  | repro        |
+| A26c.2 | Proposal: post-format hook or debounce                         | 12  | proposal doc |
+| A26c.3 | File upstream (repo: pma); TODO row updated                    | 16  | issue link   |
+
+### A27a — ADR-0029 rollout checks + NOT-ADOPTED re-review (90 min)
+
+| #      | micro-TODO                                                         | min | proof           |
+| ------ | ------------------------------------------------------------------ | --- | --------------- |
+| A27a.1 | `check --baseline-version-must-match` exercised on a real baseline | 12  | run recorded    |
+| A27a.2 | The mismatch notice printed on the default path                    | 12  | stderr captured |
+| A27a.3 | Docs match the behavior (HOW_TO_USE, website)                      | 12  | docs gate green |
+| A27a.4 | Re-review NOT-ADOPTED libs 1–2 against their flip triggers         | 12  | verdicts        |
+| A27a.5 | Libs 3–4                                                           | 12  | verdicts        |
+| A27a.6 | Lib 5 + `docs/review/libs/index.html` ledger rows                  | 12  | rows updated    |
+| A27a.7 | Citation sweep                                                     | 18  | exit 0          |
+
+### A27b — Linter Pareto re-review (50 min)
+
+| #      | micro-TODO                                             | min | proof        |
+| ------ | ------------------------------------------------------ | --- | ------------ |
+| A27b.1 | Run the lint-config audit over the 106 enabled linters | 12  | report       |
+| A27b.2 | Judge the noisy candidates, part 1                     | 12  | verdicts     |
+| A27b.3 | Part 2                                                 | 12  | verdicts     |
+| A27b.4 | Update the AGENTS "Linter Pareto" note                 | 14  | note current |
+
+### A27c — Trends-proposal cross-repo cite verification (75 min)
+
+| #      | micro-TODO                                                                          | min | proof             |
+| ------ | ----------------------------------------------------------------------------------- | --- | ----------------- |
+| A27c.1 | Verify the BuildFlow `file:line` cites (`pipeline_phases_2.go`, `timings_setup.go`) | 24  | each cite checked |
+| A27c.2 | Verify the overview cites                                                           | 12  | checked           |
+| A27c.3 | Verify the go-compliance cites                                                      | 12  | checked           |
+| A27c.4 | Query the real state DB: `SELECT count(*) FROM step_outputs WHERE step='art-dupl'`  | 12  | number recorded   |
+| A27c.5 | Amend the proposal appendix (firsthand vs explorer markers)                         | 15  | appendix updated  |
+
+### A27d — Benchmark baseline regen (50 min)
+
+| #      | micro-TODO                                                   | min | proof               |
+| ------ | ------------------------------------------------------------ | --- | ------------------- |
+| A27d.1 | Run the guarded benchmarks after A15                         | 12  | results             |
+| A27d.2 | `benchstat` old vs new                                       | 12  | table               |
+| A27d.3 | Write `docs/benchmarks/<date>-deps.md`                       | 12  | file                |
+| A27d.4 | Refresh the committed baselines where the change is intended | 14  | baselines committed |
+
+### A29a — ROADMAP quick wins 1 (75 min)
+
+| #      | micro-TODO                                                            | min | proof           |
+| ------ | --------------------------------------------------------------------- | --- | --------------- |
+| A29a.1 | README before/after example (loop-skeleton detection)                 | 12  | example renders |
+| A29a.2 | README build check + mobile view                                      | 12  | page fine       |
+| A29a.3 | `scripts/ledger-diff.sh`: new `-t 1` groups vs `SELF_CLEAN_LEDGER.md` | 12  | script runs     |
+| A29a.4 | Its self-test + AGENTS mention                                        | 12  | self-test green |
+| A29a.5 | HOW_TO_USE: `-f/--files` stdin semantics (stdin + positional combine) | 12  | section present |
+| A29a.6 | Strike ROADMAP/TODO mentions                                          | 5   | rows updated    |
+
+### A29b — Suffix-tree micro-benchmark trio + A/B runner (65 min)
+
+| #      | micro-TODO                                                 | min | proof            |
+| ------ | ---------------------------------------------------------- | --- | ---------------- |
+| A29b.1 | Micro-benchmark 1 (`FindDuplOver`)                         | 12  | runs             |
+| A29b.2 | Micro-benchmark 2 (parallel search)                        | 12  | runs             |
+| A29b.3 | Micro-benchmark 3 (tree build)                             | 12  | runs             |
+| A29b.4 | `scripts/bench-ab.sh`: two binaries, one corpus, benchstat | 12  | script runs      |
+| A29b.5 | Docs in `docs/benchmarks/README.md`                        | 5   | documented       |
+| A29b.6 | Alloc budgets unchanged or justified                       | 12  | alloc-gate green |
+
+### A29c — Performance optimization guide (40 min)
+
+| #      | micro-TODO                                                                    | min | proof       |
+| ------ | ----------------------------------------------------------------------------- | --- | ----------- |
+| A29c.1 | Outline + first half (`--workers`, `--search-workers`)                        | 12  | draft       |
+| A29c.2 | Second half (`--incremental`, `--cache-dir`, `--timing`) with the k8s numbers | 12  | draft       |
+| A29c.3 | Website page + link from HOW_TO_USE; build                                    | 16  | site builds |
+
+### A30a — Website: social preview (50 min)
+
+| #      | micro-TODO                            | min | proof                              |
+| ------ | ------------------------------------- | --- | ---------------------------------- |
+| A30a.1 | OG image asset                        | 12  | asset committed                    |
+| A30a.2 | `og:` / `twitter:` meta in the layout | 12  | tags rendered                      |
+| A30a.3 | Sitemap + canonical URLs              | 12  | sitemap served                     |
+| A30a.4 | Deploy check                          | 14  | Deploy Site green, preview renders |
+
+### A30b — Website: budgets + Dependabot (65 min)
+
+| #      | micro-TODO                                      | min | proof         |
+| ------ | ----------------------------------------------- | --- | ------------- |
+| A30b.1 | `lighthouserc.json` budgets defined             | 12  | file          |
+| A30b.2 | Lighthouse CI wired into a workflow             | 12  | workflow runs |
+| A30b.3 | Fix or set realistic budgets from the first run | 12  | run green     |
+| A30b.4 | Dependabot for `website/` deps                  | 12  | config        |
+| A30b.5 | Strike the two ROADMAP rows                     | 17  | rows updated  |
+
+### A31 — Mutation-testing spike (100 min)
+
+| #     | micro-TODO                                                                     | min | proof               |
+| ----- | ------------------------------------------------------------------------------ | --- | ------------------- |
+| A31.1 | Pick the tool (greblins if it reads Go 1.27), install, smoke run               | 12  | one mutant reported |
+| A31.2 | Full run on `suffixtree/`                                                      | 12  | report              |
+| A31.3 | Second package (`hash/`)                                                       | 12  | report              |
+| A31.4 | Third (`job/`)                                                                 | 12  | report              |
+| A31.5 | Fourth (`syntax/`)                                                             | 12  | report              |
+| A31.6 | Triage survivors, part 1: real test gaps                                       | 12  | list                |
+| A31.7 | Triage, part 2: equivalent mutants                                             | 12  | list                |
+| A31.8 | Decision: flake-check lane on the clean packages, or drop; ROADMAP row updated | 16  | row updated         |
+
+## 8. Owner decisions needed (questions are not tasks)
+
+Each row blocks the tasks in the last column. The recommendation is what I would do; the plan proceeds on the recommendation only where the row says so.
+
+| #   | Question                                                                                                                                   | Recommendation                                                                                                              | Unblocks      |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| Q1  | Hook wiring: set `core.hooksPath=.githooks` for this repo now (and fleet-wide later)? What happens to BuildFlow's `.git/hooks/pre-commit`? | Local `hooksPath` now; the tracked hook runs first; BuildFlow's hook demoted to warn-only; triage its three finding classes | A5, A26b      |
+| Q2  | `--json-out`: root-only as shipped, or also on `check` and `stats`?                                                                        | Also on both, next release                                                                                                  | A11           |
+| Q3  | Should the threshold and the test-inclusion setting join the analyzer policy fingerprint (baseline `-t` mismatch)?                         | Yes in v0.12 with a migration note; `--baseline-version-must-match` default-on afterwards                                   | ADR follow-up |
+| Q4  | jsonv2 daemon-hardening fleet decision, and who deleted `.buildflow.yml` twice?                                                            | Keep the `pipelineconfig` gate as the invariant; fund one forensics hour                                                    | A26a          |
+| Q5  | Subagent dispatch policy for this repo (task M34)                                                                                          | Record "zai `glm-5.3-flash`, one probe dispatch before any fan-out" in AGENTS                                               | —             |
+| Q6  | file-size-check: split the offenders or raise the threshold for tests?                                                                     | Split the three non-test offenders; threshold for `_test.go`                                                                | A19b          |
+| Q7  | docs-gates regime: extend the verdict marker list, standardize the banner, add a next-due guard?                                           | One upstream issue (repo: docs-gates) asking for all three                                                                  | A21c          |
+| Q8  | erraudit: sponsor an `extension` recognizer for `duplerrors`, or keep `--disable generic_return`?                                          | Keep the disable; code the `capture.go` `errors.Join` seam                                                                  | A22a          |
+| Q9  | Create `LarsArtmann/nur-packages` for the goreleaser nix pipe?                                                                             | No; keep `skip_upload: true` and the in-repo flake                                                                          | —             |
+| Q10 | Install the corrected binary into the nix system profile, and sweep other machines for stale copies?                                       | Yes, right after v0.11.0                                                                                                    | A23d          |
+| Q11 | Branch protection with the six gate jobs as required checks, plus failure notifications?                                                   | Yes                                                                                                                         | A25           |
+| Q12 | Trends dashboard Q1–Q4 (store, engine, depth, retention)                                                                                   | No decision before A27c verified the proposal's cites                                                                       | A27c          |
+| Q13 | Release shape: v0.11.0 (minor) now, or a v0.10.1 patch?                                                                                    | v0.11.0: `--json-out` and the new filter categories are features                                                            | A3            |
+| Q14 | Is the four-minute combined mode on go-appkit-scale repos a supported use case?                                                            | Yes; A28 runs this cycle                                                                                                    | A28           |
+| Q15 | May the jsonv2 recurrence ledger leave AGENTS.md for `docs/history/`?                                                                      | Yes                                                                                                                         | A12.6–A12.7   |
+| Q16 | `emit-suppressed-accepted` default flip (plan T06/T18)?                                                                                    | Keep `false`; revisit when a consumer asks                                                                                  | —             |
+| Q17 | Does `--include-generated all` include the new `deepcopy` and `swagger-doc` categories?                                                    | Yes                                                                                                                         | A2            |
+| Q18 | Gates under load: tolerate with a timeout knob, or fail loudly when the box is saturated?                                                  | Fail loudly; the `pgrep` preflight is the escape hatch                                                                      | A20b          |
+
+## 9. Not planned in this cycle, and why
+
+- **ROADMAP architecture items**: TypeScript/JavaScript and Python support, LSP server mode, watch mode, Web UI, `art-dupl init`, plugin architecture, suffix array + LCP, per-file position offset map, winnowing pre-filter, CFG-based Type-3 detection, ML actionability, cross-language type matching. Each is a multi-week project that needs its own plan and evidence of demand.
+- **Trigger-bound rows**: the toolsdk per-value validation hook (G11; file only when a fleet tool needs it), `anchor_id` in minimal JSON (pending consumer demand), Windows stdin cancellation (platform investment question), awesome-go submission (gated on a v1.0 tag).
+- **Implementation before evidence**: incremental type checking and type-check caching wait for the A28 spike; parallel module loads stay behind a default of 1 until the A9 sweep shows a win.
+- **Owner-only actions without a decision**: the trends dashboard build, the DescribeTable recipe in the deduplicate-code skill, the erraudit extension sponsorship.
+- **Done, not to be re-planned**: GitHub #15 (`--json-out`), upstream golangci/dupl sync (0 commits behind).
+
+## 10. How to tell the plan worked
+
+When the 20% tier is done:
+
+- [ ] The newest run of each of the six gate workflows is `completed / success`.
+- [ ] `gh release view v0.11.0` exists and the Release run is green.
+- [ ] A k8s-style tree reports zero `deepcopy.go` / swagger-doc clone groups and counts them as filtered.
+- [ ] A commit with a `encoding/json/v2` import in `internal/jsonutil` is rejected by a hook that actually ran.
+- [ ] `scripts/session-start.sh` exists and the last session ran it.
+- [ ] `FEATURES.md` names the current release; `TODO_LIST.md` has no row that this plan found stale.
+- [ ] The dated-live-report count is at or below 15 and the next docs-health and self-scan due dates are in the future.
+- [ ] `art-dupl --timing` prints per-module type-load rows, the print wait/format split and a peak memory row.
+
+## 11. Sources
+
+- `TODO_LIST.md` (39 open rows, 14 owner-gated), `ROADMAP.md`, `FEATURES.md` — backlog digest subagent.
+- `docs/status/2026-12-16_08-57_issue-15-json-out-render-target.md`, `docs/status/2026-12-16_02-54_type-aware-panic-fix-and-pin-restore.md`, `docs/status/2026-11-25_01-42_erraudit-generic-return-disposition-executed.md` — status-harvest subagent; `docs/status/2026-12-16_02-56_kubernetes-combined-mode-first-run.md` — previous session.
+- CI runs `49755260806` (red) and `45355769903` (v0.10.0 release), `go list -m -u all`, `git rev-list` against `upstream/master`, `flake.nix`, `.goreleaser.yaml`, workflows, hooks — infra subagent and my own commands.
+- GitHub #15 (closed), #16–#20 (open), gogenfilter#104 and tag `v3.8.0` — touch-point subagent and `gh`.
+- Research reads were done by four read-only subagents on `zai/glm-5.3-flash`; nothing in this plan was written from memory alone.

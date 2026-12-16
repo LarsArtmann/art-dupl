@@ -1,6 +1,6 @@
 # TODO List
 
-**Last Updated:** 2026-11-23
+**Last Updated:** 2026-12-17
 
 Actionable items for the next 2-4 weeks. Completed work lives in `CHANGELOG.md`.
 This file is OPEN work only - no completed, rejected, or resolved items.
@@ -23,6 +23,19 @@ or external by nature.
 ---
 
 ## MEDIUM Priority
+
+### 2026-12-17 master plan: every update, 48 tasks (Pareto tiers, execution graph, micro breakdown)
+
+Plan: `docs/planning/2026-12-17_00-09_SUPERB-art-dupl-all-updates-master-plan.md`. The rows here are the plan's new items that no row below covers; the plan task id is in parentheses. (GitHub issue numbers below are written `GitHub #N` because older rows in this file use bare `#N` for a different, internal numbering.)
+
+- [ ] **Make CI green: five `gosec G602` findings fail `Nix Flake Check`** (plan A1; CI run `49755260806`, 2026-12-16): `pkg/artdupl/detector_conversion.go:70,108,110,115` and `printer/diff.go:273` under the sandbox's golangci-lint 2.16.0; reproduce with `nix develop -c golangci-lint run`.
+- [ ] **Adopt gogenfilter v3.8.0 end to end** (plan A2; gogenfilter#104 shipped 2026-12-16): bump `go.mod`, the `flake.nix` rev and `vendorHash`; enable `FilterDeepcopy`/`FilterSwaggerDoc` in `setupFilter` with `--include-generated deepcopy|swagger-doc`; tests, docs, website; prove on the k8s clone (67 marker-less generated files).
+- [ ] **Release v0.11.0** (plan A3): 64 commits since v0.10.0; `[Unreleased]` lacks the type-aware panic-fix entry from the 2026-12-16 02:54 session; first exercise of the fixed goreleaser nix pipe.
+- [ ] **`--timing` per-module type-load rows, print wait/format split, peak memory row** (plan A7; GitHub #17).
+- [ ] **Module type-load concurrency behind a flag** (plan A8; GitHub #16) and **k8s scale script + worker sweep** (plan A9; GitHub #20).
+- [ ] **`scripts/session-start.sh`**: fresh jsonv2gate, live BuildFlow check, HEAD pin (plan A6; GitHub #18).
+- [ ] **Scanned-tree provenance**: `tree <sha>` in footers, optional `tree` field in baselines (plan A16; GitHub #19).
+- [ ] **Owner decision packet**: 18 parked questions, one recommendation each (plan A4; plan section 8).
 
 - [ ] **Decide the duplication-trends dashboard architecture** (2026-11-24 fleet proposal, amended ×3: +BuildFlow, C re-evaluated, storage revised): `docs/proposals/2026-11-24_duplication-trends-dashboard.html` reviews 5 ways to build a per-project duplication-over-time dashboard; recommended path = Phase 0 read BuildFlow's existing 90-day run log (`step_outputs` count history, zero producer changes) → Phase 1 `art-dupl snapshot` (NDJSON datapoint: stats metrics + GroupID cohort set + AnalyzerIdentity policy gate) + central trends store (`system.New` + `SnapshotRecorded` + metaengine read models, sqlite/pebble) → Phase 2 overview panel querying the store. DECIDED by owner: NO measurement artifacts committed into measured repos. Owner decisions inside: Q1 store placement (tiny dedicated host recommended vs overview vs daemon) + engine, Q2 go-compliance hub adoption timing (flip trigger #3 conditions unmet), Q3 trends analysis depth (semantic, no type-aware), Q4 BuildFlow state-DB growth/retention (shares the 2026-11-23 VACUUM finding).
 - [ ] **Sweep machines/repos for multi-copy art-dupl installs** (2026-11-23 webphone §f#21 + close-out §f#22): the PATH-shadow warning only fires when `version` is run, so stale copies elsewhere stay silent — sweep other machines' PATHs (`~/go/bin`, `~/.local/bin` both carried stale builds on THIS machine until the user removed them 2026-11-22).
