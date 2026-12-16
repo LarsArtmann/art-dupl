@@ -31,6 +31,9 @@ golangci-lint run --timeout 5m ./...  # lint
 nix flake check    # reproducible CI (includes templ generate in preBuild)
 ```
 
+- **Main package is `./cmd/art-dupl`, NOT `./cmd`** (2026-12-16): `go build -o out ./cmd` SUCCEEDS but writes a 1.6MB `!<arch>` archive (`cmd/` root is a library package), and `go build .` at the repo root fails with "build constraints exclude all Go files"; the non-executable output then dies in the bash tool with a confusing shell-parse error instead of a clean exec failure. Target `./cmd/art-dupl` (the flake's `subPackages` has it right).
+- **Kubernetes-scale combined-mode first run (2026-12-16)**: `--sort total-tokens --suggest-generics --type-aware --timing` on k8s HEAD `b63bb470` ran exit 0 in 2h53m56s (type-load 2h7m = 74% wall; print 45m = 26%; 2,046 detected / 664 shown / 231 generics-hinted; full report: `docs/status/2026-12-16_02-56_kubernetes-combined-mode-first-run.md`, evidence `~/.cache/art-dupl-k8s/`). **Gotcha it surfaced: ~300 generator-shaped k8s files (deepcopy-gen/defaulter-gen/conversion-gen/swagger-doc families) carry NO `Code generated` marker at HEAD, so gogenfilter's content-marker contract cannot filter them** and their cross-version copies dominate the top of total-tokens rankings — contract-compliant behavior, owner decision pending (report §g Q1).
+
 > **Task boundary == `scripts/check-boundary.sh` (2026-09-29; lint added 2026-10-11)**:
 > fast profile (build + vet + `-count=1 -race` on `internal/`, `config/`, `cmd/` +
 > `buildflow -s golangci-lint`, detect-only, ~13s warm / ~3min cold) after EVERY
