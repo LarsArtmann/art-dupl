@@ -200,6 +200,7 @@
 | **Token-Count Filter**       | FULLY_FUNCTIONAL | `--min-tokens N` suppresses clone groups where any clone has < N tokens                                                                                                                                                                                                          |
 | **Diff Report**              | FULLY_FUNCTIONAL | `--diff-report <baseline>` shows new/suppressed/resolved clones                                                                                                                                                                                                                  |
 | **HTML to File**             | FULLY_FUNCTIONAL | `--html-out <file>` writes HTML report to file with auto-open                                                                                                                                                                                                                    |
+| **JSON to File**             | FULLY_FUNCTIONAL | `--json-out <file>` also writes the machine-readable JSON document from the SAME analysis (no second scan)                                                                                                                                                                       |
 | **Quiet Mode**               | FULLY_FUNCTIONAL | `--quiet`/`-q` suppresses progress and status output                                                                                                                                                                                                                             |
 | **Color Control**            | FULLY_FUNCTIONAL | `--no-color` disables colored output                                                                                                                                                                                                                                             |
 | **Type-Aware Mode**          | FULLY_FUNCTIONAL | `--type-aware` encodes variable types into hashes via `go/types` (see Semantic)                                                                                                                                                                                                  |
@@ -212,7 +213,7 @@
 
 | Feature                      | Status           | Description                                                                          |
 | ---------------------------- | ---------------- | ------------------------------------------------------------------------------------ |
-| **Command-Line Flags**       | FULLY_FUNCTIONAL | 57 flags for full control                                                            |
+| **Command-Line Flags**       | FULLY_FUNCTIONAL | 58 flags for full control                                                            |
 | **JSON Configuration Files** | FULLY_FUNCTIONAL | `--config` / `-c` flag, JSON-tagged Config struct                                    |
 | **Configuration Merging**    | FULLY_FUNCTIONAL | CLI flags override file config, file overrides defaults                              |
 | **Threshold Control**        | FULLY_FUNCTIONAL | Adjustable minimum duplicated statement count (default: 5)                           |
