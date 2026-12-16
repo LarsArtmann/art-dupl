@@ -79,7 +79,7 @@ The three above, plus:
 - **A12 — Living-docs truth sync.** FEATURES says v0.9.0; TODO_LIST's map is three weeks stale; AGENTS.md is 506 lines against a 220-line health target (F8, §2).
 - **A13 — Monthly self-scan** and **A14a — Docs-health drain, part 1.** Both cadences lapsed on 2026-12-14 (F7, F9).
 
-### The other 80% of the tasks — the last 20% of the value (37 tasks, about 44 h)
+### The other 80% of the tasks — the last 20% of the value (37 tasks, about 45 h)
 
 Speed after the measurement (A8, A9, A28), `--json-out` on `check`/`stats` (A11), the archive half of the docs drain (A14b), dependency refresh (A15), provenance (A16), lane alignment (A17), fang v2 (A18), code-structure debt (A19a/b), flake lanes (A20a/b), docs tooling (A21a/b/c), error handling (A22a/b), cross-repo ripple (A23a–d), Windows lane (A24), branch protection (A25), daemon hygiene (A26a–c), overdue reviews (A27a–d), ROADMAP quick wins (A29a–c), website polish (A30a/b), mutation-testing spike (A31). Several of these are high-value but low-urgency, blocked on owners, or belong to other repos; they are sequenced in the graph and table below, not dropped.
 
@@ -248,10 +248,12 @@ Same order as section 6. "Proof" is what must be true when the row is done; a ro
 
 ### A4 — Owner decision packet (30 min, owner time)
 
-| #    | micro-TODO                                                                                                                      | min | proof                          |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------- | --- | ------------------------------ |
-| A4.1 | Read the 18 rows in section 8, each with a recommendation                                                                       | 15  | —                              |
-| A4.2 | Accept or override each row; record the answers as `DECIDED` lines in `TODO_LIST.md` (A4 = the only task that writes decisions) | 15  | every §8 row carries a verdict |
+| #     | micro-TODO                                                                         | min | proof                          |
+| ----- | ---------------------------------------------------------------------------------- | --- | ------------------------------ |
+| A4.1a | Read section 8, rows Q1–Q9, each with its recommendation                           | 8   | notes on nine rows             |
+| A4.1b | Read section 8, rows Q10–Q18                                                       | 7   | 18 rows read                   |
+| A4.2a | Accept or override Q1–Q9; record the answers as `DECIDED` lines in `TODO_LIST.md`  | 8   | nine `DECIDED` lines           |
+| A4.2b | Accept or override Q10–Q18 the same way (A4 = the only task that writes decisions) | 7   | every §8 row carries a verdict |
 
 ### A5 — Restore the pre-commit gate wiring (45 min, after A4 Q1)
 
@@ -344,14 +346,16 @@ Same order as section 6. "Proof" is what must be true when the row is done; a ro
 
 ### A14b — Docs-health drain, part 2 (100 min)
 
-| #      | micro-TODO                                                                                                                                                                   | min | proof                        |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---------------------------- |
-| A14.3b | ARCHIVE the erraudit report (fully resolved after A14.5): `git mv`, `> **Live remainder:**` banner, MANIFEST row, README removal; commit or unstage right after the `git mv` | 12  | three places agree           |
-| A14.8  | ARCHIVE the next fully-resolved report the same way                                                                                                                          | 12  | three places agree           |
-| A14.9  | ARCHIVE a third one                                                                                                                                                          | 12  | three places agree           |
-| A14.10 | The ~29 undated legacy reports: list them with sizes, apply the A4 decision (batch-archive with manifest, or leave)                                                          | 24  | decision applied or recorded |
-| A14.11 | Full docs-gates battery                                                                                                                                                      | 12  | green                        |
-| A14.12 | AGENTS.md cadence line: "next due" date in the future                                                                                                                        | 5   | line updated                 |
+| #       | micro-TODO                                                                                                                                                                   | min | proof                        |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---------------------------- |
+| A14.3b  | ARCHIVE the erraudit report (fully resolved after A14.5): `git mv`, `> **Live remainder:**` banner, MANIFEST row, README removal; commit or unstage right after the `git mv` | 12  | three places agree           |
+| A14.8   | ARCHIVE the next fully-resolved report the same way                                                                                                                          | 12  | three places agree           |
+| A14.9   | ARCHIVE a third one                                                                                                                                                          | 12  | three places agree           |
+| A14.10a | List the ~29 undated legacy reports with sizes and one line each on what they are                                                                                            | 12  | list saved                   |
+| A14.10b | Apply the A4 decision to the first half: batch-archive with manifest rows, or leave                                                                                          | 12  | decision applied             |
+| A14.10c | Apply it to the second half                                                                                                                                                  | 12  | decision applied or recorded |
+| A14.11  | Full docs-gates battery                                                                                                                                                      | 12  | green                        |
+| A14.12  | AGENTS.md cadence line: "next due" date in the future                                                                                                                        | 5   | line updated                 |
 
 ### A11 — `--json-out` on `check` and `stats` (60 min)
 
@@ -427,12 +431,16 @@ Same order as section 6. "Proof" is what must be true when the row is done; a ro
 
 ### A28 — Type-load cache spike (100 min)
 
-| #     | micro-TODO                                                                                                                                  | min | proof                    |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | --- | ------------------------ |
-| A28.1 | Read the A7 per-module rows for go-appkit-scale and k8s: which modules dominate                                                             | 12  | the split written down   |
-| A28.2 | Design note: cache key (module go.mod + go.sum hash, per-file content hashes, mode, toolchain, GOEXPERIMENT), invalidation, storage, memory | 36  | note in `docs/planning/` |
-| A28.3 | Prototype on a go-appkit-scale tree: second-run type-load wall                                                                              | 36  | before/after numbers     |
-| A28.4 | ADR draft with a go/no-go recommendation                                                                                                    | 12  | ADR draft exists         |
+| #      | micro-TODO                                                                                                           | min | proof                        |
+| ------ | -------------------------------------------------------------------------------------------------------------------- | --- | ---------------------------- |
+| A28.1  | Read the A7 per-module rows for go-appkit-scale and k8s: which modules dominate                                      | 12  | the split written down       |
+| A28.2a | Design note, part 1: cache key (module go.mod + go.sum hash, per-file content hashes, mode, toolchain, GOEXPERIMENT) | 12  | key section drafted          |
+| A28.2b | Design note, part 2: invalidation and storage                                                                        | 12  | invalidation section drafted |
+| A28.2c | Design note, part 3: memory (what stays resident, what is released) and open questions                               | 12  | note in `docs/planning/`     |
+| A28.3a | Prototype, part 1: write the first-run type-load cache on a go-appkit-scale tree                                     | 12  | cache written                |
+| A28.3b | Prototype, part 2: second-run path that reads the cache; same hashes as a fresh load                                 | 12  | outputs identical            |
+| A28.3c | Measure the second-run type-load wall (three runs, median)                                                           | 12  | before/after numbers         |
+| A28.4  | ADR draft with a go/no-go recommendation                                                                             | 12  | ADR draft exists             |
 
 ### A18 — fang v1 → v2 (65 min)
 
@@ -469,25 +477,27 @@ Same order as section 6. "Proof" is what must be true when the row is done; a ro
 
 ### A20a — statix + govet lanes (80 min)
 
-| #      | micro-TODO                                | min | proof           |
-| ------ | ----------------------------------------- | --- | --------------- |
-| A20a.1 | Add the `statix` check to `flake.nix`     | 12  | check evaluates |
-| A20a.2 | Fix statix findings, part 1               | 12  | count drops     |
-| A20a.3 | Fix statix findings, part 2               | 12  | check green     |
-| A20a.4 | Add the govet static-check lane           | 12  | check evaluates |
-| A20a.5 | Fix its findings                          | 12  | check green     |
-| A20a.6 | `nix flake check` + AGENTS gate table row | 20  | all checks pass |
+| #       | micro-TODO                                                                        | min | proof           |
+| ------- | --------------------------------------------------------------------------------- | --- | --------------- |
+| A20a.1  | Add the `statix` check to `flake.nix`                                             | 12  | check evaluates |
+| A20a.2  | Fix statix findings, part 1                                                       | 12  | count drops     |
+| A20a.3  | Fix statix findings, part 2                                                       | 12  | check green     |
+| A20a.4  | Add the govet static-check lane                                                   | 12  | check evaluates |
+| A20a.5  | Fix its findings                                                                  | 12  | check green     |
+| A20a.6a | Start `nix flake check`; add the AGENTS gate table row while it runs              | 10  | row added       |
+| A20a.6b | Read the `nix flake check` result (the run itself takes longer in the background) | 10  | all checks pass |
 
 ### A20b — Small lanes (75 min)
 
-| #      | micro-TODO                                                   | min | proof                             |
-| ------ | ------------------------------------------------------------ | --- | --------------------------------- |
-| A20b.1 | bandit lane: exclude INFO                                    | 10  | lane green                        |
-| A20b.2 | Empty-snapshot guard C in `check-docs-freshness.sh`, part 1  | 12  | guard written                     |
-| A20b.3 | Guard C test                                                 | 12  | guard fires on an empty snapshot  |
-| A20b.4 | Test-flake sandbox-exclusion list: document or decide "none" | 12  | decision in AGENTS                |
-| A20b.5 | `-timeout` / uptime preflight in `check-boundary.sh`         | 12  | preflight message on a loaded box |
-| A20b.6 | AGENTS note + gate                                           | 17  | gate pass                         |
+| #       | micro-TODO                                                                                                  | min | proof                             |
+| ------- | ----------------------------------------------------------------------------------------------------------- | --- | --------------------------------- |
+| A20b.1  | bandit lane: exclude INFO                                                                                   | 10  | lane green                        |
+| A20b.2  | Empty-snapshot guard C in `check-docs-freshness.sh`, part 1                                                 | 12  | guard written                     |
+| A20b.3  | Guard C test                                                                                                | 12  | guard fires on an empty snapshot  |
+| A20b.4  | Test-flake sandbox-exclusion list: document or decide "none"                                                | 12  | decision in AGENTS                |
+| A20b.5  | `-timeout` / uptime preflight in `check-boundary.sh`                                                        | 12  | preflight message on a loaded box |
+| A20b.6a | AGENTS note for the small lanes                                                                             | 9   | note written                      |
+| A20b.6b | Run the gate that covers the new checks and read the result (the run itself takes longer in the background) | 8   | gate pass                         |
 
 ### A21a — Harden docs-health batch tools (75 min)
 
@@ -502,15 +512,16 @@ Same order as section 6. "Proof" is what must be true when the row is done; a ro
 
 ### A21b — check-rows leveling over the 160 archived files (100 min)
 
-| #      | micro-TODO                                                            | min | proof         |
-| ------ | --------------------------------------------------------------------- | --- | ------------- |
-| A21b.1 | Run `verify-group.sh` over `docs/status/archived/`; save the report   | 12  | report saved  |
-| A21b.2 | Fix flagged rows, batch 1 (content-anchored, never line-number keyed) | 12  | count drops   |
-| A21b.3 | Batch 2                                                               | 12  | count drops   |
-| A21b.4 | Batch 3                                                               | 12  | count drops   |
-| A21b.5 | Batch 4                                                               | 12  | count drops   |
-| A21b.6 | Batch 5 (or remaining)                                                | 12  | zero findings |
-| A21b.7 | Re-run + ledger note                                                  | 16  | green, noted  |
+| #       | micro-TODO                                                            | min | proof         |
+| ------- | --------------------------------------------------------------------- | --- | ------------- |
+| A21b.1  | Run `verify-group.sh` over `docs/status/archived/`; save the report   | 12  | report saved  |
+| A21b.2  | Fix flagged rows, batch 1 (content-anchored, never line-number keyed) | 12  | count drops   |
+| A21b.3  | Batch 2                                                               | 12  | count drops   |
+| A21b.4  | Batch 3                                                               | 12  | count drops   |
+| A21b.5  | Batch 4                                                               | 12  | count drops   |
+| A21b.6  | Batch 5 (or remaining)                                                | 12  | zero findings |
+| A21b.7a | Re-run `verify-group.sh` over the leveled files                       | 8   | zero findings |
+| A21b.7b | Ledger note: what was leveled, what was left and why                  | 8   | green, noted  |
 
 ### A21c — docs-gates annotator upstream fixes (60 min, repo: docs-gates)
 
@@ -524,16 +535,17 @@ Same order as section 6. "Proof" is what must be true when the row is done; a ro
 
 ### A22a — Error-handling follow-ups (90 min)
 
-| #      | micro-TODO                                                              | min | proof                |
-| ------ | ----------------------------------------------------------------------- | --- | -------------------- |
-| A22a.1 | `internal/testutil/capture.go`: code the `errors.Join` seam (per A4 Q8) | 8   | coded error returned |
-| A22a.2 | Unit test: pipe-failure error is typed IOError                          | 8   | test green           |
-| A22a.3 | List bare `fmt.Errorf` in production paths                              | 12  | list                 |
-| A22a.4 | Wrap batch 1                                                            | 12  | list shrinks         |
-| A22a.5 | Wrap batch 2                                                            | 12  | list shrinks         |
-| A22a.6 | Wrap batch 3                                                            | 12  | list shrinks         |
-| A22a.7 | Wrap batch 4 (or remaining)                                             | 12  | list empty           |
-| A22a.8 | Boundary gate                                                           | 14  | gate pass            |
+| #       | micro-TODO                                                              | min | proof                |
+| ------- | ----------------------------------------------------------------------- | --- | -------------------- |
+| A22a.1  | `internal/testutil/capture.go`: code the `errors.Join` seam (per A4 Q8) | 8   | coded error returned |
+| A22a.2  | Unit test: pipe-failure error is typed IOError                          | 8   | test green           |
+| A22a.3  | List bare `fmt.Errorf` in production paths                              | 12  | list                 |
+| A22a.4  | Wrap batch 1                                                            | 12  | list shrinks         |
+| A22a.5  | Wrap batch 2                                                            | 12  | list shrinks         |
+| A22a.6  | Wrap batch 3                                                            | 12  | list shrinks         |
+| A22a.7  | Wrap batch 4 (or remaining)                                             | 12  | list empty           |
+| A22a.8a | Run `scripts/check-boundary.sh` (fast profile)                          | 10  | gate pass            |
+| A22a.8b | Read its lint rows; fix anything this change introduced                 | 4   | no new findings      |
 
 ### A22b — v2-JSON audit beyond the allowlist (45 min)
 
@@ -559,27 +571,30 @@ Same order as section 6. "Proof" is what must be true when the row is done; a ro
 
 ### A23b — gogenfilter consumer sweep, part 2 (100 min)
 
-| #      | micro-TODO                     | min | proof       |
-| ------ | ------------------------------ | --- | ----------- |
-| A23b.1 | Consumer 5 → v3.8.0            | 12  | green there |
-| A23b.2 | Consumer 6                     | 12  | green       |
-| A23b.3 | Consumer 7                     | 12  | green       |
-| A23b.4 | Consumer 8                     | 12  | green       |
-| A23b.5 | Consumer 9                     | 12  | green       |
-| A23b.6 | Verify all nine build and test | 24  | nine green  |
-| A23b.7 | Strike the TODO row            | 4   | row struck  |
+| #       | micro-TODO                                                                                         | min | proof             |
+| ------- | -------------------------------------------------------------------------------------------------- | --- | ----------------- |
+| A23b.1  | Consumer 5 → v3.8.0                                                                                | 12  | green there       |
+| A23b.2  | Consumer 6                                                                                         | 12  | green             |
+| A23b.3  | Consumer 7                                                                                         | 12  | green             |
+| A23b.4  | Consumer 8                                                                                         | 12  | green             |
+| A23b.5  | Consumer 9                                                                                         | 12  | green             |
+| A23b.6a | Start build and test in consumers 1–5 (one background run per repo)                                | 6   | five runs started |
+| A23b.6b | Start build and test in consumers 6–9 the same way                                                 | 6   | nine runs started |
+| A23b.6c | Read all nine results; re-run only what failed (the runs themselves take longer in the background) | 12  | nine green        |
+| A23b.7  | Strike the TODO row                                                                                | 4   | row struck        |
 
 ### A23c — Fleet audits (100 min)
 
-| #      | micro-TODO                                        | min | proof         |
-| ------ | ------------------------------------------------- | --- | ------------- |
-| A23c.1 | `filepath.Separator` matching audit, repos 1–3    | 12  | findings list |
-| A23c.2 | Audit, repos 4–6                                  | 12  | findings list |
-| A23c.3 | Audit, repos 7–9                                  | 12  | findings list |
-| A23c.4 | Packageless `.go` sweep, first-party repos part 1 | 12  | list          |
-| A23c.5 | Packageless sweep, part 2                         | 12  | list          |
-| A23c.6 | Add go-appkit to the corpus pins                  | 12  | pin exists    |
-| A23c.7 | TODO rows for every real finding                  | 24  | rows exist    |
+| #       | micro-TODO                                                                  | min | proof                   |
+| ------- | --------------------------------------------------------------------------- | --- | ----------------------- |
+| A23c.1  | `filepath.Separator` matching audit, repos 1–3                              | 12  | findings list           |
+| A23c.2  | Audit, repos 4–6                                                            | 12  | findings list           |
+| A23c.3  | Audit, repos 7–9                                                            | 12  | findings list           |
+| A23c.4  | Packageless `.go` sweep, first-party repos part 1                           | 12  | list                    |
+| A23c.5  | Packageless sweep, part 2                                                   | 12  | list                    |
+| A23c.6  | Add go-appkit to the corpus pins                                            | 12  | pin exists              |
+| A23c.7a | TODO rows for the real findings of the `filepath.Separator` audit           | 12  | rows exist              |
+| A23c.7b | TODO rows for the real findings of the packageless sweep and the corpus pin | 12  | every finding has a row |
 
 ### A23d — Installs (60 min)
 
@@ -593,14 +608,15 @@ Same order as section 6. "Proof" is what must be true when the row is done; a ro
 
 ### A24 — Windows lane (75 min)
 
-| #     | micro-TODO                                                | min | proof             |
-| ----- | --------------------------------------------------------- | --- | ----------------- |
-| A24.1 | Confirm `TestExitCodes_Process` green on the windows lane | 5   | run log           |
-| A24.2 | `ci.yml`: retire the GOEXPERIMENT env split, part 1       | 12  | diff              |
-| A24.3 | Part 2 + matrix simplification                            | 12  | actionlint green  |
-| A24.4 | One full green windows Test lane after the change         | 12  | run green         |
-| A24.5 | AGENTS paragraph on the historical env split              | 8   | paragraph updated |
-| A24.6 | Strike TODO rows 85 and 136                               | 26  | rows struck       |
+| #      | micro-TODO                                                                                           | min | proof             |
+| ------ | ---------------------------------------------------------------------------------------------------- | --- | ----------------- |
+| A24.1  | Confirm `TestExitCodes_Process` green on the windows lane                                            | 5   | run log           |
+| A24.2  | `ci.yml`: retire the GOEXPERIMENT env split, part 1                                                  | 12  | diff              |
+| A24.3  | Part 2 + matrix simplification                                                                       | 12  | actionlint green  |
+| A24.4  | One full green windows Test lane after the change                                                    | 12  | run green         |
+| A24.5  | AGENTS paragraph on the historical env split                                                         | 8   | paragraph updated |
+| A24.6a | Watch the windows Test lane run until it completes (the queue wait is background); save the run link | 12  | run link saved    |
+| A24.6b | Strike TODO rows 85 and 136, with the run link as evidence                                           | 12  | rows struck       |
 
 ### A25 — Branch protection + failure notifications (45 min, owner action)
 
@@ -613,12 +629,13 @@ Same order as section 6. "Proof" is what must be true when the row is done; a ro
 
 ### A26a — `.buildflow.yml` deleter forensics (50 min)
 
-| #      | micro-TODO                                                                                | min | proof                 |
-| ------ | ----------------------------------------------------------------------------------------- | --- | --------------------- |
-| A26a.1 | Reconstruct the two deletion windows from commit and file mtimes (`8ce90a47`, `57782482`) | 12  | timeline              |
-| A26a.2 | Daemon and pipeline logs for both windows                                                 | 12  | log lines             |
-| A26a.3 | List actors active in each window                                                         | 12  | candidate list        |
-| A26a.4 | Write-up with the most likely actor and a guard proposal                                  | 14  | doc in `docs/status/` |
+| #       | micro-TODO                                                                                | min | proof                 |
+| ------- | ----------------------------------------------------------------------------------------- | --- | --------------------- |
+| A26a.1  | Reconstruct the two deletion windows from commit and file mtimes (`8ce90a47`, `57782482`) | 12  | timeline              |
+| A26a.2  | Daemon and pipeline logs for both windows                                                 | 12  | log lines             |
+| A26a.3  | List actors active in each window                                                         | 12  | candidate list        |
+| A26a.4a | Write-up: the timeline and the most likely actor                                          | 8   | draft                 |
+| A26a.4b | Add the guard proposal to the write-up                                                    | 6   | doc in `docs/status/` |
 
 ### A26b — Pre-commit brick triage + sqlite policy (60 min)
 
@@ -632,51 +649,57 @@ Same order as section 6. "Proof" is what must be true when the row is done; a ro
 
 ### A26c — pma auto-commit blind spot (40 min, repo: pma)
 
-| #      | micro-TODO                                                     | min | proof        |
-| ------ | -------------------------------------------------------------- | --- | ------------ |
-| A26c.1 | Reproduce: a format-only change committed without its hook run | 12  | repro        |
-| A26c.2 | Proposal: post-format hook or debounce                         | 12  | proposal doc |
-| A26c.3 | File upstream (repo: pma); TODO row updated                    | 16  | issue link   |
+| #       | micro-TODO                                                     | min | proof        |
+| ------- | -------------------------------------------------------------- | --- | ------------ |
+| A26c.1  | Reproduce: a format-only change committed without its hook run | 12  | repro        |
+| A26c.2  | Proposal: post-format hook or debounce                         | 12  | proposal doc |
+| A26c.3a | Write the upstream issue (repo: pma)                           | 8   | issue text   |
+| A26c.3b | File it; update the TODO row                                   | 8   | issue link   |
 
 ### A27a — ADR-0029 rollout checks + NOT-ADOPTED re-review (90 min)
 
-| #      | micro-TODO                                                         | min | proof           |
-| ------ | ------------------------------------------------------------------ | --- | --------------- |
-| A27a.1 | `check --baseline-version-must-match` exercised on a real baseline | 12  | run recorded    |
-| A27a.2 | The mismatch notice printed on the default path                    | 12  | stderr captured |
-| A27a.3 | Docs match the behavior (HOW_TO_USE, website)                      | 12  | docs gate green |
-| A27a.4 | Re-review NOT-ADOPTED libs 1–2 against their flip triggers         | 12  | verdicts        |
-| A27a.5 | Libs 3–4                                                           | 12  | verdicts        |
-| A27a.6 | Lib 5 + `docs/review/libs/index.html` ledger rows                  | 12  | rows updated    |
-| A27a.7 | Citation sweep                                                     | 18  | exit 0          |
+| #       | micro-TODO                                                         | min | proof           |
+| ------- | ------------------------------------------------------------------ | --- | --------------- |
+| A27a.1  | `check --baseline-version-must-match` exercised on a real baseline | 12  | run recorded    |
+| A27a.2  | The mismatch notice printed on the default path                    | 12  | stderr captured |
+| A27a.3  | Docs match the behavior (HOW_TO_USE, website)                      | 12  | docs gate green |
+| A27a.4  | Re-review NOT-ADOPTED libs 1–2 against their flip triggers         | 12  | verdicts        |
+| A27a.5  | Libs 3–4                                                           | 12  | verdicts        |
+| A27a.6  | Lib 5 + `docs/review/libs/index.html` ledger rows                  | 12  | rows updated    |
+| A27a.7a | Run `python3 scripts/citation-sweep.py`                            | 10  | report          |
+| A27a.7b | Fix every stale citation it names; re-run                          | 8   | exit 0          |
 
 ### A27b — Linter Pareto re-review (50 min)
 
-| #      | micro-TODO                                             | min | proof        |
-| ------ | ------------------------------------------------------ | --- | ------------ |
-| A27b.1 | Run the lint-config audit over the 106 enabled linters | 12  | report       |
-| A27b.2 | Judge the noisy candidates, part 1                     | 12  | verdicts     |
-| A27b.3 | Part 2                                                 | 12  | verdicts     |
-| A27b.4 | Update the AGENTS "Linter Pareto" note                 | 14  | note current |
+| #       | micro-TODO                                                  | min | proof        |
+| ------- | ----------------------------------------------------------- | --- | ------------ |
+| A27b.1  | Run the lint-config audit over the 106 enabled linters      | 12  | report       |
+| A27b.2  | Judge the noisy candidates, part 1                          | 12  | verdicts     |
+| A27b.3  | Part 2                                                      | 12  | verdicts     |
+| A27b.4a | Draft the new AGENTS "Linter Pareto" note from the verdicts | 8   | draft        |
+| A27b.4b | Replace the old note in AGENTS.md                           | 6   | note current |
 
 ### A27c — Trends-proposal cross-repo cite verification (75 min)
 
-| #      | micro-TODO                                                                          | min | proof             |
-| ------ | ----------------------------------------------------------------------------------- | --- | ----------------- |
-| A27c.1 | Verify the BuildFlow `file:line` cites (`pipeline_phases_2.go`, `timings_setup.go`) | 24  | each cite checked |
-| A27c.2 | Verify the overview cites                                                           | 12  | checked           |
-| A27c.3 | Verify the go-compliance cites                                                      | 12  | checked           |
-| A27c.4 | Query the real state DB: `SELECT count(*) FROM step_outputs WHERE step='art-dupl'`  | 12  | number recorded   |
-| A27c.5 | Amend the proposal appendix (firsthand vs explorer markers)                         | 15  | appendix updated  |
+| #       | micro-TODO                                                                         | min | proof             |
+| ------- | ---------------------------------------------------------------------------------- | --- | ----------------- |
+| A27c.1a | Verify the BuildFlow `file:line` cite in `execution/pipeline_phases_2.go`          | 12  | cite checked      |
+| A27c.1b | Verify the cite in `execution/timings_setup.go` and the step name `art-dupl`       | 12  | each cite checked |
+| A27c.2  | Verify the overview cites                                                          | 12  | checked           |
+| A27c.3  | Verify the go-compliance cites                                                     | 12  | checked           |
+| A27c.4  | Query the real state DB: `SELECT count(*) FROM step_outputs WHERE step='art-dupl'` | 12  | number recorded   |
+| A27c.5a | Amend the proposal appendix, part 1: mark the firsthand claims                     | 8   | markers set       |
+| A27c.5b | Part 2: mark the explorer claims; correct what A27c.4 contradicted                 | 7   | appendix updated  |
 
 ### A27d — Benchmark baseline regen (50 min)
 
-| #      | micro-TODO                                                   | min | proof               |
-| ------ | ------------------------------------------------------------ | --- | ------------------- |
-| A27d.1 | Run the guarded benchmarks after A15                         | 12  | results             |
-| A27d.2 | `benchstat` old vs new                                       | 12  | table               |
-| A27d.3 | Write `docs/benchmarks/<date>-deps.md`                       | 12  | file                |
-| A27d.4 | Refresh the committed baselines where the change is intended | 14  | baselines committed |
+| #       | micro-TODO                                                              | min | proof               |
+| ------- | ----------------------------------------------------------------------- | --- | ------------------- |
+| A27d.1  | Run the guarded benchmarks after A15                                    | 12  | results             |
+| A27d.2  | `benchstat` old vs new                                                  | 12  | table               |
+| A27d.3  | Write `docs/benchmarks/<date>-deps.md`                                  | 12  | file                |
+| A27d.4a | List the benchmarks whose change is intended (from the benchstat table) | 4   | list                |
+| A27d.4b | Refresh the committed baselines for those; leave the rest               | 10  | baselines committed |
 
 ### A29a — ROADMAP quick wins 1 (75 min)
 
@@ -702,43 +725,47 @@ Same order as section 6. "Proof" is what must be true when the row is done; a ro
 
 ### A29c — Performance optimization guide (40 min)
 
-| #      | micro-TODO                                                                    | min | proof       |
-| ------ | ----------------------------------------------------------------------------- | --- | ----------- |
-| A29c.1 | Outline + first half (`--workers`, `--search-workers`)                        | 12  | draft       |
-| A29c.2 | Second half (`--incremental`, `--cache-dir`, `--timing`) with the k8s numbers | 12  | draft       |
-| A29c.3 | Website page + link from HOW_TO_USE; build                                    | 16  | site builds |
+| #       | micro-TODO                                                                    | min | proof         |
+| ------- | ----------------------------------------------------------------------------- | --- | ------------- |
+| A29c.1  | Outline + first half (`--workers`, `--search-workers`)                        | 12  | draft         |
+| A29c.2  | Second half (`--incremental`, `--cache-dir`, `--timing`) with the k8s numbers | 12  | draft         |
+| A29c.3a | Website page for the guide + link from HOW_TO_USE                             | 8   | page and link |
+| A29c.3b | `astro build`; fix what it flags (the install and build wait is background)   | 8   | site builds   |
 
 ### A30a — Website: social preview (50 min)
 
-| #      | micro-TODO                            | min | proof                              |
-| ------ | ------------------------------------- | --- | ---------------------------------- |
-| A30a.1 | OG image asset                        | 12  | asset committed                    |
-| A30a.2 | `og:` / `twitter:` meta in the layout | 12  | tags rendered                      |
-| A30a.3 | Sitemap + canonical URLs              | 12  | sitemap served                     |
-| A30a.4 | Deploy check                          | 14  | Deploy Site green, preview renders |
+| #       | micro-TODO                                                                              | min | proof             |
+| ------- | --------------------------------------------------------------------------------------- | --- | ----------------- |
+| A30a.1  | OG image asset                                                                          | 12  | asset committed   |
+| A30a.2  | `og:` / `twitter:` meta in the layout                                                   | 12  | tags rendered     |
+| A30a.3  | Sitemap + canonical URLs                                                                | 12  | sitemap served    |
+| A30a.4a | Merge; watch the Deploy Site workflow until it completes (the queue wait is background) | 8   | Deploy Site green |
+| A30a.4b | Open the deployed preview: OG tags in the page source, sitemap reachable                | 6   | preview renders   |
 
 ### A30b — Website: budgets + Dependabot (65 min)
 
-| #      | micro-TODO                                      | min | proof         |
-| ------ | ----------------------------------------------- | --- | ------------- |
-| A30b.1 | `lighthouserc.json` budgets defined             | 12  | file          |
-| A30b.2 | Lighthouse CI wired into a workflow             | 12  | workflow runs |
-| A30b.3 | Fix or set realistic budgets from the first run | 12  | run green     |
-| A30b.4 | Dependabot for `website/` deps                  | 12  | config        |
-| A30b.5 | Strike the two ROADMAP rows                     | 17  | rows updated  |
+| #       | micro-TODO                                                                    | min | proof         |
+| ------- | ----------------------------------------------------------------------------- | --- | ------------- |
+| A30b.1  | `lighthouserc.json` budgets defined                                           | 12  | file          |
+| A30b.2  | Lighthouse CI wired into a workflow                                           | 12  | workflow runs |
+| A30b.3  | Fix or set realistic budgets from the first run                               | 12  | run green     |
+| A30b.4  | Dependabot for `website/` deps                                                | 12  | config        |
+| A30b.5a | Strike ROADMAP row L103 (Lighthouse budgets) with the config path as evidence | 6   | row struck    |
+| A30b.5b | Strike ROADMAP row L106 (Dependabot) the same way                             | 6   | rows updated  |
 
 ### A31 — Mutation-testing spike (100 min)
 
-| #     | micro-TODO                                                                     | min | proof               |
-| ----- | ------------------------------------------------------------------------------ | --- | ------------------- |
-| A31.1 | Pick the tool (greblins if it reads Go 1.27), install, smoke run               | 12  | one mutant reported |
-| A31.2 | Full run on `suffixtree/`                                                      | 12  | report              |
-| A31.3 | Second package (`hash/`)                                                       | 12  | report              |
-| A31.4 | Third (`job/`)                                                                 | 12  | report              |
-| A31.5 | Fourth (`syntax/`)                                                             | 12  | report              |
-| A31.6 | Triage survivors, part 1: real test gaps                                       | 12  | list                |
-| A31.7 | Triage, part 2: equivalent mutants                                             | 12  | list                |
-| A31.8 | Decision: flake-check lane on the clean packages, or drop; ROADMAP row updated | 16  | row updated         |
+| #      | micro-TODO                                                                      | min | proof               |
+| ------ | ------------------------------------------------------------------------------- | --- | ------------------- |
+| A31.1  | Pick the tool (greblins if it reads Go 1.27), install, smoke run                | 12  | one mutant reported |
+| A31.2  | Full run on `suffixtree/`                                                       | 12  | report              |
+| A31.3  | Second package (`hash/`)                                                        | 12  | report              |
+| A31.4  | Third (`job/`)                                                                  | 12  | report              |
+| A31.5  | Fourth (`syntax/`)                                                              | 12  | report              |
+| A31.6  | Triage survivors, part 1: real test gaps                                        | 12  | list                |
+| A31.7  | Triage, part 2: equivalent mutants                                              | 12  | list                |
+| A31.8a | Decide from the triage lists: a flake-check lane on the clean packages, or drop | 8   | decision written    |
+| A31.8b | Update the ROADMAP row with the decision                                        | 8   | row updated         |
 
 ## 8. Owner decisions needed (questions are not tasks)
 
