@@ -9,6 +9,7 @@ import (
 
 	"github.com/LarsArtmann/art-dupl/config"
 	"github.com/LarsArtmann/art-dupl/job"
+	"github.com/LarsArtmann/art-dupl/printer"
 	"github.com/LarsArtmann/art-dupl/syntax"
 )
 
@@ -157,28 +158,25 @@ func writeFormatFile(
 
 	setJSONPrinterFilesCount(p, parseStats.FilesCount)
 
-	setVersionFooter(p)
-
-	// Create channel from matches for this printer
-	matchChan := make(chan syntax.Match)
-
-	go func() {
-		defer close(matchChan)
-
-		for _, match := range matches {
-			select {
-			case matchChan <- match:
-			case <-ctx.Done():
-				return
-			}
+	if cfg.RichText {
+		if rts, ok := p.(printer.RichTextSetter); ok {
+			rts.SetRichText(true)
 		}
-	}()
+	}
+
+	if cfg.Explain {
+		if es, ok := p.(printer.ExplainSetter); ok {
+			es.SetExplain(true)
+		}
+	}
+
+	setVersionFooter(p)
 
 	err = printDupls(
 		ctx,
 		p,
 		os.ReadFile,
-		matchChan,
+		replayMatches(ctx, matches),
 		sortByEnum,
 		format,
 		cfg.Threshold,
