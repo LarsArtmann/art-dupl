@@ -9,7 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Nothing yet.
+- **`--json-out FILE`: a second render target from the same analysis** (2026-12-16, #15): `--html` puts the human
+  report on stdout and carried nothing machine-readable, so the triage list (`hash`, `size`, `category`,
+  occurrences, `generics_candidate`) cost a second `--json` scan of the same tree — 54.6 s wall and 771 MB of
+  allocations on a 301-file consumer repo. `--json-out` renders the JSON document from the SAME analysis (the
+  match stream is buffered once and replayed to both renderers, so crawl and detection never run twice) and
+  keeps the sidecar identical to what `--json` alone emits for the same matches, suppression, and `--sort`
+  order, including the `anchor_id` values the HTML report deep-links to. It creates missing parent directories
+  (like `--html-out`) and refuses combinations that would silently drop the file (`--all`, `--dump-tokens`,
+  `--list-patterns`, `--recommend-threshold`, `--diff-report`) or overwrite the HTML report (shared path).
 
 ## [0.10.0] - 2026-11-23
 
