@@ -44,6 +44,7 @@ func (f *FileDetector) groupByHash(ctx context.Context, files []string) map[stri
 		}
 
 		fh, ok := f.hashFile(filename)
+		//art-dupl:accept guard-continue idiom, twin in cmd/report_paths.go (2026-12-17 self-scan)
 		if !ok {
 			continue
 		}
