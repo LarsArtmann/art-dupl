@@ -325,7 +325,7 @@ func TestPrintTypeLoadRows(t *testing.T) {
 	}
 }
 
-func TestShortenMiddle(t *testing.T) {
+func TestShortenStart(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
@@ -336,7 +336,7 @@ func TestShortenMiddle(t *testing.T) {
 	}{
 		{"short input stays", "short", 10, "short"},
 		{"exact length stays", "abcdefghij", 10, "abcdefghij"},
-		{"cut keeps start and end", "abcdefghij", 6, "abc…ij"},
+		{"cut drops the start and keeps the end", "abcdefghij", 6, "…fghij"},
 		{"too small a width keeps the input", "ab", 2, "ab"},
 	}
 
@@ -344,8 +344,13 @@ func TestShortenMiddle(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			if got := shortenMiddle(tc.in, tc.max); got != tc.want {
-				t.Errorf("shortenMiddle(%q, %d) = %q, want %q", tc.in, tc.max, got, tc.want)
+			got := shortenStart(tc.in, tc.max)
+			if got != tc.want {
+				t.Errorf("shortenStart(%q, %d) = %q, want %q", tc.in, tc.max, got, tc.want)
+			}
+
+			if width := len([]rune(got)); width > tc.max {
+				t.Errorf("shortenStart(%q, %d) = %q is %d runes wide", tc.in, tc.max, got, width)
 			}
 		})
 	}
