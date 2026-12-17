@@ -3,10 +3,12 @@ package cmd
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/LarsArtmann/art-dupl/config"
 	"github.com/LarsArtmann/art-dupl/domain"
 	"github.com/LarsArtmann/art-dupl/errors"
+	"github.com/LarsArtmann/art-dupl/job"
 	"github.com/LarsArtmann/art-dupl/printer"
 	"github.com/LarsArtmann/art-dupl/printer/actionability"
 	"github.com/LarsArtmann/art-dupl/syntax"
@@ -71,6 +73,11 @@ func printDupls(
 	}
 
 	groups := printer.BuildCloneGroups(duplChan)
+
+	// The drain above is where the output phase waits for the search: mark
+	// the instant so --timing can split search wait from formatting.
+	job.MarkTime(ctx, job.MarkSearchDrained, time.Now())
+
 	groups = printer.EliminateOverlaps(groups)
 	groups = syntax.DeduplicateMemberSets(fread, groups)
 	keys := getSortedKeys(groups, sortBy)
