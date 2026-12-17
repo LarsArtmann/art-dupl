@@ -128,36 +128,7 @@ func LoadTree(root string, stderr io.Writer) *GitignoreMatcher {
 // .gitignore rules. Rules are evaluated from root to deepest: later rules
 // (more specific) can override earlier ones via negation.
 func (m *GitignoreMatcher) IsIgnored(path string) bool {
-	if m == nil {
-		return false
-	}
-
-	abs, err := filepath.Abs(path)
-	if err != nil {
-		return false
-	}
-
-	ignored := false
-
-	for _, rule := range m.rules {
-		rel, err := filepath.Rel(rule.baseDir, abs)
-		if err != nil {
-			continue
-		}
-
-		// If the path is outside this rule's baseDir, skip
-		if strings.HasPrefix(rel, "..") {
-			continue
-		}
-
-		for _, pat := range rule.patterns {
-			if matchGitignorePattern(pat, rel) {
-				ignored = !pat.negated
-			}
-		}
-	}
-
-	return ignored
+	return m.isIgnored(path, false)
 }
 
 // IsIgnoredDir reports whether the DIRECTORY at path is itself excluded.
@@ -175,6 +146,15 @@ func (m *GitignoreMatcher) IsIgnored(path string) bool {
 // windows CI lane from 2026-10-24 to 2026-11-24. Direct matching with
 // dir-includes-self semantics removes the sentinel entirely.
 func (m *GitignoreMatcher) IsIgnoredDir(path string) bool {
+	return m.isIgnored(path, true)
+}
+
+// isIgnored evaluates every rule against path, root to deepest, so a later
+// rule can override an earlier one via negation. dirIncludesSelf selects the
+// matching semantics of the final path component: false treats it as a file
+// name, true as the directory entry being tested (see
+// matchGitignorePatternSemantics).
+func (m *GitignoreMatcher) isIgnored(path string, dirIncludesSelf bool) bool {
 	if m == nil {
 		return false
 	}
@@ -187,36 +167,21 @@ func (m *GitignoreMatcher) IsIgnoredDir(path string) bool {
 	ignored := false
 
 	for _, rule := range m.rules {
+		// A path outside this rule's baseDir (".." prefix) matches none of
+		// its patterns.
 		rel, err := filepath.Rel(rule.baseDir, abs)
-		if err != nil {
-			continue
-		}
-
-		// If the path is outside this rule's baseDir, skip
-		if strings.HasPrefix(rel, "..") {
+		if err != nil || strings.HasPrefix(rel, "..") {
 			continue
 		}
 
 		for _, pat := range rule.patterns {
-			if matchGitignorePatternDirEntry(pat, rel) {
+			if matchGitignorePatternSemantics(pat, rel, dirIncludesSelf) {
 				ignored = !pat.negated
 			}
 		}
 	}
 
 	return ignored
-}
-
-// matchGitignorePattern checks if relPath matches a single gitignore pattern.
-func matchGitignorePattern(pat gitignorePattern, relPath string) bool {
-	return matchGitignorePatternSemantics(pat, relPath, false)
-}
-
-// matchGitignorePatternDirEntry is matchGitignorePattern with directory-entry
-// semantics: the path names a directory itself, so directory-only patterns
-// may match its final component (used by IsIgnoredDir).
-func matchGitignorePatternDirEntry(pat gitignorePattern, relPath string) bool {
-	return matchGitignorePatternSemantics(pat, relPath, true)
 }
 
 // matchGitignorePatternSemantics implements both matching modes. The two
