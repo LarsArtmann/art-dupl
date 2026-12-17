@@ -125,27 +125,27 @@
 
 1. Add a test that pins **one analysis per run** with `--json-out` (counter around `executeAnalysis` or timing-block count on captured stderr).
 2. Add a test for `drainMatches` cancellation returning `context.Canceled` (exit 130 mapping).
-3. Add a test for `--json --json-out f` (both documents' hash sets equal).
-4. Add a test for `--simple-json`/`--plumbing` primary + `--json-out` (sidecar is full JSON).
+3. ~~Add a test for `--json --json-out f` (both documents' hash sets equal).~~ **done 2026-12-17:** `TestJSONOutWithEveryPrimaryFormat` (`cmd/json_out_test.go`) asserts the sidecar's hash set equals a plain `--json` run for the `--json` primary as well as for text, simple-json, plumbing and HTML.
+4. ~~Add a test for `--simple-json`/`--plumbing` primary + `--json-out` (sidecar is full JSON).~~ **done 2026-12-17:** the same test runs both primaries and compares the sidecar with the full `--json` document.
 5. Add a test pinning `-a --explain` now emits explanations in `report.json`.
-6. Add a test pinning `-a` with no `--json-out` writes no `triage.json`-like extra file.
+6. ~~Add a test pinning `-a` with no `--json-out` writes no `triage.json`-like extra file.~~ **done 2026-12-17:** `TestRunAllModes_ReportsCarryTheClones` asserts no sidecar file appears in the output directory.
 7. Decide and either revert or commit the six dprint-formatted `docs/drafts` + `docs/status` files separately.
 8. Run `scripts/check-boundary.sh --full` (complete race suite) before close-out.
 9. Run `nix flake check` (and `nix build --no-link`) to validate the flake's format/lint/sarif lanes.
 10. Commit the change as one coherent commit (code+tests+docs), verify pma did not sweep it first.
 11. Comment on / close issue #15 with the verification evidence and the delivered contract.
-12. Consider `--json-out` support on `check` (CI gate triage without a second scan).
-13. Consider `--json-out` on `stats` (stats JSON alongside the stats format).
-14. Investigate the `-a` size-tie group-order nondeterminism (likely unstable sort on map-derived keys) and file or fix it.
-15. If fixed, add a determinism test for `-a` output (two runs, byte-identical).
+12. ~~Consider `--json-out` support on `check` (CI gate triage without a second scan).~~ **done 2026-12-17:** `check --json-out FILE` writes the `check --json` document (new groups plus the `baseline` block) beside the text report, from the groups the check already built (`cmd/baseline_cmd.go` `printCheckReport` renders both); pinned by `TestCheckJSONOutCarriesBaselineSplit`.
+13. ~~Consider `--json-out` on `stats` (stats JSON alongside the stats format).~~ **done 2026-12-17:** `stats --json-out FILE` writes the statistics document of `stats --format json` beside any primary format; pinned by `TestStatsJSONOutCarriesTheStatsDocument`.
+14. ~~Investigate the `-a` size-tie group-order nondeterminism (likely unstable sort on map-derived keys) and file or fix it.~~ **done 2026-12-17:** cause was `SortCloneGroupKeys` leaving equal-key groups in map order; it now breaks ties by group hash (`printer/groups.go`).
+15. ~~If fixed, add a determinism test for `-a` output (two runs, byte-identical).~~ **done 2026-12-17:** `TestRunAllModes_OutputIsDeterministic` compares six `--all` runs across seven formats with the run clock removed (SARIF and CSV carry one too).
 16. Evaluate a streaming tee-printer to avoid buffering the entire match slice for `--json-out` at k8s scale (~2046 groups is small, but the buffer is unbounded).
-17. Decide whether `--json-out -` (stdout) should be supported or explicitly rejected with a clear message (currently `-` is a literal filename).
+17. ~~Decide whether `--json-out -` (stdout) should be supported or explicitly rejected with a clear message (currently `-` is a literal filename).~~ **decided 2026-12-17:** rejected on every command with exit 2, because stdout carries the primary report (`rejectStdoutJSONOut`, pinned by `TestJSONOutDashIsRejectedEverywhere`).
 18. Document the sidecar's double render cost (print phase runs twice) in HOW_TO_USE or the help text if print time matters at scale.
 19. Add a validation test for `--json-out` colliding with `--html-out` using a symlink/relative-path spelling.
-20. Add a help/`--help` golden or docs check that `--json-out` is root-only (not on `check`/`stats`).
+20. ~~Add a help/`--help` golden or docs check that `--json-out` is root-only (not on `check`/`stats`).~~ **superseded 2026-12-17:** the flag is no longer root-only, `check` and `stats` honor it; `TestWebsiteFlagsMatchBinary` pins that the documented flag set matches the binary.
 21. Revisit the AGENTS.md size warning: move the new `--json-out` bullet (and other long bullets) into `docs/` and link from AGENTS.md.
 22. Add a `docs/` note for the `--json-out` + `--explain`/`--rich-text` parity with `writeFormatFile`.
-23. Check whether `writeFormatFile` should set `baselineSplit` for `check` if `--json-out` is later extended there.
+23. ~~Check whether `writeFormatFile` should set `baselineSplit` for `check` if `--json-out` is later extended there.~~ **done 2026-12-17:** the check sidecar goes through `printCheckReport`, which forwards the split to its JSON printer, so the file carries the `baseline` block (asserted by `TestCheckJSONOutCarriesBaselineSplit`).
 24. Run `buildflow -s golangci-lint` on the final tree outside the boundary script to confirm zero findings after the last test-helper edit.
 25. Verify `dprint-format` and `nix-fmt` stay clean after any further test edits (both passed at 08:27).
 26. Add a `--timing` assertion in the integration test harness (e.g. a `startRunTiming` seam) if a simpler counter is not feasible.
