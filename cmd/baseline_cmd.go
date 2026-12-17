@@ -56,6 +56,7 @@ func NewCheckCommand() *cobra.Command {
 	addSharedFlags(cmd)
 	cmd.Flags().String(baselinePathFlag, baseline.DefaultBaselinePath, "path to the baseline file")
 	cmd.Flags().Bool("json", false, "output new clones as JSON")
+	addJSONOutFlag(cmd)
 	cmd.Flags().Bool(baselineVersionMustMatchFlag, false,
 		"refuse to compare when the baseline was recorded by a different analyzer identity "+
 			"(algorithm revision + hash-affecting detection settings); protects CI from "+

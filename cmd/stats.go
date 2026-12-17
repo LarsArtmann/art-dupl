@@ -36,6 +36,7 @@ func NewStatsCommand() *cobra.Command {
 	// Stats-specific: output format
 	cmd.Flags().String("format", "text", "output format: text, json, csv (default: text)")
 	cmd.Flags().String("output-file", "", "write stats output to file instead of stdout")
+	addJSONOutFlag(cmd)
 
 	return cmd
 }
