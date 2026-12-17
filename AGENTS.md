@@ -24,6 +24,7 @@ Enduring context that's hard to discover from code. For everything else, see the
 ## Build & Test
 
 ```bash
+scripts/session-start.sh                     # FIRST: HEAD, jsonv2gate, live BuildFlow pipeline, .buildflow.yml skips, hook wiring (exit 1 = fix before editing)
 go run github.com/a-h/templ/cmd/templ generate  # generate at the go.mod-pinned templ version (a floating templ CLI emits code newer runtimes cannot compile)
 go build ./...     # build all packages (GOEXPERIMENT=jsonv2 optional since ADR-0024, see below)
 go test ./...      # run all tests
@@ -339,7 +340,7 @@ only a `nix build`/`nix flake check` surfaces it.
   (same path as `--html-out`, or `defaultHTMLReportPath` under `--html`) — never turn those into silent no-ops.
   `-a` output is unchanged by this (only the previously-ignored `--rich-text`/`--explain` setters were added to
   `writeFormatFile`); since 2026-12-17 `-a` IS byte-deterministic across identical runs (next bullet), and
-  `report.json`/`report.csv` differ only in their per-run timestamp lines.
+  `report.json`, `report.sarif` and `report.csv` differ only in their run clock (the test normalizer `stripRunClock` removes it; twenty runs inside one second hide the SARIF and CSV clocks, CI run `50105102746` on a loaded runner showed them).
 - **`-a` writes every report, and identical runs write identical bytes (2026-12-17)**: `report.csv` had been
   0 bytes for as long as `--all` existed. The `csv` entry builds the statistics printer, which writes nothing
   unless told its format, and the test only checked that files exist. `writeFormatFile` now applies the format
