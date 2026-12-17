@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/LarsArtmann/art-dupl/config"
 	duplerrors "github.com/LarsArtmann/art-dupl/errors"
@@ -140,6 +141,9 @@ func drainMatches(ctx context.Context, matches <-chan syntax.Match) ([]syntax.Ma
 		select {
 		case match, ok := <-matches:
 			if !ok {
+				// This drain is where a --json-out run waits for the search.
+				job.MarkTime(ctx, job.MarkSearchDrained, time.Now())
+
 				return buffered, nil
 			}
 
