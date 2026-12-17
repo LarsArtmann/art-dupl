@@ -1,6 +1,6 @@
 # How to Use art-dupl - A Practical Guide
 
-**Last Updated:** 2026-11-06
+**Last Updated:** 2026-12-17 (Stage Timing section with the measured Kubernetes example; `--json-out` on `check` and `stats`; `--timing` module rows)
 
 This guide provides practical examples and workflows for using **art-dupl** effectively in real-world scenarios.
 
