@@ -127,7 +127,7 @@
 2. Add a test for `drainMatches` cancellation returning `context.Canceled` (exit 130 mapping).
 3. ~~Add a test for `--json --json-out f` (both documents' hash sets equal).~~ **done 2026-12-17:** `TestJSONOutWithEveryPrimaryFormat` (`cmd/json_out_test.go`) asserts the sidecar's hash set equals a plain `--json` run for the `--json` primary as well as for text, simple-json, plumbing and HTML.
 4. ~~Add a test for `--simple-json`/`--plumbing` primary + `--json-out` (sidecar is full JSON).~~ **done 2026-12-17:** the same test runs both primaries and compares the sidecar with the full `--json` document.
-5. Add a test pinning `-a --explain` now emits explanations in `report.json`.
+5. ~~Add a test pinning `-a --explain` now emits explanations in `report.json`.~~ **done 2026-12-17:** `TestRunAllModes_ReportsCarryTheClones` asserts `explanation` objects with a `suggestion` in `report.json`; removing the setter in `writeFormatFile` fails it (canary).
 6. ~~Add a test pinning `-a` with no `--json-out` writes no `triage.json`-like extra file.~~ **done 2026-12-17:** `TestRunAllModes_ReportsCarryTheClones` asserts no sidecar file appears in the output directory.
 7. Decide and either revert or commit the six dprint-formatted `docs/drafts` + `docs/status` files separately.
 8. Run `scripts/check-boundary.sh --full` (complete race suite) before close-out.
