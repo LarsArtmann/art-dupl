@@ -64,11 +64,17 @@ func TestTypeAware_EmptyAndVanishedFilesAreSkipped(t *testing.T) {
 
 	vanishedPath := filepath.Join(dir, "vanished.go")
 
+	// The load requests no test variants, so a test file of a loaded package
+	// stays without type information; its reason must not blame build
+	// constraints.
+	testPath := filepath.Join(dir, "example_test.go")
+	writeFile(t, testPath, "package fixture\n\nimport \"testing\"\n\nfunc TestValid(t *testing.T) { _ = Valid() }\n")
+
 	var reports []TypeLoadReport
 
 	typeData, err := LoadTypeAwareDataWithObserver(
 		context.Background(),
-		[]string{validPath, emptyPath, vanishedPath},
+		[]string{validPath, emptyPath, vanishedPath, testPath},
 		false,
 		func(report TypeLoadReport) { reports = append(reports, report) },
 	)
@@ -80,7 +86,7 @@ func TestTypeAware_EmptyAndVanishedFilesAreSkipped(t *testing.T) {
 		t.Fatal("valid sibling must still be loaded")
 	}
 
-	for _, path := range []string{emptyPath, vanishedPath} {
+	for _, path := range []string{emptyPath, vanishedPath, testPath} {
 		if typeData.LookupPreloaded(path) != nil {
 			t.Errorf("%s must not appear in type data", filepath.Base(path))
 		}
@@ -91,13 +97,14 @@ func TestTypeAware_EmptyAndVanishedFilesAreSkipped(t *testing.T) {
 	}
 
 	report := reports[0]
-	if report.Files != 3 || report.Loaded != 1 {
-		t.Errorf("report counts = %d files / %d loaded, want 3 / 1", report.Files, report.Loaded)
+	if report.Files != 4 || report.Loaded != 1 {
+		t.Errorf("report counts = %d files / %d loaded, want 4 / 1", report.Files, report.Loaded)
 	}
 
 	wantReasons := map[string]string{
 		emptyPath:    TypeSkipNoPackageClause,
 		vanishedPath: TypeSkipVanished,
+		testPath:     TypeSkipTestFile,
 	}
 
 	if len(report.Skipped) != len(wantReasons) {
