@@ -2,12 +2,20 @@ package golang
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"go/ast"
+	"go/parser"
+	"go/scanner"
 	"go/token"
 	"go/types"
+	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
+	"time"
 
 	"golang.org/x/tools/go/packages"
 )
@@ -75,6 +83,56 @@ func (td TypeAwareData) LookupPreloaded(file string) *PreloadedAST {
 	return td[absFile]
 }
 
+// Skip reasons reported for requested files that produced no type
+// information. go/packages returns neither a diagnostic nor an AST with a
+// position for such files, so the loader names the reason itself.
+const (
+	// TypeSkipNoPackageClause: the source is empty, comment-only, or fails to
+	// parse before its package clause, so there is nothing to type-check.
+	TypeSkipNoPackageClause = "no Go package clause"
+	// TypeSkipVanished: the file existed when the crawl listed it and is gone
+	// when go/packages opens it (a build, a branch switch, a temp dir cleanup).
+	TypeSkipVanished = "file no longer exists"
+	// TypeSkipUnreadable: the file exists but cannot be opened.
+	TypeSkipUnreadable = "file cannot be read"
+	// TypeSkipExcluded: the file has a package clause, yet go/packages
+	// returned nothing for it. Build constraints land here.
+	TypeSkipExcluded = "not returned by go/packages (build constraints)"
+)
+
+// SkippedTypeFile is one requested file that produced no type information.
+type SkippedTypeFile struct {
+	Path string
+
+	// Reason is one of the TypeSkip* constants, followed by ": " and the
+	// parser's own message where it has one.
+	Reason string
+}
+
+// TypeLoadReport describes one module's finished type load.
+type TypeLoadReport struct {
+	// ModuleDir is the module root the load ran from, "" when no go.mod
+	// encloses the files.
+	ModuleDir string
+
+	// Files is the number of files requested for the module.
+	Files int
+
+	// Loaded is the number of requested files that produced type information.
+	Loaded int
+
+	// Skipped lists the requested files that produced none, sorted by path.
+	Skipped []SkippedTypeFile
+
+	// Duration is the wall time of this module's load.
+	Duration time.Duration
+}
+
+// TypeLoadObserver is called once per finished module load, on the loading
+// goroutine between two loads. It must return quickly and must not load type
+// information itself.
+type TypeLoadObserver func(TypeLoadReport)
+
 // LoadTypeAwareData loads type information for the given Go files using
 // go/packages. Returns a map from absolute file path to PreloadedAST.
 //
@@ -101,6 +159,19 @@ func (td TypeAwareData) LookupPreloaded(file string) *PreloadedAST {
 // This is significantly slower than parsing alone (10-100x) because it runs the
 // full Go type checker with import resolution.
 func LoadTypeAwareData(ctx context.Context, files []string, eraseHash bool) (TypeAwareData, error) {
+	return LoadTypeAwareDataWithObserver(ctx, files, eraseHash, nil)
+}
+
+// LoadTypeAwareDataWithObserver is LoadTypeAwareData with progress reporting:
+// observer is called once per finished module load, with the files that got no
+// type information and why. A nil observer disables reporting. Modules load in
+// sorted module-root order, so the reports come in a stable order.
+func LoadTypeAwareDataWithObserver(
+	ctx context.Context,
+	files []string,
+	eraseHash bool,
+	observer TypeLoadObserver,
+) (TypeAwareData, error) {
 	if len(files) == 0 {
 		return TypeAwareData{}, nil
 	}
@@ -125,18 +196,93 @@ func LoadTypeAwareData(ctx context.Context, files []string, eraseHash bool) (Typ
 	}
 
 	result := make(TypeAwareData, len(absFiles))
+	groups := groupFilesByModule(absFiles)
 
-	for moduleDir, moduleFiles := range groupFilesByModule(absFiles) {
+	for _, moduleDir := range slices.Sorted(maps.Keys(groups)) {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
 
-		if err := loadModuleTypeAware(ctx, moduleDir, moduleFiles, eraseHash, result); err != nil {
+		moduleFiles := groups[moduleDir]
+		start := time.Now()
+
+		err := loadModuleTypeAware(ctx, moduleDir, moduleFiles, eraseHash, result)
+		if err != nil {
 			return nil, err
+		}
+
+		if observer != nil {
+			skipped := skippedTypeFiles(moduleFiles, result)
+
+			observer(TypeLoadReport{
+				ModuleDir: moduleDir,
+				Files:     len(moduleFiles),
+				Loaded:    len(moduleFiles) - len(skipped),
+				Skipped:   skipped,
+				Duration:  time.Since(start),
+			})
 		}
 	}
 
 	return result, nil
+}
+
+// skippedTypeFiles lists the module's requested files that produced no type
+// information, sorted by path.
+func skippedTypeFiles(moduleFiles []string, result TypeAwareData) []SkippedTypeFile {
+	skipped := make([]SkippedTypeFile, 0)
+
+	for _, file := range moduleFiles {
+		if result[file] != nil {
+			continue
+		}
+
+		skipped = append(skipped, SkippedTypeFile{Path: file, Reason: skipReasonFor(file)})
+	}
+
+	slices.SortFunc(skipped, func(a, b SkippedTypeFile) int {
+		return strings.Compare(a.Path, b.Path)
+	})
+
+	return skipped
+}
+
+// skipReasonFor names why a requested file yielded no type information.
+// go/packages reports nothing for such files, so the reason is read off the
+// file itself: gone, unreadable, without a package clause, or excluded from
+// the load despite having one.
+func skipReasonFor(file string) string {
+	if _, err := os.Stat(file); err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return TypeSkipVanished
+		}
+
+		return TypeSkipUnreadable + ": " + err.Error()
+	}
+
+	_, err := parser.ParseFile(token.NewFileSet(), file, nil, parser.PackageClauseOnly)
+	if err == nil {
+		return TypeSkipExcluded
+	}
+
+	var pathErr *fs.PathError
+	if errors.As(err, &pathErr) {
+		return TypeSkipUnreadable + ": " + pathErr.Err.Error()
+	}
+
+	return TypeSkipNoPackageClause + ": " + parseErrorMessage(err)
+}
+
+// parseErrorMessage returns the first parser message without its position,
+// which the caller prints beside the path.
+func parseErrorMessage(err error) string {
+	var list scanner.ErrorList
+
+	if errors.As(err, &list) && len(list) > 0 {
+		return list[0].Msg
+	}
+
+	return err.Error()
 }
 
 // groupFilesByModule buckets absolute files by their nearest ancestor
