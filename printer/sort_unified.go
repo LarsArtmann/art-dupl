@@ -20,36 +20,60 @@ type GroupMetrics[T any] struct {
 // makeGroupComparator returns a comparison function (negative = a before b,
 // zero = equal, positive = a after b) for slices.SortFunc. All four branches
 // are expressed here so call sites never repeat the switch.
+//
+// Every primary criterion falls back to the group's sort key (hash or
+// filename, ascending). Groups compare equal on the primary criterion all the
+// time (two groups of the same size), and SortFunc is not stable: without the
+// fallback, tied groups came out in map-iteration order, so two identical runs
+// of --all printed them in different orders.
 func makeGroupComparator[T any](sortBy config.SortCriteria, m GroupMetrics[T]) func(a, b T) int {
+	bySize := func(a, b T) int { return cmp.Compare(m.Size(b), m.Size(a)) } // descending
+
 	switch sortBy {
 	case config.SortByOccurrence:
-		return func(a, b T) int { return cmp.Compare(m.Count(b), m.Count(a)) } // descending
+		return then(func(a, b T) int { return cmp.Compare(m.Count(b), m.Count(a)) }, bySortKey(m)) // descending
 	case config.SortByHash:
-		return func(a, b T) int {
-			ka, kb := m.SortKey(a), m.SortKey(b)
-			// Empty keys sort last so they don't destabilise the sort
-			if ka == "" && kb == "" {
-				return 0
-			}
-
-			if ka == "" {
-				return 1
-			}
-
-			if kb == "" {
-				return -1
-			}
-
-			return cmp.Compare(ka, kb) // ascending
-		}
+		return bySortKey(m)
 	case config.SortByTotalTokens:
-		return func(a, b T) int {
-			return cmp.Compare(m.Size(b)*m.Count(b), m.Size(a)*m.Count(a)) // descending
-		}
+		return then(
+			func(a, b T) int { return cmp.Compare(m.Size(b)*m.Count(b), m.Size(a)*m.Count(a)) }, // descending
+			bySortKey(m),
+		)
 	case config.SortBySize:
-		return func(a, b T) int { return cmp.Compare(m.Size(b), m.Size(a)) } // descending
+		return then(bySize, bySortKey(m))
 	default: // future criteria keep size ordering rather than panicking
-		return func(a, b T) int { return cmp.Compare(m.Size(b), m.Size(a)) } // descending
+		return then(bySize, bySortKey(m))
+	}
+}
+
+// then chains two comparators: the second decides only when the first ties.
+func then[T any](first, next func(a, b T) int) func(a, b T) int {
+	return func(a, b T) int {
+		return cmp.Or(first(a, b), next(a, b))
+	}
+}
+
+// bySortKey orders groups by their sort key ascending; empty keys sort last so
+// they cannot destabilise the sort.
+func bySortKey[T any](m GroupMetrics[T]) func(a, b T) int {
+	return func(a, b T) int {
+		ka, kb := m.SortKey(a), m.SortKey(b)
+
+		return bySortKeyCompare(ka, kb)
+	}
+}
+
+// bySortKeyCompare is the two-key form of bySortKey.
+func bySortKeyCompare(ka, kb string) int {
+	switch {
+	case ka == kb:
+		return 0
+	case ka == "":
+		return 1
+	case kb == "":
+		return -1
+	default:
+		return cmp.Compare(ka, kb)
 	}
 }
 

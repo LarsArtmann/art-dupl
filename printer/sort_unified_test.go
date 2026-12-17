@@ -1,6 +1,7 @@
 package printer
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/LarsArtmann/art-dupl/config"
@@ -253,4 +254,77 @@ func TestSortCloneGroups_PublicAPI(t *testing.T) {
 				groups[0].Size, groups[1].Size, groups[2].Size)
 		}
 	})
+}
+
+// TestSortGroupsByCriteria_TiesFallBackToSortKey pins the deterministic
+// tie-break: groups that compare equal on the primary criterion (two groups of
+// the same size is the common case in a real tree) keep the ascending sort-key
+// order whatever order they arrive in. Before the tie-breaker, SortFunc left
+// ties in input order, so two identical --all runs printed tied groups in
+// different orders.
+func TestSortGroupsByCriteria_TiesFallBackToSortKey(t *testing.T) {
+	t.Parallel()
+
+	permutations := [][]string{
+		{"c", "a", "b"},
+		{"b", "c", "a"},
+		{"a", "c", "b"},
+		{"c", "b", "a"},
+	}
+	criteria := []config.SortCriteria{config.SortBySize, config.SortByOccurrence, config.SortByTotalTokens}
+
+	for _, sortBy := range criteria {
+		for _, order := range permutations {
+			groups := make([]CloneGroup, 0, len(order))
+			for _, hash := range order {
+				groups = append(groups, CloneGroup{Hash: hash, Size: 7, Clones: make([]JSONClone, 3)})
+			}
+
+			sortGroupsByCriteria(groups, sortBy, cloneGroupMetrics)
+
+			got := []string{groups[0].Hash, groups[1].Hash, groups[2].Hash}
+			if !slices.Equal(got, []string{"a", "b", "c"}) {
+				t.Errorf("%v: tied groups sorted as %v from input %v, want [a b c]", sortBy, got, order)
+			}
+		}
+	}
+}
+
+// TestSortGroupsByCriteria_PrimaryCriterionWins pins that the sort key only
+// breaks ties: the larger group still comes first under size when its hash
+// sorts last.
+func TestSortGroupsByCriteria_PrimaryCriterionWins(t *testing.T) {
+	t.Parallel()
+
+	groups := []CloneGroup{
+		{Hash: "aaa", Size: 1, Clones: make([]JSONClone, 1)},
+		{Hash: "zzz", Size: 9, Clones: make([]JSONClone, 1)},
+	}
+
+	sortGroupsByCriteria(groups, config.SortBySize, cloneGroupMetrics)
+
+	if groups[0].Hash != "zzz" || groups[1].Hash != "aaa" {
+		t.Errorf("expected [zzz(9), aaa(1)], got %s, %s", groups[0].Hash, groups[1].Hash)
+	}
+}
+
+// TestTextGroupSortKey_IsOrderIndependent pins the text printer's sort key:
+// it is the smallest filename in the group, not the first clone's, so the
+// tie-break does not depend on the order clones are stored in.
+func TestTextGroupSortKey_IsOrderIndependent(t *testing.T) {
+	t.Parallel()
+
+	groups := [][]domain.ProcessedClone{
+		{{Filename: "/src/zeta.go"}, {Filename: "/src/alpha.go"}},
+		{{Filename: "/src/middle.go"}},
+	}
+	metrics := textGroupMetrics()
+
+	if got := metrics.SortKey(groups[0]); got != "/src/alpha.go" {
+		t.Errorf("SortKey(group) = %q, want the smallest filename /src/alpha.go", got)
+	}
+
+	if got := metrics.SortKey(nil); got != "" {
+		t.Errorf("SortKey(empty) = %q, want \"\"", got)
+	}
 }

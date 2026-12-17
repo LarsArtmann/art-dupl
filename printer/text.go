@@ -441,21 +441,36 @@ func writeCloneLines(w io.Writer, clones []domain.ProcessedClone, format string)
 	return nil
 }
 
+// textGroupMetrics are the text printer's sort metrics. The sort key is the
+// smallest filename in the group, not the first clone's: unlike the first
+// clone it does not depend on the order the clones are stored in.
+func textGroupMetrics() GroupMetrics[[]domain.ProcessedClone] {
+	return GroupMetrics[[]domain.ProcessedClone]{
+		Size:    totalFragmentSize,
+		Count:   func(g []domain.ProcessedClone) int { return len(g) },
+		SortKey: smallestFilename,
+	}
+}
+
+// smallestFilename returns the lexicographically smallest filename in the
+// group, or "" for an empty group.
+func smallestFilename(group []domain.ProcessedClone) string {
+	smallest := ""
+
+	for _, clone := range group {
+		if smallest == "" || clone.Filename < smallest {
+			smallest = clone.Filename
+		}
+	}
+
+	return smallest
+}
+
 func (p *TextPrinter) OutputText(threshold int, sortBy config.SortCriteria) error {
 	sortedCloneGroups := make([][]domain.ProcessedClone, len(p.cloneGroups))
 	copy(sortedCloneGroups, p.cloneGroups)
 
-	sortGroupsByCriteria(sortedCloneGroups, sortBy, GroupMetrics[[]domain.ProcessedClone]{
-		Size:  totalFragmentSize,
-		Count: func(g []domain.ProcessedClone) int { return len(g) },
-		SortKey: func(g []domain.ProcessedClone) string {
-			if len(g) == 0 {
-				return ""
-			}
-
-			return g[0].Filename
-		},
-	})
+	sortGroupsByCriteria(sortedCloneGroups, sortBy, textGroupMetrics())
 
 	err := p.PrintHeader()
 	if err != nil {
