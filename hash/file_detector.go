@@ -43,13 +43,13 @@ func (f *FileDetector) groupByHash(ctx context.Context, files []string) map[stri
 			return groups
 		}
 
-		fh, ok := f.hashFile(filename)
+		fileHash, ok := f.hashFile(filename)
 		//art-dupl:accept guard-continue idiom, twin in cmd/report_paths.go (2026-12-17 self-scan)
 		if !ok {
 			continue
 		}
 
-		groups[fh.Hash] = append(groups[fh.Hash], fh)
+		groups[fileHash.Hash] = append(groups[fileHash.Hash], fileHash)
 	}
 
 	return groups
