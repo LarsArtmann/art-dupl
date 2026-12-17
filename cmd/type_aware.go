@@ -35,17 +35,27 @@ type typeLoadProgress struct {
 	label   string
 	verbose bool
 	skipped []golang.SkippedTypeFile
+
+	// timing receives one row per module for the --timing report; nil when
+	// --timing is off.
+	timing *runTiming
 }
 
 // newTypeLoadProgress returns the progress reporter for one load. label names
 // the mode in every line it prints.
-func newTypeLoadProgress(stderr io.Writer, label string, opts typeLoadOptions) *typeLoadProgress {
-	return &typeLoadProgress{stderr: stderr, label: label, verbose: opts.verbose}
+func newTypeLoadProgress(ctx context.Context, stderr io.Writer, label string, opts typeLoadOptions) *typeLoadProgress {
+	return &typeLoadProgress{
+		stderr:  stderr,
+		label:   label,
+		verbose: opts.verbose,
+		timing:  runTimingFrom(ctx),
+	}
 }
 
 // observer is passed to golang.LoadTypeAwareDataWithObserver.
 func (p *typeLoadProgress) observer(report golang.TypeLoadReport) {
 	p.skipped = append(p.skipped, report.Skipped...)
+	p.timing.recordTypeLoad(report)
 
 	module := report.ModuleDir
 	if module == "" {
@@ -159,7 +169,7 @@ func loadTypeAwareData(
 
 	fmt.Fprintf(stderr, "🔍 %s: loading type information for %d Go files...\n", label, len(goFiles))
 
-	progress := newTypeLoadProgress(stderr, label, opts)
+	progress := newTypeLoadProgress(ctx, stderr, label, opts)
 
 	typeLoadStart := time.Now()
 
