@@ -323,8 +323,30 @@ only a `nix build`/`nix flake check` surfaces it.
   `--dump-tokens`, `--list-patterns`, `--recommend-threshold`, `--diff-report`) or clobber the HTML report
   (same path as `--html-out`, or `defaultHTMLReportPath` under `--html`) — never turn those into silent no-ops.
   `-a` output is unchanged by this (only the previously-ignored `--rich-text`/`--explain` setters were added to
-  `writeFormatFile`); note `-a` itself is not byte-deterministic across identical runs (size-tie group order),
-  so compare hash SETS, not bytes, when checking it.
+  `writeFormatFile`); since 2026-12-17 `-a` IS byte-deterministic across identical runs (next bullet), and
+  `report.json`/`report.csv` differ only in their per-run timestamp lines.
+- **`-a` writes every report, and identical runs write identical bytes (2026-12-17)**: `report.csv` had been
+  0 bytes for as long as `--all` existed. The `csv` entry builds the statistics printer, which writes nothing
+  unless told its format, and the test only checked that files exist. `writeFormatFile` now applies the format
+  with the run's facts; `TestRunAllModes_Integration` requires every report non-empty and
+  `TestRunAllModes_ReportsCarryTheClones` requires the clone groups in each report. **Group order ties**:
+  `printer.SortCloneGroupKeys` (the order of text, plumbing, SARIF, HTML and LSP on the main path) and the
+  comparator factory in `printer/sort_unified.go` sorted with unstable sorts and no tie-break, so two groups of
+  equal size came out in map-iteration order (measured: 11 vs 9 across 20 runs). Both now fall back to the sort
+  key: the group hash, or for the text printer the group's smallest filename. Pins:
+  `TestSortCloneGroupKeys_TiesFallBackToHash`, `TestSortGroupsByCriteria_TiesFallBackToSortKey`,
+  `TestRunAllModes_OutputIsDeterministic` (6 runs, 7 formats). `SortCloneGroupKeys` keeps its own switch on
+  purpose: its `total-tokens` is the sum over all clones (the factory multiplies size by count), and an unknown
+  criterion means hash order there.
+- **The type loader reports what it skipped (2026-12-17)**: `golang.LoadTypeAwareDataWithObserver` calls an
+  observer once per module (modules load in sorted order) with the files requested, typed and skipped.
+  `--type-aware`, `--suggest-generics` and combined mode print one stderr line per module
+  (`N/M files typed in X`) and, under `--verbose`, every file without type information with its reason
+  (`golang.TypeSkip*`: no package clause (a 0-byte file), file no longer exists, unreadable, not returned by
+  go/packages). go/packages says nothing about these files (a vanished file yields no syntax entry and no
+  error), so the loader derives the reason itself. `parsePreloaded` returns an error for a hand-built
+  `PreloadedAST` without a token file instead of panicking. In-process cmd tests cannot capture the primary
+  report: it goes to the real `os.Stdout` (`run_flags.go`); only stderr is injectable.
 - **`check --json` emits a document** (2026-11-06): the JSON document is produced by `JSONPrinter.OutputJSON`, which
   only the main analysis path called — so `check --json` printed **nothing at all**. `runCheck` now calls
   `handleJSONOutput` (plus `setJSONPrinterFilesCount`, otherwise `files_analyzed` is 0) and `JSONPrinter` implements
