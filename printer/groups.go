@@ -157,7 +157,6 @@ func SortCloneGroupKeys(
 	groups map[string][][]*syntax.Node,
 	uniqueCounts map[string]int,
 ) {
-	byHash := func(a, b string) int { return cmp.Compare(a, b) }
 	hashOrder := func(_, _ string) int { return 0 }
 
 	var primary func(a, b string) int
@@ -176,7 +175,7 @@ func SortCloneGroupKeys(
 		primary = hashOrder
 	}
 
-	slices.SortFunc(keys, then(primary, byHash))
+	slices.SortFunc(keys, then(primary, cmp.Compare))
 }
 
 // groupTokenCounts sums the tokens of every clone in each group. Counted once
