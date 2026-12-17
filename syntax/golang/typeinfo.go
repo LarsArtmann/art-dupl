@@ -95,6 +95,9 @@ const (
 	TypeSkipVanished = "file no longer exists"
 	// TypeSkipUnreadable: the file exists but cannot be opened.
 	TypeSkipUnreadable = "file cannot be read"
+	// TypeSkipTestFile: a _test.go file. The load requests no test variants
+	// of a package, so test files are analyzed without type information.
+	TypeSkipTestFile = "test file (the type load covers no test files)"
 	// TypeSkipExcluded: the file has a package clause, yet go/packages
 	// returned nothing for it. Build constraints land here.
 	TypeSkipExcluded = "not returned by go/packages (build constraints)"
@@ -262,6 +265,10 @@ func skipReasonFor(file string) string {
 
 	_, err := parser.ParseFile(token.NewFileSet(), file, nil, parser.PackageClauseOnly)
 	if err == nil {
+		if strings.HasSuffix(file, "_test.go") {
+			return TypeSkipTestFile
+		}
+
 		return TypeSkipExcluded
 	}
 
