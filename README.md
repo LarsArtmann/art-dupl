@@ -75,16 +75,18 @@ Controlled with `-m` / `--detection-methods`:
 
 ## Output Formats
 
-| Format      | Flag                | Use case                                              |
-| ----------- | ------------------- | ----------------------------------------------------- |
-| Text        | _(default)_         | Quick terminal review                                 |
-| Rich text   | `--rich-text`       | Priority badges and refactoring suggestions           |
-| HTML        | `--html`            | Detailed report with syntax highlighting and diffs    |
-| JSON        | `--json` / `-j`     | CI/CD integration with metadata and summary           |
-| Simple JSON | `--simple-json`     | Lightweight JSON with impact scores                   |
-| SARIF       | `--sarif`           | GitHub Advanced Security / CodeQL integration         |
-| Plumbing    | `--plumbing` / `-p` | Machine-readable `file:startLine-endLine` for scripts |
-| LSP         | `--lsp`             | Per-file `publishDiagnostics`-style JSON              |
+| Format      | Flag                | Use case                                                                                                  |
+| ----------- | ------------------- | --------------------------------------------------------------------------------------------------------- |
+| Text        | _(default)_         | Quick terminal review                                                                                     |
+| Rich text   | `--rich-text`       | Priority badges and refactoring suggestions                                                               |
+| HTML        | `--html`            | Detailed report with syntax highlighting and diffs                                                        |
+| JSON        | `--json` / `-j`     | CI/CD integration with metadata and summary                                                               |
+| Simple JSON | `--simple-json`     | Lightweight JSON with impact scores                                                                       |
+| SARIF       | `--sarif`           | GitHub Advanced Security / CodeQL integration                                                             |
+| Plumbing    | `--plumbing` / `-p` | Machine-readable `file:startLine-endLine` for scripts                                                     |
+| LSP         | `--lsp`             | Per-file `publishDiagnostics`-style JSON                                                                  |
+| JSON file   | `--json-out <file>` | The JSON document written beside any primary format, from the same scan; `check` and `stats` honor it too |
+| HTML file   | `--html-out <file>` | The HTML report written to a file instead of stdout                                                       |
 
 Generate all formats at once: `art-dupl --all --output-dir ./reports`
 
