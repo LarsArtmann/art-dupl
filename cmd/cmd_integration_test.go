@@ -2,9 +2,11 @@ package cmd
 
 import (
 	"bytes"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/LarsArtmann/art-dupl/config"
@@ -444,4 +446,165 @@ func Example() int {
 		tree, _, _ := buildSuffixTreeWithFile(t, tmpDir, cfg)
 		_ = tree
 	})
+}
+
+// createTiedCloneFiles writes two clone groups that compare equal on every
+// sort criterion (three clones of five statements each), the shape that makes
+// an unstable group order visible.
+func createTiedCloneFiles(t *testing.T, dir string) {
+	t.Helper()
+
+	for n := 1; n <= 3; n++ {
+		alpha := "package tie\n\nfunc Alpha%d(x, y int) int {\n\tsum := x + y\n\tsum *= 2\n\tif sum > 10 {\n\t\tsum -= 1\n\t}\n\treturn sum\n}\n"
+		beta := "package tie\n\nfunc Beta%d(p, q string) string {\n\tout := p + q\n\tout += \"!\"\n\tif out != \"\" {\n\t\tout = \"x\"\n\t}\n\treturn out\n}\n"
+
+		if err := os.WriteFile(filepath.Join(dir, fmt.Sprintf("alpha%d.go", n)), []byte(fmt.Sprintf(alpha, n)), 0o600); err != nil {
+			t.Fatalf("write alpha%d.go: %v", n, err)
+		}
+
+		if err := os.WriteFile(filepath.Join(dir, fmt.Sprintf("beta%d.go", n)), []byte(fmt.Sprintf(beta, n)), 0o600); err != nil {
+			t.Fatalf("write beta%d.go: %v", n, err)
+		}
+	}
+}
+
+// TestRunAllModes_ReportsCarryTheClones runs --all with --explain and
+// --rich-text on a tree with clones and checks that every report which lists
+// clones lists both groups. An empty report used to pass as success:
+// report.csv sat at 0 bytes because its printer was never told its format.
+func TestRunAllModes_ReportsCarryTheClones(t *testing.T) {
+	tmpDir := t.TempDir()
+	createTiedCloneFiles(t, tmpDir)
+
+	outputDir := filepath.Join(t.TempDir(), "reports")
+
+	cmd := NewRootCommand()
+	AddFlags(cmd)
+	cmd.SetArgs([]string{"--all", "--explain", "--rich-text", "--output-dir", outputDir, flagKeyThreshold, "4", tmpDir})
+
+	buf := &bytes.Buffer{}
+	cmd.SetOut(buf)
+	cmd.SetErr(buf)
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("runAllModes() error = %v", err)
+	}
+
+	readReport := func(format string) string {
+		t.Helper()
+
+		data, err := os.ReadFile(filepath.Join(outputDir, "report."+format))
+		if err != nil {
+			t.Fatalf("read report.%s: %v", format, err)
+		}
+
+		return string(data)
+	}
+
+	text := readReport("text")
+	for _, want := range []string{"alpha1.go", "beta1.go", "explain: type-1", "fix: "} {
+		if !strings.Contains(text, want) {
+			t.Errorf("report.text lacks %q\n%s", want, text)
+		}
+	}
+
+	for format, want := range map[string]string{
+		"plumbing":    "alpha1.go",
+		"simple-json": "alpha1.go",
+		"json":        "alpha1.go",
+		"sarif":       "alpha1.go",
+		"lsp":         "alpha1.go",
+		"html":        "alpha1.go",
+		"csv":         "Clone Groups,2",
+	} {
+		if report := readReport(format); !strings.Contains(report, want) {
+			t.Errorf("report.%s lacks %q\n%s", format, want, firstLines(report, 12))
+		}
+	}
+
+	for _, entry := range []string{"triage.json", "report.json.out"} {
+		if _, err := os.Stat(filepath.Join(outputDir, entry)); !os.IsNotExist(err) {
+			t.Errorf("--all without --json-out must not write %s", entry)
+		}
+	}
+}
+
+// TestRunAllModes_OutputIsDeterministic pins that identical --all runs write
+// identical reports: two groups that tie on the sort criterion used to come
+// out in map-iteration order, so text, plumbing, SARIF and HTML flipped
+// between two orderings from run to run. Formats carrying a per-run timestamp
+// (json, csv) are compared with that line removed.
+func TestRunAllModes_OutputIsDeterministic(t *testing.T) {
+	tmpDir := t.TempDir()
+	createTiedCloneFiles(t, tmpDir)
+
+	const runs = 6
+
+	first := make(map[string]string, 8)
+
+	for run := 0; run < runs; run++ {
+		outputDir := filepath.Join(t.TempDir(), "reports")
+
+		cmd := NewRootCommand()
+		AddFlags(cmd)
+		cmd.SetArgs([]string{"--all", "--output-dir", outputDir, flagKeyThreshold, "4", tmpDir})
+
+		buf := &bytes.Buffer{}
+		cmd.SetOut(buf)
+		cmd.SetErr(buf)
+
+		if err := cmd.Execute(); err != nil {
+			t.Fatalf("run %d: runAllModes() error = %v", run, err)
+		}
+
+		for _, format := range []string{"text", "plumbing", "sarif", "simple-json", "html", "json", "csv"} {
+			data, err := os.ReadFile(filepath.Join(outputDir, "report."+format))
+			if err != nil {
+				t.Fatalf("run %d: read report.%s: %v", run, format, err)
+			}
+
+			report := stripTimestampLines(string(data))
+
+			reference, seen := first[format]
+			if !seen {
+				first[format] = report
+
+				continue
+			}
+
+			if report != reference {
+				t.Errorf("run %d: report.%s differs from run 0\n--- run 0\n%s\n--- run %d\n%s", run, format,
+					firstLines(reference, 8), run, firstLines(report, 8))
+			}
+		}
+	}
+}
+
+// stripTimestampLines removes the lines a report fills with the run's own
+// clock, which are the only bytes allowed to differ between two runs.
+func stripTimestampLines(report string) string {
+	lines := strings.Split(report, "\n")
+	kept := make([]string, 0, len(lines))
+
+	for _, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, `"timestamp"`) || strings.Contains(trimmed, "Timestamp,") ||
+			strings.Contains(trimmed, "Analysis Time,") {
+			continue
+		}
+
+		kept = append(kept, line)
+	}
+
+	return strings.Join(kept, "\n")
+}
+
+// firstLines returns the first n lines of s, for failure messages.
+func firstLines(s string, n int) string {
+	lines := strings.Split(s, "\n")
+	if len(lines) > n {
+		lines = lines[:n]
+	}
+
+	return strings.Join(lines, "\n")
 }
