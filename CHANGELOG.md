@@ -69,6 +69,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.10.0] - 2026-11-23
 
+> **Upgrade note (added 2026-12-17):** the serialized token stream changed four times in this release (cache version 5 to 9: type-alias and instantiation markers, constant attribute values, static markup text, constant CSS values). Incremental caches rebuild themselves, but a recorded baseline does not: **run `art-dupl baseline` again**, or `check` reports the whole tree as new. `check --baseline-version-must-match` refuses such a comparison and names both analyzers.
+
 ### Added
 
 - **`DetectV2` scan-coverage in the SDK provider** (2026-11-23): `pkg/provider` now implements go-finding's `DetectorV2` — `Detect(ctx)` gains a v2 twin returning `DetectResult{Findings, FilesScanned}`, with `FilesScanned` = the real crawl count instead of the always-zero placeholder BuildFlow previously rendered (indistinguishable from a genuine zero). `SkippedModules` stays empty by the never-skip policy; v1 `Detect` is unchanged and v1/v2 finding parity is pinned by test.
