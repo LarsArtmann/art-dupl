@@ -216,7 +216,7 @@ func printTypeLoadRows(w io.Writer, typeLoads []golang.TypeLoadReport) {
 		}
 
 		_, _ = fmt.Fprintf(w, "       %-*s %10s   %d/%d files typed\n",
-			typeLoadColumnWidth, shortenMiddle(name, typeLoadColumnWidth),
+			typeLoadColumnWidth, shortenStart(name, typeLoadColumnWidth),
 			formatStageDuration(row.Duration), row.Loaded, row.Files)
 	}
 
@@ -225,18 +225,14 @@ func printTypeLoadRows(w io.Writer, typeLoads []golang.TypeLoadReport) {
 	}
 }
 
-// shortenMiddle trims s to at most max runes, keeping its start and its end
-// (the end of a module path is the telling part) and marking the cut with an
-// ellipsis.
-func shortenMiddle(s string, max int) string {
+// shortenStart trims s to at most max runes by cutting its start, because
+// the end of a module path is the part that names the module. The cut is
+// marked with a leading ellipsis.
+func shortenStart(s string, max int) string {
 	runes := []rune(s)
-	if len(runes) <= max || max < 3 {
+	if len(runes) <= max || max < 2 {
 		return s
 	}
 
-	keep := max - 1
-	head := (keep + 1) / 2
-	tail := keep - head
-
-	return string(runes[:head]) + "…" + string(runes[len(runes)-tail:])
+	return "…" + string(runes[len(runes)-(max-1):])
 }
