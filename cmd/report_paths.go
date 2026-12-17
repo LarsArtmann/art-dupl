@@ -55,6 +55,7 @@ func validateJSONOutTarget(cmd *cobra.Command, format config.OutputFormat) error
 
 	for _, mode := range modes {
 		enabled, _ := cmd.Flags().GetBool(mode.flag)
+		//art-dupl:accept guard-continue idiom, twin in hash/file_detector.go (2026-12-17 self-scan)
 		if !enabled {
 			continue
 		}
