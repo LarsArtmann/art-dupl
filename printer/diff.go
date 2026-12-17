@@ -270,7 +270,7 @@ func ComputeCloneGroupDiff(clones []domain.ProcessedClone) CloneGroupDiff {
 		return CloneGroupDiff{}
 	}
 
-	base := clones[0]
+	base := clones[0] //nolint:gosec // guarded by the len == 0 return above; false positive in gosec v2.30.0 (securego/gosec#1877)
 
 	result := CloneGroupDiff{
 		Base: &CloneWithContent{
