@@ -273,7 +273,7 @@ func loadCombinedTypeData(
 
 	fmt.Fprintf(stderr, "🔍 %s: loading type information for %d Go files...\n", label, len(goFiles))
 
-	progress := newTypeLoadProgress(stderr, label, typeLoadOptions{verbose: verbose})
+	progress := newTypeLoadProgress(ctx, stderr, label, typeLoadOptions{verbose: verbose})
 
 	typeLoadStart := time.Now()
 
