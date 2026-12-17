@@ -39,6 +39,10 @@ func validateJSONOutTarget(cmd *cobra.Command, format config.OutputFormat) error
 		return nil
 	}
 
+	if err := rejectStdoutJSONOut(cmd); err != nil {
+		return err
+	}
+
 	modes := []struct {
 		flag    string
 		instead string
@@ -93,6 +97,47 @@ func validateJSONOutTarget(cmd *cobra.Command, format config.OutputFormat) error
 		if err != nil {
 			return err
 		}
+	}
+
+	return nil
+}
+
+// rejectStdoutJSONOut fails when --json-out names "-": stdout carries the
+// primary report, and a sidecar written there would corrupt it. Every
+// subcommand that honors --json-out calls this first.
+func rejectStdoutJSONOut(cmd *cobra.Command) error {
+	if jsonOutTarget(cmd) != "-" {
+		return nil
+	}
+
+	return duplerrors.NewValidationError(
+		"--json-out - is not supported: stdout carries the primary report, so a sidecar written there would corrupt it; "+
+			"drop --json-out and use --json (or --format json), or name a file",
+		nil,
+	)
+}
+
+// openJSONOutFile creates the --json-out sidecar and the directories above
+// it. The caller closes the file through closeJSONOutFile.
+func openJSONOutFile(target string) (*os.File, error) {
+	if err := ensureParentDir(target); err != nil {
+		return nil, err
+	}
+
+	// #nosec G304 -- the path is the user's own --json-out argument
+	file, err := os.Create(target)
+	if err != nil {
+		return nil, duplerrors.Wrap(err, duplerrors.IOError, "create --json-out file "+target)
+	}
+
+	return file, nil
+}
+
+// closeJSONOutFile closes the sidecar and turns a close error into a failure:
+// a lost flush must not look like a successfully written document.
+func closeJSONOutFile(file *os.File, target string) error {
+	if err := file.Close(); err != nil {
+		return duplerrors.Wrap(err, duplerrors.IOError, "close --json-out file "+target)
 	}
 
 	return nil
