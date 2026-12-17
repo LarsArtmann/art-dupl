@@ -149,7 +149,7 @@
 24. Run `buildflow -s golangci-lint` on the final tree outside the boundary script to confirm zero findings after the last test-helper edit.
 25. Verify `dprint-format` and `nix-fmt` stay clean after any further test edits (both passed at 08:27).
 26. Add a `--timing` assertion in the integration test harness (e.g. a `startRunTiming` seam) if a simpler counter is not feasible.
-27. Consider factoring the `--html-out`/`--json-out` collision checks into one shared `rejectSameDestination` helper for future report flags.
+27. ~~Consider factoring the `--html-out`/`--json-out` collision checks into one shared `rejectSameDestination` helper for future report flags.~~ **done 2026-12-17:** `rejectSameDestination(target, other, otherPath, remedy)` in `cmd/report_paths.go` backs both collision checks in `validateJSONOutTarget`; `TestValidateJSONOutTargetRejectsSharedDestination` and `TestValidateJSONOutTargetRejectsTerminalHTMLDefaultPath` stay green on it.
 28. Review `sameReportPath` behavior with filesystem case-insensitivity / symlinked directories (currently lexical `filepath.Abs`).
 29. Decide whether `ensureParentDir` should also be used when `writeFormatFile` is called from `runAllModes` (currently the output dir is created by `runAllModes`).
 30. Check the CHANGELOG entry's length/style against the repo's other Unreleased entries (it is longer than most).
