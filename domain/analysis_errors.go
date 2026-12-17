@@ -17,3 +17,13 @@ var (
 	ErrEmptyCloneGroup           = errors.New("clone group must have at least one clone")
 	ErrTokenCountMismatch        = errors.New("group token count does not match sum of clones")
 )
+
+// Errors for preloaded (type-checked) ASTs handed to the parser.
+var (
+	// ErrIncompletePreloadedAST is returned when a preloaded AST carries no
+	// parsed file or no file set.
+	ErrIncompletePreloadedAST = errors.New("preloaded AST is incomplete: it carries no parsed file or no file set")
+	// ErrPreloadedFileWithoutPosition is returned when a preloaded file has no
+	// position for its package clause, so it cannot be transformed.
+	ErrPreloadedFileWithoutPosition = errors.New("preloaded file has no position for its package clause")
+)
