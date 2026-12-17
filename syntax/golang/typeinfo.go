@@ -265,8 +265,7 @@ func skipReasonFor(file string) string {
 		return TypeSkipExcluded
 	}
 
-	var pathErr *fs.PathError
-	if errors.As(err, &pathErr) {
+	if pathErr, ok := errors.AsType[*fs.PathError](err); ok {
 		return TypeSkipUnreadable + ": " + pathErr.Err.Error()
 	}
 
@@ -276,9 +275,7 @@ func skipReasonFor(file string) string {
 // parseErrorMessage returns the first parser message without its position,
 // which the caller prints beside the path.
 func parseErrorMessage(err error) string {
-	var list scanner.ErrorList
-
-	if errors.As(err, &list) && len(list) > 0 {
+	if list, ok := errors.AsType[scanner.ErrorList](err); ok && len(list) > 0 {
 		return list[0].Msg
 	}
 

@@ -73,7 +73,7 @@ func parsePreloaded(filename string, cfg ParseConfig) (*syntax.Node, int, error)
 		typeEraseHash: pre.EraseHash,
 	}
 	if pre.File == nil || pre.Fset == nil {
-		return nil, 0, fmt.Errorf("preloaded AST for %s is incomplete: it carries no parsed file or no file set", filename)
+		return nil, 0, fmt.Errorf("%w: %s", ErrIncompletePreloadedAST, filename)
 	}
 
 	// The loader never hands out a PreloadedAST whose file has no token.File
@@ -83,7 +83,7 @@ func parsePreloaded(filename string, cfg ParseConfig) (*syntax.Node, int, error)
 	// crashed the whole run on any packageless source.
 	tokFile := pre.Fset.File(pre.File.Pos())
 	if tokFile == nil {
-		return nil, 0, fmt.Errorf("preloaded file %s has no position for its package clause, so it cannot be transformed", filename)
+		return nil, 0, fmt.Errorf("%w, so it cannot be transformed: %s", ErrPreloadedFileWithoutPosition, filename)
 	}
 
 	lineCount := tokFile.LineCount()

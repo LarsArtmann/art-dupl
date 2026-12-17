@@ -12,6 +12,13 @@ import (
 // art-dupl:accept architectural alias: syntax/golang cannot import config, re-exports domain sentinel (ADR-0005)
 var ErrInvalidDetectionMode = domain.ErrInvalidDetectionMode
 
+// ErrIncompletePreloadedAST and ErrPreloadedFileWithoutPosition alias the
+// domain-level sentinels for the same reason.
+var (
+	ErrIncompletePreloadedAST       = domain.ErrIncompletePreloadedAST
+	ErrPreloadedFileWithoutPosition = domain.ErrPreloadedFileWithoutPosition
+)
+
 // ParseConfig holds configuration for the Go source code parser.
 // It controls how AST nodes are transformed and matched.
 type ParseConfig struct {
