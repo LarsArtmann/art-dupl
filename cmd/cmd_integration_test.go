@@ -314,11 +314,27 @@ func TestRunAllModes_Integration(t *testing.T) {
 			t.Errorf("runAllModes() error = %v", err)
 		}
 
-		formats := []string{"text", "html", "json", "plumbing", "simple-json"}
-		for _, format := range formats {
-			reportFile := filepath.Join(outputDir, "report."+format)
-			if _, statErr := os.Stat(reportFile); os.IsNotExist(statErr) {
+		for _, format := range config.AllOutputFormats() {
+			reportFile := filepath.Join(outputDir, "report."+string(format))
+
+			info, statErr := os.Stat(reportFile)
+			if os.IsNotExist(statErr) {
 				t.Errorf("Expected report file %s to be created", reportFile)
+
+				continue
+			}
+
+			// A report that exists but is empty is the --all failure mode that
+			// looks like success: report.csv sat at 0 bytes because its
+			// printer was never told its format.
+			if statErr != nil {
+				t.Errorf("stat %s: %v", reportFile, statErr)
+
+				continue
+			}
+
+			if info.Size() == 0 {
+				t.Errorf("Expected report file %s to hold a report, found it empty", reportFile)
 			}
 		}
 	})
