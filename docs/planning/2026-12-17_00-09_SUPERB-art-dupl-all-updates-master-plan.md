@@ -823,3 +823,11 @@ When the 20% tier is done:
 - CI runs `49755260806` (red) and `45355769903` (v0.10.0 release), `go list -m -u all`, `git rev-list` against `upstream/master`, `flake.nix`, `.goreleaser.yaml`, workflows, hooks — infra subagent and my own commands.
 - GitHub #15 (closed), #16–#20 (open), gogenfilter#104 and tag `v3.8.0` — touch-point subagent and `gh`.
 - Research reads were done by four read-only subagents on `zai/glm-5.3-flash`; nothing in this plan was written from memory alone.
+
+## 12. Execution log
+
+Started 2026-12-17 11:17 CET on the owner's instruction to execute the whole list. One row per macro task; a task is `done` only with the proof named in its micro table.
+
+| Task | State | Evidence |
+| ---- | ----- | -------- |
+| A1   | code fixed, CI poll open | Root cause: gosec v2.30.0 false positive behind `len(x) == 0` guards (securego/gosec#1877, open). The five reads are provably safe; three carry a reasoned `//nolint:gosec`. `nix develop -c golangci-lint run ./...`: `0 issues.` |
