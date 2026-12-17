@@ -38,7 +38,7 @@ nix flake check    # reproducible CI (includes templ generate in preBuild)
 
 > **Task boundary == `scripts/check-boundary.sh` (2026-09-29; lint added 2026-10-11)**:
 > fast profile (build + vet + `-count=1 -race` on `internal/`, `config/`, `cmd/` +
-> `buildflow -s golangci-lint`, detect-only, ~13s warm / ~3min cold) after EVERY
+> `buildflow -s golangci-lint --fail-on warning`, detect-only, ~13s warm / ~3min cold; without that flag BuildFlow exits 0 on warning findings, and a varnamelen finding passed this gate that way on 2026-12-17) after EVERY
 > task; close-outs run `scripts/check-boundary.sh --full` (the complete race
 > suite). Lint rides in the fast profile because the 2026-10-11 generics-precision
 > session 2 shipped 8 real lint findings through a green lintless gate. `-count=1` is deliberate: the jsonutil regression (commit `b679c615`,

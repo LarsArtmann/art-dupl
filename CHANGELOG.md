@@ -69,6 +69,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The `.gitignore` matchers share one rule loop** (2026-12-17, monthly self-scan): `IsIgnored` and `IsIgnoredDir`
   duplicated about thirty lines that differed in one call. Both are one-line wrappers over a single evaluator now,
   with no behavior change.
+- **The task-boundary gate fails on lint warnings again** (2026-12-17): `scripts/check-boundary.sh` ran
+  `buildflow -s golangci-lint`, which reports warning-severity findings and still exits 0, so the gate's lint stage
+  passed a tree that carried a `varnamelen` finding. The gate passes `--fail-on warning` now.
 
 ## [0.10.0] - 2026-11-23
 
