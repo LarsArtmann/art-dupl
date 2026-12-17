@@ -1,15 +1,18 @@
 package cmd
 
 import (
+	"bytes"
 	"encoding/json/v2"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
 	"github.com/LarsArtmann/art-dupl/config"
 	duplerrors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/internal/testutil"
+	"github.com/LarsArtmann/art-dupl/printer"
 	"github.com/LarsArtmann/art-dupl/syntax"
 	"github.com/spf13/cobra"
 )
@@ -475,6 +478,246 @@ func TestJSONOutWithEveryPrimaryFormat(t *testing.T) {
 				if !hashes[hash] {
 					t.Errorf("sidecar is missing group %s that plain --json reported", hash)
 				}
+			}
+		})
+	}
+}
+
+// runJSONOutCommand runs one command with --json-out and returns stdout,
+// stderr and the command error.
+func runJSONOutCommand(t *testing.T, args []string) ([]byte, []byte, error) {
+	t.Helper()
+
+	cmd := NewRootCommand()
+	AddFlags(cmd)
+	cmd.SetArgs(args)
+
+	return testutil.CaptureStdoutStderr(cmd.Execute)
+}
+
+// TestCheckJSONOutCarriesBaselineSplit: `check --json-out` writes the JSON
+// document with the `baseline` block while stdout keeps the text report. The
+// sidecar is a second render of the groups the check already built, so the
+// gate verdict (exit 1 on new clones) is unchanged.
+func TestCheckJSONOutCarriesBaselineSplit(t *testing.T) {
+	dir, baselinePath := recordTwoFamilyBaseline(t)
+	writeCheckFixture(t, dir, "c.go", checkFixtureFamilyC)
+	writeCheckFixture(t, dir, "d.go", checkFixtureFamilyD)
+
+	sidecar := filepath.Join(t.TempDir(), "nested", "check.json")
+	stdout, _, err := runJSONOutCommand(t, []string{
+		"check", "--baseline-path", baselinePath, "--json-out", sidecar, "-t", "3", "--no-actionability", dir,
+	})
+	if err == nil {
+		t.Fatal("check with a new clone family must fail the gate, sidecar or not")
+	}
+
+	if got := ExitCodeForError(err); got != 1 {
+		t.Errorf("exit code = %d, want 1 (new clones found)", got)
+	}
+
+	if !strings.Contains(string(stdout), "Found total") {
+		t.Errorf("stdout must keep the text report, got:\n%s", stdout)
+	}
+
+	data, readErr := os.ReadFile(sidecar)
+	if readErr != nil {
+		t.Fatalf("--json-out file was not written: %v", readErr)
+	}
+
+	var doc printer.JSONOutput
+	if err := json.Unmarshal(data, &doc); err != nil {
+		t.Fatalf("sidecar is not a JSON document: %v\n%s", err, data)
+	}
+
+	if doc.Baseline == nil {
+		t.Fatal("sidecar must carry the baseline block")
+	}
+
+	if got := *doc.Baseline; got.InBaseline != 1 || got.New != 1 || got.Suppressed != 0 || got.Total != 2 {
+		t.Errorf("baseline block = %+v, want {1 1 0 2}", got)
+	}
+
+	if len(doc.CloneGroups) != 1 || doc.CloneGroups[0].Hash == "" {
+		t.Errorf("sidecar must hold exactly the new group with its hash, got %+v", doc.CloneGroups)
+	}
+
+	// The sidecar equals what `check --json` prints for the same tree.
+	reference, refErr := runCheckJSON(t, []string{
+		binaryName, "check", "--baseline-path", baselinePath, "--json", "-t", "3", "--no-actionability", dir,
+	})
+	if refErr == nil {
+		t.Fatal("reference check --json with a new clone family must fail the gate")
+	}
+
+	if reference.Baseline == nil || *reference.Baseline != *doc.Baseline {
+		t.Errorf("sidecar baseline block %+v differs from check --json %+v", doc.Baseline, reference.Baseline)
+	}
+
+	if reference.CloneGroups[0].Hash != doc.CloneGroups[0].Hash {
+		t.Errorf("sidecar group hash %q differs from check --json %q",
+			doc.CloneGroups[0].Hash, reference.CloneGroups[0].Hash)
+	}
+}
+
+// TestCheckJSONOutRefusesTheBaselinePath: the sidecar must never name the
+// baseline the check reads, or the run would destroy its own reference.
+func TestCheckJSONOutRefusesTheBaselinePath(t *testing.T) {
+	dir, baselinePath := recordTwoFamilyBaseline(t)
+
+	before, err := os.ReadFile(baselinePath)
+	if err != nil {
+		t.Fatalf("read baseline: %v", err)
+	}
+
+	_, stderr, err := runJSONOutCommand(t, []string{
+		"check", "--baseline-path", baselinePath, "--json-out", baselinePath, "-t", "3", "--no-actionability", dir,
+	})
+	if err == nil {
+		t.Fatal("--json-out naming the baseline file must be refused")
+	}
+
+	if got := ExitCodeForError(err); got != 2 {
+		t.Errorf("exit code = %d, want 2 (validation); stderr: %s", got, stderr)
+	}
+
+	if !strings.Contains(string(stderr), "baseline") {
+		t.Errorf("the refusal must name the baseline; stderr: %s", stderr)
+	}
+
+	after, err := os.ReadFile(baselinePath)
+	if err != nil {
+		t.Fatalf("re-read baseline: %v", err)
+	}
+
+	if !bytes.Equal(before, after) {
+		t.Error("the baseline file was modified by the refused run")
+	}
+}
+
+// statsSidecarKeys are the keys of the statistics JSON document that do not
+// depend on the run's clock.
+type statsSidecarKeys struct {
+	Configuration struct {
+		Threshold int `json:"threshold"`
+	} `json:"configuration"`
+	Overview struct {
+		FilesScanned int `json:"filesScanned"`
+		CloneGroups  int `json:"cloneGroups"`
+		TotalClones  int `json:"totalClones"`
+	} `json:"overview"`
+	TopClones []struct {
+		Category string `json:"category"`
+	} `json:"topClones"`
+}
+
+// TestStatsJSONOutCarriesTheStatsDocument: `stats --json-out` writes the JSON
+// statistics document whatever format the primary report has, and the
+// primary report is untouched.
+func TestStatsJSONOutCarriesTheStatsDocument(t *testing.T) {
+	dir := t.TempDir()
+	writeCheckFixture(t, dir, "a.go", checkFixtureFamilyA)
+	writeCheckFixture(t, dir, "b.go", checkFixtureFamilyB)
+
+	sidecar := filepath.Join(t.TempDir(), "stats.json")
+	stdout, _, err := runJSONOutCommand(t, []string{
+		"stats", "--format", "csv", "--json-out", sidecar, "-t", "3", "--no-actionability", dir,
+	})
+	if err != nil {
+		t.Fatalf("stats --json-out failed: %v", err)
+	}
+
+	if !strings.HasPrefix(string(stdout), "Metric,Value") {
+		t.Errorf("stdout must keep the CSV report, got:\n%s", stdout)
+	}
+
+	data, readErr := os.ReadFile(sidecar)
+	if readErr != nil {
+		t.Fatalf("--json-out file was not written: %v", readErr)
+	}
+
+	var doc statsSidecarKeys
+	if err := json.Unmarshal(data, &doc); err != nil {
+		t.Fatalf("sidecar is not the stats JSON document: %v\n%s", err, data)
+	}
+
+	if doc.Configuration.Threshold != 3 || doc.Overview.FilesScanned != 2 || len(doc.TopClones) != 1 {
+		t.Errorf("sidecar carries the wrong numbers: %+v", doc)
+	}
+
+	// The sidecar equals what `stats --format json` prints for the same tree.
+	referenceOut, _, refErr := runJSONOutCommand(t, []string{
+		"stats", "--format", "json", "-t", "3", "--no-actionability", dir,
+	})
+	if refErr != nil {
+		t.Fatalf("reference stats --format json failed: %v", refErr)
+	}
+
+	var reference statsSidecarKeys
+	if err := json.Unmarshal(referenceOut, &reference); err != nil {
+		t.Fatalf("stats --format json stdout is not a JSON document: %v", err)
+	}
+
+	if !reflect.DeepEqual(doc, reference) {
+		t.Errorf("sidecar %+v differs from stats --format json %+v", doc, reference)
+	}
+}
+
+// TestStatsJSONOutRefusesTheOutputFilePath: the sidecar and --output-file
+// naming one path would overwrite the primary report with the sidecar.
+func TestStatsJSONOutRefusesTheOutputFilePath(t *testing.T) {
+	dir := t.TempDir()
+	writeCheckFixture(t, dir, "a.go", checkFixtureFamilyA)
+
+	target := filepath.Join(t.TempDir(), "report.txt")
+	_, stderr, err := runJSONOutCommand(t, []string{
+		"stats", "--output-file", target, "--json-out", target, "-t", "3", dir,
+	})
+	if err == nil {
+		t.Fatal("--output-file and --json-out naming one path must be refused")
+	}
+
+	if got := ExitCodeForError(err); got != 2 {
+		t.Errorf("exit code = %d, want 2 (validation); stderr: %s", got, stderr)
+	}
+
+	if _, statErr := os.Stat(target); !os.IsNotExist(statErr) {
+		t.Error("the refused run must not create the shared file")
+	}
+}
+
+// TestJSONOutDashIsRejectedEverywhere: "-" means stdout on many CLIs, but
+// stdout carries the primary report here, so a sidecar written there would
+// corrupt it. Every command that honors --json-out refuses it up front.
+func TestJSONOutDashIsRejectedEverywhere(t *testing.T) {
+	dir, baselinePath := recordTwoFamilyBaseline(t)
+
+	tests := []struct {
+		name string
+		args []string
+	}{
+		{"run", []string{"--json-out", "-", dir}},
+		{"check", []string{"check", "--baseline-path", baselinePath, "--json-out", "-", dir}},
+		{"stats", []string{"stats", "--json-out", "-", dir}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, stderr, err := runJSONOutCommand(t, tt.args)
+			if err == nil {
+				t.Fatalf("--json-out - must be refused\nstderr: %s", stderr)
+			}
+
+			if got := ExitCodeForError(err); got != 2 {
+				t.Errorf("exit code = %d, want 2 (validation); stderr: %s", got, stderr)
+			}
+
+			if !strings.Contains(string(stderr), "stdout") || !strings.Contains(string(stderr), "--json-out -") {
+				t.Errorf("the refusal must name --json-out - and stdout; stderr: %s", stderr)
+			}
+
+			if _, statErr := os.Stat("-"); !os.IsNotExist(statErr) {
+				t.Error("a file named \"-\" was created")
 			}
 		})
 	}
