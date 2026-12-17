@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -532,8 +533,8 @@ func TestRunAllModes_ReportsCarryTheClones(t *testing.T) {
 // TestRunAllModes_OutputIsDeterministic pins that identical --all runs write
 // identical reports: two groups that tie on the sort criterion used to come
 // out in map-iteration order, so text, plumbing, SARIF and HTML flipped
-// between two orderings from run to run. Formats carrying a per-run timestamp
-// (json, csv) are compared with that line removed.
+// between two orderings from run to run. Reports are compared with the run
+// clock removed (stripRunClock); everything else must be byte-identical.
 func TestRunAllModes_OutputIsDeterministic(t *testing.T) {
 	tmpDir := t.TempDir()
 	createTiedCloneFiles(t, tmpDir)
@@ -563,7 +564,7 @@ func TestRunAllModes_OutputIsDeterministic(t *testing.T) {
 				t.Fatalf("run %d: read report.%s: %v", run, format, err)
 			}
 
-			report := stripTimestampLines(string(data))
+			report := stripRunClock(string(data))
 
 			reference, seen := first[format]
 			if !seen {
@@ -580,23 +581,52 @@ func TestRunAllModes_OutputIsDeterministic(t *testing.T) {
 	}
 }
 
-// stripTimestampLines removes the lines a report fills with the run's own
-// clock, which are the only bytes allowed to differ between two runs.
-func stripTimestampLines(report string) string {
-	lines := strings.Split(report, "\n")
-	kept := make([]string, 0, len(lines))
+// runClockPattern matches the RFC3339 timestamps reports fill with the run's
+// own clock: the JSON "timestamp", the CSV "Timestamp" and the SARIF
+// "startTimeUtc"/"endTimeUtc" fields.
+var runClockPattern = regexp.MustCompile(`\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})`) //nolint:gochecknoglobals // compiled pattern
 
-	for _, line := range lines {
-		trimmed := strings.TrimSpace(line)
-		if strings.HasPrefix(trimmed, `"timestamp"`) || strings.Contains(trimmed, "Timestamp,") ||
-			strings.Contains(trimmed, "Analysis Time,") {
-			continue
-		}
+// analysisDurationPattern matches the CSV "Analysis Time" row, whose rounded
+// duration flips between "0s" and "1s" with scheduling noise.
+var analysisDurationPattern = regexp.MustCompile(`(?m)^(Analysis Time,).*$`) //nolint:gochecknoglobals // compiled pattern
 
-		kept = append(kept, line)
+// stripRunClock removes the bytes a report fills with the run's own clock;
+// they are the only bytes allowed to differ between two identical runs.
+func stripRunClock(report string) string {
+	clockless := runClockPattern.ReplaceAllString(report, "<time>")
+
+	return analysisDurationPattern.ReplaceAllString(clockless, "${1}<duration>")
+}
+
+// TestStripRunClock pins the normalizer the determinism test relies on: a
+// clock field it misses is a flaky test on a loaded runner, where six runs
+// straddle a second boundary (CI run 50105102746, ubuntu).
+func TestStripRunClock(t *testing.T) {
+	t.Parallel()
+
+	first := "\t\"timestamp\": \"2026-12-17T15:35:11.598318527Z\"\n" +
+		"Timestamp,2026-12-17T15:35:11Z\nAnalysis Time,0s\n" +
+		"\"startTimeUtc\": \"2026-12-17T15:35:11Z\",\"endTimeUtc\": \"2026-12-17T15:35:11Z\"\n" +
+		"Clone Groups,2\n"
+	second := "\t\"timestamp\": \"2026-12-17T15:35:12.000000001Z\"\n" +
+		"Timestamp,2026-12-17T15:35:12Z\nAnalysis Time,1s\n" +
+		"\"startTimeUtc\": \"2026-12-17T15:35:12Z\",\"endTimeUtc\": \"2026-12-17T15:35:13Z\"\n" +
+		"Clone Groups,2\n"
+
+	normalized := stripRunClock(first)
+	if normalized != stripRunClock(second) {
+		t.Fatalf("two runs one second apart must normalize equal:\n%s\n---\n%s", normalized, stripRunClock(second))
 	}
 
-	return strings.Join(kept, "\n")
+	if strings.Contains(normalized, "2026") {
+		t.Errorf("a timestamp survived the normalizer:\n%s", normalized)
+	}
+
+	for _, want := range []string{"Analysis Time,<duration>", "Clone Groups,2", "\"endTimeUtc\": \"<time>\""} {
+		if !strings.Contains(normalized, want) {
+			t.Errorf("normalized report lacks %q:\n%s", want, normalized)
+		}
+	}
 }
 
 // firstLines returns the first n lines of s, for failure messages.
