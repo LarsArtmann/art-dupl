@@ -26,6 +26,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (like `--html-out`) and refuses combinations that would silently drop the file (`--all`, `--dump-tokens`,
   `--list-patterns`, `--recommend-threshold`, `--diff-report`) or overwrite the HTML report (shared path).
 
+### Fixed
+
+- **`--all` wrote an empty `report.csv`** (2026-12-17): the file had been 0 bytes for as long as `--all`
+  existed, because its printer was never told to write CSV, and nothing checked report contents. It now holds
+  the statistics report in CSV form (threshold, detection methods, file and clone counts, duplication ratio,
+  health score). `--all --explain` and `--all --rich-text` also reach `report.text` now.
+- **Identical runs of `--all` (and of every format) list clone groups in a fixed order** (2026-12-17): two
+  groups that tie on the sort criterion, such as the same size under the default `--sort size`, came out in
+  map-iteration order, so text, plumbing, SARIF and HTML reports flipped between orderings from run to run
+  (measured: 11 against 9 across 20 identical runs). Ties now fall back to the group hash.
+- **`--type-aware` says which files carry no type information** (2026-12-17): the type load prints one progress
+  line per module (`N/M files typed in X`), and under `--verbose` lists each file without type information with
+  its reason: a 0-byte file, a file removed after the crawl, an unreadable file, or one go/packages excluded. A
+  file that disappears between the crawl and the load is skipped by design, and a preloaded AST without a
+  position returns an error instead of crashing the run.
+
 ## [0.10.0] - 2026-11-23
 
 ### Added
