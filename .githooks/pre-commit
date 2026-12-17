@@ -1,41 +1,68 @@
 #!/usr/bin/env bash
-# art-dupl pre-commit gate: the jsonv2 recurrence blocker.
+# art-dupl pre-commit gate: the jsonv2 recurrence blocker, the go-line pin and
+# the disabled-linters guard.
 #
-# Why this file exists: core.hooksPath=.githooks is set globally in
-# ~/.gitconfig, but this directory had gone missing (untracked paths die to
-# `git clean -fdx`), so .git/hooks/pre-commit (BuildFlow's) was silently
-# bypassed and the auto-commit daemon landed jsonv2 recurrence #12 unchecked
-# (e41c7d71, 2026-10-24). This copy is TRACKED, survives git clean, and is
-# what git actually executes.
+# How it is wired (decided 2026-12-17, plan A5): this repository sets
+# `core.hooksPath=.githooks` LOCALLY, so git runs this file and no longer runs
+# `.git/hooks/pre-commit`, the hook BuildFlow's `precommit install` writes.
+# `git config --get core.hooksPath` must print `.githooks`; an unset value
+# means this gate is dead again.
 #
-# Scope is deliberately ONE check: recurrences #1-#12 are all the same class
-# (a daemon/foreign edit re-migrates internal/jsonutil,
-# config/config_migrate.go, or pkg/enum to direct encoding/json/v2 imports,
-# which breaks time.Duration config round-trips and deterministic output),
-# and internal/jsonv2gate is the deterministic AST-scanner detector for it.
-# -count=1 defeats the stale-test-cache masking that let recurrences through.
+# Why it is tracked: it became tracked on 2026-10-24, after a then-global
+# hooksPath pointed at an untracked `.githooks/` that `git clean` had removed,
+# so no hook ran at all. From 2026-11-23 no hooksPath was set in any scope,
+# the tracked hook sat here un-run, and the jsonv2 class reached recurrence
+# #21 with the blocker in the tree but not on the path.
 #
-# This hook does NOT gate on BuildFlow pre-commit mode: its findings gate
-# currently exits non-zero on pre-existing conditions (AGENTS.md size,
-# go-structure-linter advisories, a nix-fmt roundtrip infrastructure error),
-# which would brick the commit daemon. Blocking is reserved for the one
-# class with 12 verified recurrences. `bash scripts/check-boundary.sh` and
-# CI remain the full quality gates. Restore a BuildFlow layer here once its
-# pre-commit run is green (2026-10-24).
+# Layering with BuildFlow: its pre-commit mode is deliberately NOT chained.
+# Its findings gate exits non-zero on pre-existing conditions (file-size-check
+# on old test files, docs-gates, a nix-fmt roundtrip error), which bricks
+# manual commits, and it spends up to its 60s budget per commit. The one piece
+# of it that is fast and deterministic, the disabled-linters guard, runs here
+# in --check mode. `scripts/check-boundary.sh` and CI remain the full quality
+# gates.
 #
-# Fail-open only when the go binary is missing (keeps the daemon from
-# bricking on a bare environment); fail-closed when the gate runs and finds
-# a violation.
+# Three checks, all fail-closed once they run:
+# 1. jsonv2gate. Recurrences #1-#21 are all the same class (a daemon or
+#    foreign edit re-migrates internal/jsonutil, config/config_migrate.go,
+#    pkg/enum or baseline to direct encoding/json/v2 imports, which breaks
+#    time.Duration config round-trips and deterministic output), and
+#    internal/jsonv2gate is the deterministic AST-scanner detector for it.
+#    -count=1 defeats the stale-test-cache masking that let recurrences
+#    through.
+# 2. The go-line pin. go.mod and .golangci.yml must name the same three-part
+#    Go version (AGENTS.md "Go toolchain"). Rewriters flipped the pin to a
+#    two-part `go 1.27` five times, and TestGoModPinsPatchVersion only fires
+#    when the cmd test suite runs, which was 16 days after the last flip.
+# 3. The disabled-linters guard in --check mode, so a re-added exhaustruct or
+#    tagliatelle entry cannot be committed.
+#
+# Fail-open only when the go binary is missing (keeps the daemon from bricking
+# on a bare environment); the pin and linter checks need nothing but sed and
+# grep and always run.
 
 set -e
 
 export GOWORK=off
 
-echo "[pre-commit] jsonv2gate: v1-only JSON invariant (recurrences #1-#12)..."
+echo "[pre-commit] jsonv2gate: v1-only JSON invariant (recurrences #1-#21)..."
 if command -v go >/dev/null 2>&1; then
 	go test -count=1 ./internal/jsonv2gate/
 else
 	echo "[pre-commit] WARNING: go not in PATH, jsonv2gate SKIPPED" >&2
 fi
+
+echo "[pre-commit] go-line pin: go.mod and .golangci.yml name the same three-part Go version"
+go_mod_pin="$(sed -n 's/^go //p' go.mod | head -n 1)"
+lint_pin="$(sed -n 's/^[[:space:]]*go:[[:space:]]*//p' .golangci.yml | head -n 1)"
+if [ "$go_mod_pin" != "$lint_pin" ] || ! printf '%s\n' "$go_mod_pin" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+	echo "[pre-commit] BLOCKED: go.mod pins \"go $go_mod_pin\" and .golangci.yml run.go is \"$lint_pin\"." >&2
+	echo "  Both must name the same three-part version; the patch pin is deliberate (AGENTS.md \"Go toolchain\")." >&2
+	echo "  Nothing was committed. Restore the pin, then commit again." >&2
+	exit 1
+fi
+
+echo "[pre-commit] disabled-linters guard (exhaustruct and tagliatelle stay disabled)"
+bash scripts/check-disabled-linters.sh --check .golangci.yml
 
 echo "[pre-commit] OK"
