@@ -6,10 +6,20 @@
 # auto-removes them so the fix is immediate. In read-only contexts (Nix sandbox,
 # CI containers) it fails the build instead.
 #
-# Usage: ./scripts/check-disabled-linters.sh [config-file]
+# Usage: ./scripts/check-disabled-linters.sh [--check] [config-file]
 # Exit codes: 0 = pass (or auto-fixed), 1 = disabled linter found and not fixable
+#
+# --check never rewrites the file: a banned entry is a failure. The pre-commit
+# hook uses it, because an auto-fix would repair the working copy while the
+# commit lands with the banned entry still staged.
 
 set -euo pipefail
+
+CHECK_ONLY=0
+if [ "${1:-}" = "--check" ]; then
+	CHECK_ONLY=1
+	shift
+fi
 
 CONFIG="${1:-.golangci.yml}"
 
@@ -30,8 +40,9 @@ for linter in $DISABLED_LINTERS; do
 	# ([[:space:]]|$) anchor keeps "- linter" matching without eating
 	# "- linter-variant" names.
 	if grep -qE "^[[:space:]]*-[[:space:]]+${linter}([[:space:]]|$)|^[[:space:]]*${linter}:" "$CONFIG"; then
-		# Attempt auto-fix: remove the offending line(s) if the file is writable.
-		if [ -w "$CONFIG" ]; then
+		# Attempt auto-fix: remove the offending line(s) if the file is writable
+		# and the caller did not ask for a check.
+		if [ "$CHECK_ONLY" -eq 0 ] && [ -w "$CONFIG" ]; then
 			# Rewrite via grep -v instead of sed -i: BSD and GNU sed disagree
 			# on -i semantics, and in-place edits of freshly written files are
 			# unreliable on Windows runners.
