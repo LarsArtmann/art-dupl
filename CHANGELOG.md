@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Kubernetes generated files are filtered: marker-less `deepcopy.go` and `types_swagger_doc_generated.go`**
+  (2026-12-17, gogenfilter v3.8.0, gogenfilter#104): kubernetes/kubernetes writes both under a license-only
+  boilerplate, so they carry no "Code generated" line and polluted every scan (67 such files at `b63bb470`).
+  Both are now detected by shape: a `deepcopy.go` whose top-level functions are all `DeepCopy`, `DeepCopyInto`
+  or `DeepCopyObject`, and a `_swagger_doc_generated.go` carrying the `AUTO-GENERATED FUNCTIONS` banner. Two
+  `--include-generated` categories restore them, `deepcopy` and `swagger-doc`, and `all` includes both. A
+  hand-written `deepcopy.go` that declares anything else stays in the analysis.
 - **`--json-out FILE`: a second render target from the same analysis** (2026-12-16, #15): `--html` puts the human
   report on stdout and carried nothing machine-readable, so the triage list (`hash`, `size`, `category`,
   occurrences, `generics_candidate`) cost a second `--json` scan of the same tree — 54.6 s wall and 771 MB of
