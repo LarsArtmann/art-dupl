@@ -343,3 +343,139 @@ func jsonOutHashes(t *testing.T, label string, doc jsonOutDoc) map[string]bool {
 
 	return hashes
 }
+
+// TestJSONOutWithEveryPrimaryFormat pins that the sidecar is the same document
+// whichever format leads the run: the default text report, --json,
+// --simple-json, --plumbing and --html each render their own primary output
+// while --json-out writes the full JSON document for the same analysis.
+func TestJSONOutWithEveryPrimaryFormat(t *testing.T) {
+	dir := t.TempDir()
+	writeCheckFixture(t, dir, "a.go", checkFixtureFamilyA)
+	writeCheckFixture(t, dir, "b.go", checkFixtureFamilyB)
+
+	commonArgs := []string{"-t", "3", "--no-actionability", dir}
+
+	plainCmd := NewRootCommand()
+	AddFlags(plainCmd)
+	plainCmd.SetArgs(append([]string{"--json"}, commonArgs...))
+
+	plainStdout, _, err := testutil.CaptureStdoutStderr(plainCmd.Execute)
+	if err != nil {
+		t.Fatalf("plain --json run failed: %v", err)
+	}
+
+	plainHashes := jsonOutHashes(t, "plain --json", decodeJSONOutDoc(t, plainStdout))
+
+	tests := []struct {
+		name        string
+		primary     []string
+		checkOutput func(t *testing.T, stdout string)
+	}{
+		{
+			name: "default text report",
+			checkOutput: func(t *testing.T, stdout string) {
+				if !strings.Contains(stdout, "Found total") {
+					t.Errorf("primary output is not the text report:\n%s", stdout)
+				}
+			},
+		},
+		{
+			name:    "--json",
+			primary: []string{"--json"},
+			checkOutput: func(t *testing.T, stdout string) {
+				if len(decodeJSONOutDoc(t, []byte(stdout)).CloneGroups) == 0 {
+					t.Errorf("primary --json output carries no clone groups:\n%s", stdout)
+				}
+			},
+		},
+		{
+			name:    "--simple-json",
+			primary: []string{"--simple-json"},
+			checkOutput: func(t *testing.T, stdout string) {
+				if trimmed := strings.TrimSpace(stdout); !strings.HasPrefix(trimmed, "[") || !strings.Contains(trimmed, "a.go") {
+					t.Errorf("primary --simple-json output is not the impact array:\n%s", stdout)
+				}
+			},
+		},
+		{
+			name:    "--plumbing",
+			primary: []string{"--plumbing"},
+			checkOutput: func(t *testing.T, stdout string) {
+				if !strings.Contains(stdout, "a.go:") {
+					t.Errorf("primary --plumbing output lists no locations:\n%s", stdout)
+				}
+			},
+		},
+		{
+			name:    "--html to a file",
+			primary: []string{"--html", "--html-out", "<report>"},
+			checkOutput: func(t *testing.T, stdout string) {
+				if strings.Contains(stdout, "<html") {
+					t.Errorf("HTML went to stdout although --html-out names a file")
+				}
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			outDir := t.TempDir()
+			sidecar := filepath.Join(outDir, "nested", "triage.json")
+			report := filepath.Join(outDir, "report.html")
+
+			args := []string{"--json-out", sidecar}
+			for _, flag := range tt.primary {
+				if flag == "<report>" {
+					flag = report
+				}
+
+				args = append(args, flag)
+			}
+
+			args = append(args, commonArgs...)
+
+			cmd := NewRootCommand()
+			AddFlags(cmd)
+			cmd.SetArgs(args)
+
+			stdout, _, err := testutil.CaptureStdoutStderr(cmd.Execute)
+			if err != nil {
+				t.Fatalf("run failed: %v", err)
+			}
+
+			tt.checkOutput(t, string(stdout))
+
+			if strings.Contains(strings.Join(tt.primary, " "), "--html") {
+				htmlBytes, readErr := os.ReadFile(report)
+				if readErr != nil {
+					t.Fatalf("--html-out file was not written: %v", readErr)
+				}
+
+				if !strings.Contains(string(htmlBytes), "a.go") {
+					t.Errorf("HTML report lacks the clones:\n%s", firstLines(string(htmlBytes), 12))
+				}
+			}
+
+			sidecarBytes, readErr := os.ReadFile(sidecar)
+			if readErr != nil {
+				t.Fatalf("--json-out file was not written: %v", readErr)
+			}
+
+			doc := decodeJSONOutDoc(t, sidecarBytes)
+			if len(doc.CloneGroups) == 0 {
+				t.Fatal("sidecar must carry the clone groups the analysis found, got none")
+			}
+
+			hashes := jsonOutHashes(t, tt.name+" sidecar", doc)
+			if len(hashes) != len(plainHashes) {
+				t.Fatalf("sidecar hash set %v differs from plain --json %v", hashes, plainHashes)
+			}
+
+			for hash := range plainHashes {
+				if !hashes[hash] {
+					t.Errorf("sidecar is missing group %s that plain --json reported", hash)
+				}
+			}
+		})
+	}
+}
