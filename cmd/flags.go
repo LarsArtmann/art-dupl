@@ -27,7 +27,7 @@ func addSharedFlags(cmd *cobra.Command) {
 
 	// Generated-code inclusion flag (replaces the old per-generator --include-* flags).
 	cmd.Flags().
-		StringArray("include-generated", []string{}, "include generated code categories (repeatable, comma-separated): sqlc, templ, protobuf, mockgen, stringer, generic, all")
+		StringArray("include-generated", []string{}, "include generated code categories (repeatable, comma-separated): sqlc, templ, protobuf, mockgen, stringer, deepcopy, swagger-doc, generic, all")
 	addDeprecatedIncludeGeneratedFlags(cmd)
 
 	// Custom file pattern filters

@@ -411,6 +411,8 @@ const (
 	generatedCategoryProtobuf = "protobuf"
 	generatedCategoryMockgen  = "mockgen"
 	generatedCategoryStringer = "stringer"
+	generatedCategoryDeepcopy = "deepcopy"
+	generatedCategorySwagger  = "swagger-doc"
 	generatedCategoryGeneric  = "generic"
 	generatedCategoryAll      = "all"
 	flagIncludeGenerated      = "include-generated"
@@ -424,6 +426,8 @@ func generatedCategories() []string {
 		generatedCategoryProtobuf,
 		generatedCategoryMockgen,
 		generatedCategoryStringer,
+		generatedCategoryDeepcopy,
+		generatedCategorySwagger,
 		generatedCategoryGeneric,
 		generatedCategoryAll,
 	}
@@ -456,6 +460,10 @@ func applyIncludeGeneratedFlag(cmd *cobra.Command, cfg *config.Config) error {
 			cfg.IncludeMockgen = true
 		case generatedCategoryStringer:
 			cfg.IncludeStringer = true
+		case generatedCategoryDeepcopy:
+			cfg.IncludeDeepcopy = true
+		case generatedCategorySwagger:
+			cfg.IncludeSwaggerDoc = true
 		case generatedCategoryGeneric:
 			cfg.IncludeGeneric = true
 		case generatedCategoryAll:
@@ -464,6 +472,8 @@ func applyIncludeGeneratedFlag(cmd *cobra.Command, cfg *config.Config) error {
 			cfg.IncludeProtobuf = true
 			cfg.IncludeMockgen = true
 			cfg.IncludeStringer = true
+			cfg.IncludeDeepcopy = true
+			cfg.IncludeSwaggerDoc = true
 			cfg.IncludeGeneric = true
 		}
 	}

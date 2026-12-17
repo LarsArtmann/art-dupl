@@ -339,6 +339,8 @@ func setupFilter(stderr io.Writer, cfg *config.Config) (*gogenfilter.Filter, err
 		{!cfg.IncludeProtobuf, gogenfilter.FilterProtobuf, generatedCategoryProtobuf},
 		{!cfg.IncludeMockgen, gogenfilter.FilterMockgen, generatedCategoryMockgen},
 		{!cfg.IncludeStringer, gogenfilter.FilterStringer, generatedCategoryStringer},
+		{!cfg.IncludeDeepcopy, gogenfilter.FilterDeepcopy, generatedCategoryDeepcopy},
+		{!cfg.IncludeSwaggerDoc, gogenfilter.FilterSwaggerDoc, generatedCategorySwagger},
 		{!cfg.IncludeGeneric, gogenfilter.FilterGeneric, genericLogName},
 	}
 
