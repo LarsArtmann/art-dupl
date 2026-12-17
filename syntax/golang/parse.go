@@ -72,7 +72,21 @@ func parsePreloaded(filename string, cfg ParseConfig) (*syntax.Node, int, error)
 		typeInfo:      pre.TypeInfo,
 		typeEraseHash: pre.EraseHash,
 	}
-	lineCount := pre.Fset.File(pre.File.Pos()).LineCount()
+	if pre.File == nil || pre.Fset == nil {
+		return nil, 0, fmt.Errorf("preloaded AST for %s is incomplete: it carries no parsed file or no file set", filename)
+	}
+
+	// The loader never hands out a PreloadedAST whose file has no token.File
+	// (loadModuleTypeAware skips packageless and unparseable sources), so this
+	// lookup is non-nil for loader-produced data. It guards a hand-built
+	// PreloadedAST from an SDK caller: until 2026-12-15 the bare dereference
+	// crashed the whole run on any packageless source.
+	tokFile := pre.Fset.File(pre.File.Pos())
+	if tokFile == nil {
+		return nil, 0, fmt.Errorf("preloaded file %s has no position for its package clause, so it cannot be transformed", filename)
+	}
+
+	lineCount := tokFile.LineCount()
 
 	return t.trans(pre.File), lineCount, nil
 }
