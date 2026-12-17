@@ -106,6 +106,7 @@ func (d *detector) extractFragmentContent(frag []*syntax.Node) string {
 	}
 
 	first := frag[0] //nolint:gosec // guarded by the len == 0 return above; false positive in gosec v2.30.0 (securego/gosec#1877)
+
 	content, err := d.opts.FileReader(first.Filename)
 	if err != nil {
 		d.logger.Warn("Failed to read file", "file", first.Filename, "err", err)
