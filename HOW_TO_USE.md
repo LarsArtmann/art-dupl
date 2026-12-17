@@ -112,6 +112,14 @@ never render clone groups (`--all`, `--dump-tokens`, `--list-patterns`,
 with `--html-out` (or with the terminal HTML report path), so one write never
 overwrites the other.
 
+`check` and `stats` honor `--json-out` too, from the groups each command has
+already built (never a second scan): `check --json-out triage.json` writes the
+`check --json` document (the new groups plus the `baseline` block) beside the
+text report, and `stats --json-out stats.json` writes the statistics document
+`stats --format json` prints. `check` refuses a sidecar path that names its
+baseline file, `stats` one that names `--output-file`, and every command
+refuses `--json-out -`, because stdout carries the primary report.
+
 ### 3. Analyzing Specific Code
 
 #### Target Directories
@@ -894,6 +902,12 @@ art-dupl --html --json-out triage.json ./src
 
 # Text output plus the machine-readable list
 art-dupl --json-out triage.json -t 5 ./src
+
+# The check's JSON (new groups plus the baseline block) beside its text report
+art-dupl check --json-out triage.json ./src
+
+# The statistics document beside the text statistics
+art-dupl stats --json-out stats.json ./src
 ```
 
 ## Output Interpretation

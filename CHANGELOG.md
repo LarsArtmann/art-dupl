@@ -25,6 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   order, including the `anchor_id` values the HTML report deep-links to. It creates missing parent directories
   (like `--html-out`) and refuses combinations that would silently drop the file (`--all`, `--dump-tokens`,
   `--list-patterns`, `--recommend-threshold`, `--diff-report`) or overwrite the HTML report (shared path).
+- **`--json-out` on `check` and `stats`** (2026-12-17): both subcommands write the sidecar from the groups they
+  already built, so `check --json-out triage.json` yields the `check --json` document (the new groups plus the
+  `baseline` block) beside the text report, and `stats --json-out stats.json` the statistics document of
+  `stats --format json`. Both used to reject the flag as unknown. `check` refuses a path that names its baseline
+  file, `stats` one that names `--output-file`, and every command refuses `--json-out -` (stdout carries the
+  primary report).
 - **`--timing` tells a type-aware run where the time goes** (2026-12-17, closes #17): `type-load` lists one row
   per Go module, slowest first, with `N/M files typed`; the former `print` row is split into `search-wait` (the
   time the output phase waited for the search) and `print` (formatting after the last match arrived); a
