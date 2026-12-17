@@ -66,6 +66,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that the pinned templ runtime cannot compile.
 - **CI pins golangci-lint v2.16.0** in the Lint job and asserts the pin in a `lint-version-pinned` flake check:
   the action's bundled lint could not read the export data of the Go 1.27.4 toolchain.
+- **The `.gitignore` matchers share one rule loop** (2026-12-17, monthly self-scan): `IsIgnored` and `IsIgnoredDir`
+  duplicated about thirty lines that differed in one call. Both are one-line wrappers over a single evaluator now,
+  with no behavior change.
 
 ## [0.10.0] - 2026-11-23
 
