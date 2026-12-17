@@ -40,24 +40,40 @@ const (
 	// PhaseSearch spans suffix tree search from spawn until the match
 	// channel closes; includes consumer back-pressure while printing.
 	PhaseSearch = "search"
-	// PhasePrint spans actionability evaluation and output writing.
+	// PhaseSearchWait spans the start of the output phase until the match
+	// stream is fully drained: the time the output phase spent waiting for
+	// the search, which streams its matches while the tree is still being
+	// searched.
+	PhaseSearchWait = "search-wait"
+	// PhasePrint spans actionability evaluation and output writing after the
+	// last match arrived. With PhaseSearchWait it adds up to the wall time
+	// of the output phase.
 	PhasePrint = "print"
 	// PhaseTotal spans the whole analysis.
 	PhaseTotal = "total"
+
+	// MarkSearchDrained is the instant the output phase finished draining the
+	// match stream. The first mark wins, so a --json-out run attributes its
+	// real wait (the initial drain) and not the instant replay.
+	MarkSearchDrained = "search-drained"
 )
 
-// StageTiming accumulates per-stage durations for one analysis run. It is
-// carried through the analysis context (WithStageTiming) so pipeline
-// goroutines can record without signature changes, and is safe for
-// concurrent use.
+// StageTiming accumulates per-stage durations for one analysis run, plus the
+// instants of named marks. It is carried through the analysis context
+// (WithStageTiming) so pipeline goroutines can record without signature
+// changes, and is safe for concurrent use.
 type StageTiming struct {
 	mu     sync.Mutex
 	stages map[string]time.Duration
+	marks  map[string]time.Time
 }
 
 // NewStageTiming returns an empty stage timing collector.
 func NewStageTiming() *StageTiming {
-	return &StageTiming{stages: make(map[string]time.Duration)}
+	return &StageTiming{
+		stages: make(map[string]time.Duration),
+		marks:  make(map[string]time.Time),
+	}
 }
 
 type stageTimingContextKey struct{}
@@ -87,6 +103,35 @@ func (s *StageTiming) Record(stage string, d time.Duration) {
 	s.mu.Lock()
 	s.stages[stage] += d
 	s.mu.Unlock()
+}
+
+// MarkTime records the instant of a named event when ctx carries a
+// StageTiming.
+func MarkTime(ctx context.Context, name string, at time.Time) {
+	if st := StageTimingFrom(ctx); st != nil {
+		st.Mark(name, at)
+	}
+}
+
+// Mark records the instant of a named event. The first mark of a name wins;
+// later marks of the same name are ignored.
+func (s *StageTiming) Mark(name string, at time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if _, exists := s.marks[name]; !exists {
+		s.marks[name] = at
+	}
+}
+
+// Marked returns the instant recorded for the named event.
+func (s *StageTiming) Marked(name string) (time.Time, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	at, ok := s.marks[name]
+
+	return at, ok
 }
 
 // Snapshot returns a copy of the accumulated per-stage durations.
