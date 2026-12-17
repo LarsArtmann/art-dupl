@@ -67,7 +67,7 @@ func (d *detector) convertFragmentToClone(frag []*syntax.Node) *Clone {
 		return nil
 	}
 
-	firstNode := frag[0]
+	firstNode := frag[0] //nolint:gosec // guarded by the len == 0 return above; false positive in gosec v2.30.0 (securego/gosec#1877)
 	lastNode := frag[len(frag)-1]
 
 	startPos := int(firstNode.Pos)
@@ -105,15 +105,15 @@ func (d *detector) extractFragmentContent(frag []*syntax.Node) string {
 		return ""
 	}
 
-	content, err := d.opts.FileReader(frag[0].Filename)
+	first := frag[0] //nolint:gosec // guarded by the len == 0 return above; false positive in gosec v2.30.0 (securego/gosec#1877)
+	content, err := d.opts.FileReader(first.Filename)
 	if err != nil {
-		d.logger.Warn("Failed to read file", "file", frag[0].Filename, "err", err)
+		d.logger.Warn("Failed to read file", "file", first.Filename, "err", err)
 
 		return ""
 	}
 
-	start := frag[0].Pos
-	end := frag[len(frag)-1].End
+	start, end := first.Pos, frag[len(frag)-1].End
 
 	if start < 0 || int(end) > len(content) || start >= end {
 		return ""
