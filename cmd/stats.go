@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -78,6 +79,19 @@ func runStats(c *cobra.Command, arguments []string) error {
 	ctx := c.Context()
 	formatStr, _ := c.Flags().GetString("format")
 	outputFile, _ := c.Flags().GetString("output-file")
+	sidecarTarget := jsonOutTarget(c)
+
+	if err := rejectStdoutJSONOut(c); err != nil {
+		return err
+	}
+
+	// The sidecar would overwrite the primary report.
+	if sidecarTarget != "" && outputFile != "" {
+		err := rejectSameDestination(sidecarTarget, "--output-file", outputFile, "give --json-out its own file")
+		if err != nil {
+			return err
+		}
+	}
 
 	// Parse and validate format
 	format, err := config.ParseOutputFormat(formatStr)
@@ -125,31 +139,94 @@ func runStats(c *cobra.Command, arguments []string) error {
 
 	p := stats.NewStats(writer, os.ReadFile, mergedConfig.Threshold)
 
-	configureStatsPrinter(p, format, mergedConfig, parseStats, filterStats, duration)
-
 	// Build groups from matches and print
 	groups := printer.BuildCloneGroups(duplChan)
 	groups = printer.EliminateOverlaps(groups)
 	groups = syntax.DeduplicateMemberSets(os.ReadFile, groups)
 	keys := getSortedKeys(groups, config.SortByHash)
 
-	err = printHeader(p, config.SortByHash, mergedConfig.Threshold)
-	if err != nil {
-		return duplerrors.Wrap(err, duplerrors.AnalysisError, "failed to print stats header")
-	}
-
-	err = printCloneGroups(p, os.ReadFile, groups, keys, config.SortByHash, mergedConfig.DetectionMode.IsSemantic(),
-		buildSuppressionConfig(mergedConfig))
+	err = printStatsReport(p, format, mergedConfig, parseStats, filterStats, duration, groups, keys)
 	if err != nil {
 		return err
 	}
 
-	footerErr := p.PrintFooter()
-	if footerErr != nil {
-		return duplerrors.Wrap(footerErr, duplerrors.AnalysisError, "failed to print stats footer")
+	// A second render of the same groups, never a second scan: the sidecar is
+	// the JSON statistics document, whatever format the primary report has.
+	if sidecarTarget != "" {
+		err = writeStatsJSONOut(sidecarTarget, mergedConfig, parseStats, filterStats, duration, groups, keys)
+		if err != nil {
+			return err
+		}
 	}
 
 	return nil
+}
+
+// printStatsReport renders one statistics report into p: the numbers of the
+// run, every clone group, and the footer that emits the document for the
+// machine formats.
+func printStatsReport(
+	p printer.Printer,
+	format config.OutputFormat,
+	cfg *config.Config,
+	parseStats job.ParseStats,
+	filterStats *FilterStats,
+	duration time.Duration,
+	groups map[string][][]*syntax.Node,
+	keys []string,
+) error {
+	configureStatsPrinter(p, format, cfg, parseStats, filterStats, duration)
+
+	err := printHeader(p, config.SortByHash, cfg.Threshold)
+	if err != nil {
+		return duplerrors.Wrap(err, duplerrors.AnalysisError, "failed to print stats header")
+	}
+
+	err = printCloneGroups(p, os.ReadFile, groups, keys, config.SortByHash, cfg.DetectionMode.IsSemantic(),
+		buildSuppressionConfig(cfg))
+	if err != nil {
+		return err
+	}
+
+	err = p.PrintFooter()
+	if err != nil {
+		return duplerrors.Wrap(err, duplerrors.AnalysisError, "failed to print stats footer")
+	}
+
+	return nil
+}
+
+// writeStatsJSONOut renders the statistics JSON document into the --json-out
+// file from the groups the command already built: the document
+// `stats --format json` prints.
+func writeStatsJSONOut(
+	target string,
+	cfg *config.Config,
+	parseStats job.ParseStats,
+	filterStats *FilterStats,
+	duration time.Duration,
+	groups map[string][][]*syntax.Node,
+	keys []string,
+) error {
+	file, err := openJSONOutFile(target)
+	if err != nil {
+		return err
+	}
+
+	err = printStatsReport(
+		stats.NewStats(file, os.ReadFile, cfg.Threshold),
+		config.OutputFormatJSON,
+		cfg,
+		parseStats,
+		filterStats,
+		duration,
+		groups,
+		keys,
+	)
+
+	closeErr := closeJSONOutFile(file, target)
+
+	return errors.Join(err, closeErr)
 }
 
 // configureStatsPrinter applies stats configuration and filter stats to the printer.
