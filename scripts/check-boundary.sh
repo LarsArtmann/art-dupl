@@ -17,8 +17,11 @@
 # session 2 of the generics-precision plan shipped 8 real findings through
 # a green fast gate (2026-10-11) — build+vet cannot see them and CI only
 # catches them after push. The lint call delegates to BuildFlow (the covered
-# project's lint owner); it is detect-only, never --fix. Cost: ~13s warm
-# BuildFlow result cache, up to ~3min cold (first run of the day).
+# project's lint owner); it is detect-only, never --fix, and passes
+# --fail-on warning: BuildFlow exits 0 on warning-severity findings by
+# default, and a varnamelen finding passed this gate that way (2026-12-17).
+# Cost: ~13s warm BuildFlow result cache, up to ~3min cold (first run of the
+# day).
 # Full profile: the complete CGO-enabled race suite, also -count=1, plus lint.
 
 set -euo pipefail
@@ -53,9 +56,9 @@ else
 	fi
 fi
 
-if ! buildflow -s golangci-lint >/dev/null 2>&1; then
+if ! buildflow -s golangci-lint --fail-on warning >/dev/null 2>&1; then
 	echo "BOUNDARY GATE FAILED (golangci-lint via buildflow)" >&2
-	echo "note: re-run with: buildflow -s golangci-lint --format finding" >&2
+	echo "note: re-run with: buildflow -s golangci-lint --fail-on warning --format finding" >&2
 	exit 1
 fi
 
