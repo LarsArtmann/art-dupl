@@ -23,17 +23,17 @@
     "gogenfilter": {
       "flake": false,
       "locked": {
-        "lastModified": 1794909088,
-        "narHash": "sha256-9n3EThHRNbGE+IIeFl0ebf/TTGoUHL0XpqujXSPrXsk=",
+        "lastModified": 1797444377,
+        "narHash": "sha256-6mpn1Qg1Mx4XiqtNrtfiJV8924HRprf8SYPBEAT2OhE=",
         "owner": "LarsArtmann",
         "repo": "gogenfilter",
-        "rev": "e051d66f2459c3b87053047032e9e3fa106e1bcc",
+        "rev": "2c89a9b38171574447fddd612cd1736d361ca1f1",
         "type": "github"
       },
       "original": {
         "owner": "LarsArtmann",
         "repo": "gogenfilter",
-        "rev": "e051d66f2459c3b87053047032e9e3fa106e1bcc",
+        "rev": "2c89a9b38171574447fddd612cd1736d361ca1f1",
         "type": "github"
       }
     },

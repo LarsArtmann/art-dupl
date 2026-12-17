@@ -12,7 +12,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     gogenfilter = {
-      url = "github:LarsArtmann/gogenfilter?rev=e051d66f2459c3b87053047032e9e3fa106e1bcc";
+      url = "github:LarsArtmann/gogenfilter?rev=2c89a9b38171574447fddd612cd1736d361ca1f1";
       flake = false;
     };
   };
@@ -256,6 +256,24 @@
             disabled-linters = pkgs.runCommand "art-dupl-disabled-linters" { } ''
               cd ${pkgs.lib.cleanSource ./.}
               bash scripts/check-disabled-linters.sh .golangci.yml
+              touch $out
+            '';
+
+            # lint-version-pinned (2026-12-17): the CI Lint job installs
+            # golangci-lint through golangci-lint-action's `version:` input while
+            # the `lint` check above takes it from this flake's nixpkgs. Two
+            # versions disagree about which //nolint directives are in use
+            # (gosec v2.30.0 flags slice reads behind `len(x) == 0` guards,
+            # v2.29 does not), so the Lint lane failed nolintlint on a directive
+            # the flake lane needs (CI run 50034010164). Red here means: set the
+            # workflow pin to this flake's golangci-lint version.
+            lint-version-pinned = pkgs.runCommand "art-dupl-lint-version-pinned" { } ''
+              grep -q "version: v${pkgs.golangci-lint.version}" ${./.github/workflows/ci.yml} \
+                || {
+                  echo "ci.yml must pin golangci-lint v${pkgs.golangci-lint.version}, the version this flake's lint check runs."
+                  echo "Fix: set the Lint job's golangci-lint-action 'version:' input to v${pkgs.golangci-lint.version}."
+                  exit 1
+                }
               touch $out
             '';
 
