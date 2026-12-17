@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/LarsArtmann/art-dupl/config"
 	"github.com/LarsArtmann/art-dupl/job"
@@ -157,6 +158,22 @@ func writeFormatFile(
 	)
 
 	setJSONPrinterFilesCount(p, parseStats.FilesCount)
+
+	// The CSV report is the statistics report in CSV form. The stats printer
+	// writes nothing unless it is told its format: with the zero value its
+	// format switch matches no case, which left --all's report.csv at 0 bytes
+	// while every other report was written.
+	if sp, ok := p.(printer.StatsPrinter); ok {
+		sp.ApplyStatsConfig(printer.StatsConfig{
+			Format:              format,
+			FilesCount:          parseStats.FilesCount,
+			DetectionMethods:    detectionMethodStr,
+			SemanticDetection:   cfg.DetectionMode.IsSemantic(),
+			Timestamp:           time.Now().UTC().Format(time.RFC3339),
+			TotalEstimatedLines: parseStats.LinesCount,
+			Cache:               cacheMetricsFrom(parseStats.Cache),
+		})
+	}
 
 	if cfg.RichText {
 		if rts, ok := p.(printer.RichTextSetter); ok {
