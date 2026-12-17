@@ -1,6 +1,6 @@
 # Roadmap
 
-**Last Updated:** 2026-11-23 (docs-health pass: pattern counts corrected to the 43 canon — signature-fragment shipped 2026-11-22)
+**Last Updated:** 2026-12-17 (living-docs sync: the 2026-12-17 master plan's quick wins are tracked as TODO_LIST rows; the 2026-11-23 docs-health pass had corrected the pattern counts to the 43 canon)
 
 **No timeline.** Aspirational items for future consideration. Items graduate to `TODO_LIST.md` when they become actionable.
 
@@ -56,7 +56,7 @@ Shipped 2026-09-14: nested-block statements (loop/if/switch/select bodies, else-
 
 ## Quality and Intelligence
 
-- **Mutation testing (gremlins/go-mutesting) behind a flake check**: mutation-test `suffixtree/` first.
+- **Mutation testing (gremlins/go-mutesting) behind a flake check**: mutation-test `suffixtree/` first. Graduated to `TODO_LIST.md` on 2026-12-17 (plan A31).
 
 - **Interface-aware suppression (cross-package)**: Same-package interface detection via `go/types` is implemented (the `interface-method` pattern). Cross-package and stdlib interfaces still rely on the static name list (`commonInterfaceMethodNames`). Full call-graph analysis remains future work.
 - **Configurable actionability patterns**: `--disable-pattern <label>` and `--list-patterns` implemented. 43 labels active (38 denylist + 1 shape + 4 property-engine, count-gated in FEATURES).
@@ -73,15 +73,15 @@ Shipped 2026-09-14: nested-block statements (loop/if/switch/select bodies, else-
 - **High-similarity-no-clone warning**: warn when functions share >50% of statements but sit below the threshold - "near-miss, lower -t to N to see it". (report #43) A Jaccard field-overlap score with an incidental-field skip-list (branching-flow `composition` analyzer pattern, 2026-10-11 lessons) is the natural ranking substrate if this graduates.
 - **Cross-repo recall survey**: scan Lars's Go repos for loop-skeleton clones to size ADR-0023's win. (report #39)
 - **CPU-affinity benchmarks post-ADR-0023**: re-run `taskset` pinned comparisons; token streams grew ~10-15%, which shifts the L3-latency tradeoff. (report #47)
-- **README before/after example showing loop-skeleton detection**: marketing artifact for the ADR-0023 recall win. (report #45)
+- **README before/after example showing loop-skeleton detection**: marketing artifact for the ADR-0023 recall win. (report #45) Graduated to `TODO_LIST.md` on 2026-12-17 (plan A29a).
 - **Recurring design debts (consolidated 2026-09-28 from 6+ status reports)**: threshold floor - decide whether `-t` < 3 stays legal or gets a warning (raised 2026-07-09, never decided); `buildMatch` partial-prefix fragment rendering fix (`syntax/syntax_match.go`); `--aggressive`/`--sensitive` threshold presets; `--json-schema` flag emitting the output schema; `Fragment []byte`→`string` unification (ADR candidate); `Node.Type`/`Node.Fingerprint` unification (needs an ADR; three reports); clone-type consolidation (7 types → 2-3); warn when `-t` enters idiom territory (go-output feedback #4); SDK exposure of `ExitCodeForError`/`VersionInfo`.
 
 ## Performance
 
 - **Incremental type checking**: Only re-check changed packages in type-aware mode. Currently type-aware mode loads all files for `go/packages`.
-- **Caching for type-checking results**: Similar to the AST cache, cache `go/types` results keyed by content hash and detection mode.
-- **Suffix-tree micro-benchmark trio**: `BenchmarkWalkTransAllocs`, `BenchmarkStackBufferFallback`, `BenchmarkContextListPool` - requested across three 2026-08-16 reports, never built. Also commit the pinned A/B runner scripts (`scripts/bench/`) and consider a load-waiting wrapper that fires benchmark suites only when machine load < 4.
-- **`scripts/ledger-diff.sh`**: auto-surface new `-t 1` groups vs `docs/SELF_CLEAN_LEDGER.md` after each self-scan.
+- **Caching for type-checking results**: Similar to the AST cache, cache `go/types` results keyed by content hash and detection mode. Spike tracked in `TODO_LIST.md` since 2026-12-17 (plan A28).
+- **Suffix-tree micro-benchmark trio**: `BenchmarkWalkTransAllocs`, `BenchmarkStackBufferFallback`, `BenchmarkContextListPool` - requested across three 2026-08-16 reports, never built. Also commit the pinned A/B runner scripts (`scripts/bench/`) and consider a load-waiting wrapper that fires benchmark suites only when machine load < 4. Graduated to `TODO_LIST.md` on 2026-12-17 (plan A29b).
+- **`scripts/ledger-diff.sh`**: auto-surface new `-t 1` groups vs `docs/SELF_CLEAN_LEDGER.md` after each self-scan. Graduated to `TODO_LIST.md` on 2026-12-17 (plan A29a).
 
 ## UX and Defaults
 
@@ -99,18 +99,18 @@ Shipped 2026-09-14: nested-block statements (loop/if/switch/select bodies, else-
 
 From the public-presence sprints (`docs/status/2026-07-13_21-18`, `_22-14`) - still open after the 2026-08-10 site rebuild:
 
-- **OG image + `og:` meta tags**: no social preview image exists (`website/public`); repeated in three reports.
+- **OG image + `og:` meta tags**: no social preview image exists (`website/public`); repeated in three reports. Graduated to `TODO_LIST.md` on 2026-12-17 (plan A30a).
 - **Lighthouse CI + `lighthouserc.json`**: performance/a11y budgets never wired.
-- **Sitemap + Google Search Console submission**; canonical URLs.
+- **Sitemap + Google Search Console submission**; canonical URLs. Graduated to `TODO_LIST.md` on 2026-12-17 (plan A30a).
 - **Firebase PR preview channels** and a `website-dev` flake app.
-- **Dependabot for website deps** (Astro/pnpm are manually bumped).
+- **Dependabot for website deps** (Astro/pnpm are manually bumped). Graduated to `TODO_LIST.md` on 2026-12-17 (plan A30b).
 
 ## Documentation and Adoption
 
 - **v1.0 release-notes doc**: CacheVersion migration notes for the awesome-go submission.
 
 - **SARIF output validation**: Validate emitted SARIF JSON against GitHub's official schema validator library in CI.
-- **Performance optimization guide**: Document `--workers`, `--search-workers`, `--incremental`, `--cache-dir` tuning for different codebase sizes.
+- **Performance optimization guide**: Document `--workers`, `--search-workers`, `--incremental`, `--cache-dir` tuning for different codebase sizes. Graduated to `TODO_LIST.md` on 2026-12-17 (plan A29c).
 - **awesome-go submission**: Submit to awesome-go list once stable v1.0 is tagged.
 
 ---
