@@ -36,6 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`--type-aware` crashed on a `.go` file without a package clause** (2026-12-15): one doc-only file (a `doc.go`
+  that holds only comments, a snippet) made every `--type-aware`, `--suggest-generics` or combined run die with a
+  nil-pointer panic while loading types. The loader now skips such files by design.
 - **`--all` wrote an empty `report.csv`** (2026-12-17): the file had been 0 bytes for as long as `--all`
   existed, because its printer was never told to write CSV, and nothing checked report contents. It now holds
   the statistics report in CSV form (threshold, detection methods, file and clone counts, duplication ratio,
@@ -47,6 +50,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`--type-aware` survives files that vanish or carry no package clause** (2026-12-17): a file removed between
   the crawl and the type load is skipped by design instead of depending on what go/packages happened to return,
   and a preloaded AST without a position returns an error instead of crashing the run.
+
+### Chore
+
+- **The Go version pin in `go.mod` is `go 1.27.1` again** (2026-12-15): a dependency sweep had rewritten it to
+  `go 1.27`, against the pin policy, and `TestGoModPinsPatchVersion` stayed red for 16 days.
+- **The templ generator is pinned inside the module graph** (`tools.go`, build tag `tools`): the nix build now
+  generates templ components with the `go.mod` templ version. The nixpkgs CLI floats ahead of it and emits code
+  that the pinned templ runtime cannot compile.
+- **CI pins golangci-lint v2.16.0** in the Lint job and asserts the pin in a `lint-version-pinned` flake check:
+  the action's bundled lint could not read the export data of the Go 1.27.4 toolchain.
 
 ## [0.10.0] - 2026-11-23
 
