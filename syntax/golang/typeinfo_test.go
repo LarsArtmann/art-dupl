@@ -3,11 +3,13 @@ package golang
 import (
 	"context"
 	"errors"
+	"go/ast"
 	"go/parser"
 	"go/token"
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/LarsArtmann/art-dupl/syntax"
@@ -40,6 +42,166 @@ func TestTypeAware_PackagelessFileDoesNotPanic(t *testing.T) {
 
 	if typeData.LookupPreloaded(validPath) == nil {
 		t.Error("valid sibling file must still be loaded")
+	}
+}
+
+// TestTypeAware_EmptyAndVanishedFilesAreSkipped pins the two inputs a crawl
+// can hand the loader that carry no type information: a 0-byte .go file and a
+// file removed between the crawl and the load. Neither may fail the load, the
+// valid sibling must still load, and each skipped file is reported with its
+// reason.
+func TestTypeAware_EmptyAndVanishedFilesAreSkipped(t *testing.T) {
+	t.Parallel()
+
+	dir := t.TempDir()
+	writeFile(t, filepath.Join(dir, "go.mod"), "module fixture\n\ngo 1.27\n")
+
+	validPath := filepath.Join(dir, "valid.go")
+	writeFile(t, validPath, "package fixture\n\nfunc Valid() int { return 1 }\n")
+
+	emptyPath := filepath.Join(dir, "empty.go")
+	writeFile(t, emptyPath, "")
+
+	vanishedPath := filepath.Join(dir, "vanished.go")
+
+	var reports []TypeLoadReport
+
+	typeData, err := LoadTypeAwareDataWithObserver(
+		context.Background(),
+		[]string{validPath, emptyPath, vanishedPath},
+		false,
+		func(report TypeLoadReport) { reports = append(reports, report) },
+	)
+	if err != nil {
+		t.Fatalf("LoadTypeAwareDataWithObserver failed: %v", err)
+	}
+
+	if typeData.LookupPreloaded(validPath) == nil {
+		t.Fatal("valid sibling must still be loaded")
+	}
+
+	for _, path := range []string{emptyPath, vanishedPath} {
+		if typeData.LookupPreloaded(path) != nil {
+			t.Errorf("%s must not appear in type data", filepath.Base(path))
+		}
+	}
+
+	if len(reports) != 1 {
+		t.Fatalf("expected one module report, got %d", len(reports))
+	}
+
+	report := reports[0]
+	if report.Files != 3 || report.Loaded != 1 {
+		t.Errorf("report counts = %d files / %d loaded, want 3 / 1", report.Files, report.Loaded)
+	}
+
+	wantReasons := map[string]string{
+		emptyPath:    TypeSkipNoPackageClause,
+		vanishedPath: TypeSkipVanished,
+	}
+
+	if len(report.Skipped) != len(wantReasons) {
+		t.Fatalf("skipped = %+v, want %d files", report.Skipped, len(wantReasons))
+	}
+
+	previous := ""
+
+	for _, skipped := range report.Skipped {
+		want, ok := wantReasons[skipped.Path]
+		if !ok {
+			t.Errorf("unexpected skipped file %s", skipped.Path)
+
+			continue
+		}
+
+		if !strings.HasPrefix(skipped.Reason, want) {
+			t.Errorf("%s reason = %q, want prefix %q", filepath.Base(skipped.Path), skipped.Reason, want)
+		}
+
+		if skipped.Path < previous {
+			t.Errorf("skipped files are not sorted by path: %s before %s", previous, skipped.Path)
+		}
+
+		previous = skipped.Path
+	}
+}
+
+// TestTypeAwareWithObserver_ReportsModulesInSortedOrder pins the report order
+// the --timing table relies on: modules load in sorted module-root order, not
+// map-iteration order, whatever order the files arrive in.
+func TestTypeAwareWithObserver_ReportsModulesInSortedOrder(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+
+	modules := []string{"zebra", "alpha", "middle"}
+	files := make([]string, 0, len(modules))
+
+	for _, name := range modules {
+		dir := filepath.Join(root, name)
+		writeFile(t, filepath.Join(dir, "go.mod"), "module "+name+"\n\ngo 1.27\n")
+
+		path := filepath.Join(dir, name+".go")
+		writeFile(t, path, "package "+name+"\n\nfunc Value() int { return 1 }\n")
+		files = append(files, path)
+	}
+
+	var got []string
+
+	typeData, err := LoadTypeAwareDataWithObserver(
+		context.Background(),
+		files,
+		false,
+		func(report TypeLoadReport) {
+			if report.Files != 1 || report.Loaded != 1 || len(report.Skipped) != 0 {
+				t.Errorf("report for %s = %d files / %d loaded / %d skipped, want 1 / 1 / 0",
+					report.ModuleDir, report.Files, report.Loaded, len(report.Skipped))
+			}
+
+			got = append(got, filepath.Base(report.ModuleDir))
+		},
+	)
+	if err != nil {
+		t.Fatalf("LoadTypeAwareDataWithObserver failed: %v", err)
+	}
+
+	if len(typeData) != len(modules) {
+		t.Fatalf("loaded %d files, want %d", len(typeData), len(modules))
+	}
+
+	want := []string{"alpha", "middle", "zebra"}
+	if !slices.Equal(got, want) {
+		t.Errorf("report order = %v, want %v", got, want)
+	}
+}
+
+// TestParsePreloaded_IncompleteASTReturnsError pins the guard in
+// parsePreloaded: a hand-built PreloadedAST whose file has no position for
+// its package clause has no token.File, and transforming it must return an
+// error instead of crashing the run. The loader never produces such data (it
+// skips the file); an SDK caller can.
+func TestParsePreloaded_IncompleteASTReturnsError(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]*PreloadedAST{
+		"no position for the package clause": {File: &ast.File{}, Fset: token.NewFileSet()},
+		"no parsed file":                     {Fset: token.NewFileSet()},
+		"no file set":                        {File: &ast.File{}},
+	}
+
+	for name, pre := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			node, err := ParseWithConfig("docs.go", ParseConfig{Mode: DetectionModeSemantic, Preloaded: pre})
+			if err == nil {
+				t.Fatal("expected an error, got nil")
+			}
+
+			if node != nil {
+				t.Errorf("expected no node, got type %d", node.Type)
+			}
+		})
 	}
 }
 
