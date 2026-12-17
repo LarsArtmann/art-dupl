@@ -72,30 +72,49 @@ func validateJSONOutTarget(cmd *cobra.Command, format config.OutputFormat) error
 	}
 
 	htmlOut, _ := cmd.Flags().GetString("html-out")
-	if htmlOut != "" && sameReportPath(target, htmlOut) {
-		return duplerrors.NewValidationError(
-			fmt.Sprintf(
-				"--json-out and --html-out both point at %s, so the second write would overwrite the first; give --json-out its own file",
-				target,
-			),
-			nil,
-		)
+	if htmlOut != "" {
+		err := rejectSameDestination(target, "--html-out", htmlOut, "give --json-out its own file")
+		if err != nil {
+			return err
+		}
 	}
 
 	// With --html and no --html-out, a terminal stdout makes the report
 	// auto-write to defaultHTMLReportPath; a sidecar on that same path would be
 	// replaced by the report (or replace it).
-	if format == config.OutputFormatHTML && htmlOut == "" && sameReportPath(target, defaultHTMLReportPath) {
-		return duplerrors.NewValidationError(
-			fmt.Sprintf(
-				"--json-out %s collides with the HTML report path used when stdout is a terminal; name a different file (e.g. --json-out triage.json)",
-				target,
-			),
-			nil,
+	if format == config.OutputFormatHTML && htmlOut == "" {
+		err := rejectSameDestination(
+			target,
+			"the HTML report a terminal stdout writes",
+			defaultHTMLReportPath,
+			"name a different file (e.g. --json-out triage.json)",
 		)
+		if err != nil {
+			return err
+		}
 	}
 
 	return nil
+}
+
+// rejectSameDestination fails the run when the --json-out file and another
+// report destination name the same file: whichever is written second would
+// overwrite the first, and both look like success. other names the other
+// destination for the message, remedy the way out.
+func rejectSameDestination(target, other, otherPath, remedy string) error {
+	if !sameReportPath(target, otherPath) {
+		return nil
+	}
+
+	return duplerrors.NewValidationError(
+		fmt.Sprintf(
+			"--json-out %s and %s both point at the same file, so the second write would overwrite the first; %s",
+			target,
+			other,
+			remedy,
+		),
+		nil,
+	)
 }
 
 // sameReportPath reports whether two report destinations name the same file,
