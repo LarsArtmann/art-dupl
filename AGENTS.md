@@ -4,7 +4,7 @@
 
 Go tool for finding code clones via suffix tree + hash-based detection on ASTs. Multi-method, multi-format output.
 
-**Session tooling note (2026-11-23, owner question g1 OPEN):** subagent dispatch ran on Z.AI GLM-5.3-Flash only (gemini + hyper transports failed on billing); whether that is enduring fleet policy or a one-session contingency is the owner's call — plan task M34 records it, do not assume either answer.
+**Session tooling note (DECIDED 2026-12-17 by recommendation, plan A4 Q5):** subagents run on Z.AI GLM-5.3-Flash (`zai/glm-5.3-flash`); probe the provider with ONE cheap dispatch before any fan-out (the 2026-11-22/23 fleet run lost gemini and hyper transports to billing). Override by editing the Q5 row in `TODO_LIST.md`.
 
 ## What Stays Here
 
