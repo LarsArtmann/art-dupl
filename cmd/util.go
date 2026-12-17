@@ -143,14 +143,14 @@ type generatorIncludes map[gogenfilter.FilterReason]bool
 // newGeneratorIncludes builds the policy from a config.
 func newGeneratorIncludes(cfg *config.Config) generatorIncludes {
 	return generatorIncludes{
-		gogenfilter.ReasonSQLC:     cfg.IncludeSQLC,
-		gogenfilter.ReasonTempl:    cfg.IncludeTempl,
-		gogenfilter.ReasonProtobuf: cfg.IncludeProtobuf,
-		gogenfilter.ReasonMockgen:  cfg.IncludeMockgen,
-		gogenfilter.ReasonStringer: cfg.IncludeStringer,
-		gogenfilter.ReasonDeepcopy: cfg.IncludeDeepcopy,
+		gogenfilter.ReasonSQLC:       cfg.IncludeSQLC,
+		gogenfilter.ReasonTempl:      cfg.IncludeTempl,
+		gogenfilter.ReasonProtobuf:   cfg.IncludeProtobuf,
+		gogenfilter.ReasonMockgen:    cfg.IncludeMockgen,
+		gogenfilter.ReasonStringer:   cfg.IncludeStringer,
+		gogenfilter.ReasonDeepcopy:   cfg.IncludeDeepcopy,
 		gogenfilter.ReasonSwaggerDoc: cfg.IncludeSwaggerDoc,
-		gogenfilter.ReasonGeneric:  cfg.IncludeGeneric,
+		gogenfilter.ReasonGeneric:    cfg.IncludeGeneric,
 	}
 }
 
