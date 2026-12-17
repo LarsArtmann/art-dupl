@@ -828,6 +828,6 @@ When the 20% tier is done:
 
 Started 2026-12-17 11:17 CET on the owner's instruction to execute the whole list. One row per macro task; a task is `done` only with the proof named in its micro table.
 
-| Task | State | Evidence |
-| ---- | ----- | -------- |
+| Task | State                    | Evidence                                                                                                                                                                                                                           |
+| ---- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A1   | code fixed, CI poll open | Root cause: gosec v2.30.0 false positive behind `len(x) == 0` guards (securego/gosec#1877, open). The five reads are provably safe; three carry a reasoned `//nolint:gosec`. `nix develop -c golangci-lint run ./...`: `0 issues.` |
