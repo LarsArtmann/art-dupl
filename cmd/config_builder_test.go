@@ -110,15 +110,25 @@ func TestApplyIncludeGeneratedFlag(t *testing.T) {
 			},
 		},
 		{
+			name: "deepcopy and swagger-doc categories",
+			args: []string{flagWithDash, generatedCategoryDeepcopy + "," + generatedCategorySwagger},
+			expected: config.Config{
+				IncludeDeepcopy:   true,
+				IncludeSwaggerDoc: true,
+			},
+		},
+		{
 			name: "all category",
 			args: []string{flagWithDash, generatedCategoryAll},
 			expected: config.Config{
-				IncludeSQLC:     true,
-				IncludeTempl:    true,
-				IncludeProtobuf: true,
-				IncludeMockgen:  true,
-				IncludeStringer: true,
-				IncludeGeneric:  true,
+				IncludeSQLC:       true,
+				IncludeTempl:      true,
+				IncludeProtobuf:   true,
+				IncludeMockgen:    true,
+				IncludeStringer:   true,
+				IncludeDeepcopy:   true,
+				IncludeSwaggerDoc: true,
+				IncludeGeneric:    true,
 			},
 		},
 		{
@@ -213,6 +223,14 @@ func assertIncludeGeneratedConfig(t *testing.T, got *config.Config, want config.
 
 	if got.IncludeGeneric != want.IncludeGeneric {
 		t.Errorf("IncludeGeneric = %v, want %v", got.IncludeGeneric, want.IncludeGeneric)
+	}
+
+	if got.IncludeDeepcopy != want.IncludeDeepcopy {
+		t.Errorf("IncludeDeepcopy = %v, want %v", got.IncludeDeepcopy, want.IncludeDeepcopy)
+	}
+
+	if got.IncludeSwaggerDoc != want.IncludeSwaggerDoc {
+		t.Errorf("IncludeSwaggerDoc = %v, want %v", got.IncludeSwaggerDoc, want.IncludeSwaggerDoc)
 	}
 }
 
