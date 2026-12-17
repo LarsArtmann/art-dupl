@@ -5,6 +5,15 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 )
 
+// kubernetesLicenseHeader stands in for the license-only boilerplate under which
+// Kubernetes writes deepcopy.go and *_swagger_doc_generated.go with no marker.
+const kubernetesLicenseHeader = `/*
+Copyright The Kubernetes Authors.
+Licensed under the Apache License, Version 2.0 (the "License");
+*/
+
+`
+
 var _ = Describe("Additional Filter Categories", func() {
 	var setup *testutil.BDDTestSetup
 
@@ -74,6 +83,54 @@ var _ = Describe("Additional Filter Categories", func() {
 				mockCode,
 				"1",
 				"--include-generated", "mockgen",
+			)
+		})
+	})
+
+	Context("When analyzing code with Kubernetes generated files that carry no marker", func() {
+		deepcopyRegularCode := "package v1\n" + testutil.DuplicateFuncSource("DeepCopyInto")
+		// deepcopy-gen output written under the license-only boilerplate: every
+		// top-level function is a deepcopy method and no "Code generated" line exists.
+		deepcopyCode := kubernetesLicenseHeader + "package v1\n" + testutil.DuplicateFuncSource("DeepCopyInto")
+
+		It("should exclude a marker-less deepcopy.go by default", func() {
+			assertGenFileFiltered(
+				setup, []string{serviceFile1, serviceFile2}, deepcopyRegularCode, "deepcopy.go", deepcopyCode, "1",
+			)
+		})
+
+		It("should include it when --include-generated deepcopy is used", func() {
+			assertGeneratedFileIncluded(
+				setup, []string{serviceFile1, serviceFile2}, deepcopyRegularCode, "deepcopy.go", deepcopyCode, "1",
+				"--include-generated", "deepcopy",
+			)
+		})
+
+		It("should include it when --include-generated all is used", func() {
+			assertGeneratedFileIncluded(
+				setup, []string{serviceFile1, serviceFile2}, deepcopyRegularCode, "deepcopy.go", deepcopyCode, "1",
+				"--include-generated", "all",
+			)
+		})
+	})
+
+	Context("When analyzing code with gen_swagger documentation files", func() {
+		swaggerRegularCode := "package v1\n" + testutil.DuplicateFuncSource("SchemaOf")
+		// gen_swagger output is named *_swagger_doc_generated.go and opens its
+		// generated section with the AUTO-GENERATED banner instead of a "Code generated" line.
+		swaggerCode := kubernetesLicenseHeader + "package v1\n\n" +
+			"// AUTO-GENERATED FUNCTIONS START HERE. DO NOT EDIT.\n\n" + testutil.DuplicateFuncSource("SchemaOf")
+
+		It("should exclude *_swagger_doc_generated.go by default", func() {
+			assertGenFileFiltered(
+				setup, []string{serviceFile1, serviceFile2}, swaggerRegularCode, "types_swagger_doc_generated.go", swaggerCode, "1",
+			)
+		})
+
+		It("should include it when --include-generated swagger-doc is used", func() {
+			assertGeneratedFileIncluded(
+				setup, []string{serviceFile1, serviceFile2}, swaggerRegularCode, "types_swagger_doc_generated.go", swaggerCode, "1",
+				"--include-generated", "swagger-doc",
 			)
 		})
 	})
