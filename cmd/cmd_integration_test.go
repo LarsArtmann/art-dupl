@@ -523,6 +523,16 @@ func TestRunAllModes_ReportsCarryTheClones(t *testing.T) {
 		}
 	}
 
+	// --explain reaches the JSON document too: `writeFormatFile` used to drop
+	// the flag, so report.json carried no explanation object at all.
+	jsonReport := readReport("json")
+
+	for _, want := range []string{`"explanation": {`, `"suggestion":`} {
+		if !strings.Contains(jsonReport, want) {
+			t.Errorf("report.json from an --explain run lacks %s\n%s", want, firstLines(jsonReport, 12))
+		}
+	}
+
 	for _, entry := range []string{"triage.json", "report.json.out"} {
 		if _, err := os.Stat(filepath.Join(outputDir, entry)); !os.IsNotExist(err) {
 			t.Errorf("--all without --json-out must not write %s", entry)
