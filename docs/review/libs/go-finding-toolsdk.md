@@ -21,7 +21,7 @@
   SnapshotForTest not needed). **This report supersedes those rows as the current toolsdk
   adoption truth**; the deep-dive verdicts remain the canonical rationale and were re-read
   (per AGENTS.md:241) before judging. Not re-litigated without new evidence.
-- BuildFlow provider context: AGENTS.md:324 (provider package doc, options D1, suppression
+- BuildFlow provider context: AGENTS.md:226 (provider package doc, options D1, suppression
   option T06, crawl policy, LIVE in BuildFlow since 2026-09-25).
 
 ## Module map
@@ -56,7 +56,7 @@ The provider is the sole toolsdk consumer in art-dupl (tests aside):
 | `pkg/provider/provider.go:135–136` | Detect entry + context hygiene | `cloneDetector` implements `gofinding.Detector`; `toolsdk.EnsureContext(ctx)`                                                                                                                                                                                                                   |
 | `pkg/provider/provider.go:152–160` | Per-run option reads           | `thresholdFromContext` (local), `boolOptionFromContext` (local) — built ON `toolsdk.OptionsFromContext` (pkg/provider/provider.go:203, 223)                                                                                                                                                     |
 | `pkg/provider/provider_test.go`    | Contract pins                  | `TestProviderRegistersValidSpec` (:82), `TestDetectThresholdOption` (range-reject 0/1001 per D1), `TestDetectEmitSuppressedAcceptedOption`, `TestEmitSuppressedAcceptedOffIsByteIdentical`, `TestProviderDetect_ConcurrentSameWorkingDir` (:409), `TestDetect_MultiModuleWorkspaceShape` (:609) |
-| BuildFlow side (out of repo)       | Host integration               | blank import of `pkg/provider`; `toolsdk.All()` discovery; `toolsdk.WithOptions` per-run values (AGENTS.md:324)                                                                                                                                                                                 |
+| BuildFlow side (out of repo)       | Host integration               | blank import of `pkg/provider`; `toolsdk.All()` discovery; `toolsdk.WithOptions` per-run values (AGENTS.md:226)                                                                                                                                                                                 |
 
 Identifier footprint: 23 `toolsdk.` references in `pkg/provider/provider.go`, plus
 `provider_test.go`.

@@ -179,7 +179,7 @@ report.SetRunProperty("art-dupl/mode", "semantic")
 ```
 
 CLI-wire adoption (adding `Properties` to `SARIFRun`) is a separate, deliberate wire decision
-— AGENTS.md:323 requires regenerating `printer/testdata/TestSARIFOutputGolden.golden` only
+— AGENTS.md:225 requires regenerating `printer/testdata/TestSARIFOutputGolden.golden` only
 for INTENTIONAL wire changes. The SDK lane adoption changes no art-dupl wire bytes.
 
 ### G3. `Relativize` missed (row 18)
@@ -295,7 +295,7 @@ the deep-dive verdicts there remain sound and are honored by this audit's N/A ro
 | 3 | Adopt `SetRunProperty` in the `ToReport` lane (threshold, mode) (G2)                                         | 3            | 4          | 12       | after #2                                                |
 | 4 | Apply `Relativize` in provider `Detect` (G3; stable cross-lane IDs)                                          | 3            | 4          | 12       | after #2; provider golden regen (ids change — intended) |
 | 5 | Close stale TODO rows G8 (done upstream) and rewrite T07b's remaining scope as art-dupl-side only            | 2            | 5          | 10       | none                                                    |
-| 6 | (Optional, deliberate) add `runs[].properties` to the CLI SARIF wire + golden regen                          | 2            | 3          | 6        | AGENTS.md:323 wire-change intent                        |
+| 6 | (Optional, deliberate) add `runs[].properties` to the CLI SARIF wire + golden regen                          | 2            | 3          | 6        | AGENTS.md:225 wire-change intent                        |
 
 ## RECONSIDER-WHEN
 
