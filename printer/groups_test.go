@@ -1,6 +1,7 @@
 package printer
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/LarsArtmann/art-dupl/config"
@@ -118,4 +119,36 @@ func TestSortCloneGroupKeys(t *testing.T) {
 	SortCloneGroupKeys(keys, config.SortByHash, groups, uniqueCounts)
 
 	testutil.AssertFieldValue(t, keys[0], "big", "config.SortByHash first key")
+}
+
+// TestSortCloneGroupKeys_TiesFallBackToHash pins the tie-break of the key
+// sort that orders text, plumbing, SARIF and HTML output: groups that compare
+// equal on the criterion keep ascending hash order whatever order the keys
+// arrive in. Before the fallback the unstable sort left ties in map-iteration
+// order, so two identical --all runs printed tied groups in different orders.
+func TestSortCloneGroupKeys_TiesFallBackToHash(t *testing.T) {
+	t.Parallel()
+
+	node := &syntax.Node{}
+	groups := map[string][][]*syntax.Node{
+		"a": {{node, node, node}, {node, node, node}},
+		"b": {{node, node, node}, {node, node, node}},
+		"c": {{node, node, node}, {node, node, node}},
+	}
+	uniqueCounts := map[string]int{"a": 1, "b": 1, "c": 1}
+
+	permutations := [][]string{{"c", "a", "b"}, {"b", "c", "a"}, {"a", "c", "b"}}
+	criteria := []config.SortCriteria{config.SortBySize, config.SortByOccurrence, config.SortByTotalTokens}
+
+	for _, sortBy := range criteria {
+		for _, order := range permutations {
+			keys := append([]string(nil), order...)
+
+			SortCloneGroupKeys(keys, sortBy, groups, uniqueCounts)
+
+			if !slices.Equal(keys, []string{"a", "b", "c"}) {
+				t.Errorf("%v: tied keys sorted as %v from input %v, want [a b c]", sortBy, keys, order)
+			}
+		}
+	}
 }

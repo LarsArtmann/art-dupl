@@ -1,6 +1,8 @@
 package printer
 
 import (
+	"cmp"
+	"slices"
 	"sort"
 
 	"github.com/LarsArtmann/art-dupl/config"
@@ -144,45 +146,53 @@ func ComputeUniqueCounts(groups map[string][][]*syntax.Node) map[string]int {
 }
 
 // SortCloneGroupKeys sorts clone group hashes based on specified criteria.
+// Ties fall back to the hash (ascending): groups compare equal on a criterion
+// all the time (two groups of the same size), and without the fallback the
+// unstable sort left ties in map-iteration order, so two identical --all runs
+// printed tied groups in different orders. Hash order is also the order for
+// unknown criteria.
 func SortCloneGroupKeys(
 	keys []string,
 	sortBy config.SortCriteria,
 	groups map[string][][]*syntax.Node,
 	uniqueCounts map[string]int,
 ) {
+	byHash := func(a, b string) int { return cmp.Compare(a, b) }
+	hashOrder := func(_, _ string) int { return 0 }
+
+	var primary func(a, b string) int
+
 	switch sortBy {
 	case config.SortByOccurrence:
-		sort.Slice(keys, func(i, j int) bool {
-			return len(groups[keys[i]]) > len(groups[keys[j]])
-		})
-	case config.SortByHash:
-		sort.Strings(keys)
-	case config.SortBySize:
-		sort.Slice(keys, func(i, j int) bool {
-			return GetCloneSize(groups[keys[i]]) > GetCloneSize(groups[keys[j]])
-		})
+		primary = func(a, b string) int { return cmp.Compare(len(groups[b]), len(groups[a])) } // descending
 	case config.SortByTotalTokens:
-		sort.Slice(keys, func(i, j int) bool {
-			// Count total tokens across all nodes in each group
-			tokensI := 0
-
-			for _, nodes := range groups[keys[i]] {
-				for range nodes {
-					tokensI++
-				}
-			}
-
-			tokensJ := 0
-
-			for _, nodes := range groups[keys[j]] {
-				for range nodes {
-					tokensJ++
-				}
-			}
-
-			return tokensI > tokensJ
-		})
+		tokens := groupTokenCounts(groups)
+		primary = func(a, b string) int { return cmp.Compare(tokens[b], tokens[a]) } // descending
+	case config.SortBySize:
+		primary = func(a, b string) int { return cmp.Compare(GetCloneSize(groups[b]), GetCloneSize(groups[a])) } // descending
+	case config.SortByHash:
+		primary = hashOrder
 	default:
-		sort.Strings(keys)
+		primary = hashOrder
 	}
+
+	slices.SortFunc(keys, then(primary, byHash))
+}
+
+// groupTokenCounts sums the tokens of every clone in each group. Counted once
+// per sort instead of once per comparison.
+func groupTokenCounts(groups map[string][][]*syntax.Node) map[string]int {
+	tokens := make(map[string]int, len(groups))
+
+	for key, group := range groups {
+		total := 0
+
+		for _, nodes := range group {
+			total += len(nodes)
+		}
+
+		tokens[key] = total
+	}
+
+	return tokens
 }
