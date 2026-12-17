@@ -51,7 +51,11 @@ for linter in $DISABLED_LINTERS; do
 			echo "WARN: auto-removed '${linter}' from $CONFIG" >&2
 			echo "  This linter is intentionally disabled (see CHANGELOG / AGENTS.md)." >&2
 		else
-			echo "FAIL: '${linter}' is enabled or configured in $CONFIG (read-only, cannot auto-fix)" >&2
+			if [ "$CHECK_ONLY" -eq 1 ]; then
+				echo "FAIL: '${linter}' is enabled or configured in $CONFIG (--check, so it was not auto-fixed)" >&2
+			else
+				echo "FAIL: '${linter}' is enabled or configured in $CONFIG (read-only, cannot auto-fix)" >&2
+			fi
 			echo "  This linter has been intentionally disabled." >&2
 			echo "  Remove it from both the enable list and any settings blocks." >&2
 			echo "  (Comments mentioning it are fine — only enable/settings entries trigger this guard.)" >&2
