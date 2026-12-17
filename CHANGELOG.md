@@ -25,6 +25,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   order, including the `anchor_id` values the HTML report deep-links to. It creates missing parent directories
   (like `--html-out`) and refuses combinations that would silently drop the file (`--all`, `--dump-tokens`,
   `--list-patterns`, `--recommend-threshold`, `--diff-report`) or overwrite the HTML report (shared path).
+- **`--timing` tells a type-aware run where the time goes** (2026-12-17, closes #17): `type-load` lists one row
+  per Go module, slowest first, with `N/M files typed`; the former `print` row is split into `search-wait` (the
+  time the output phase waited for the search) and `print` (formatting after the last match arrived); a
+  `peak memory` row gives the high-water mark of the process's resident memory (Linux and macOS).
+- **The type load shows progress and reports what it skipped** (2026-12-17): `--type-aware` and
+  `--suggest-generics` print one line per module as its types load (`N/M files typed in X`). Under `--verbose`
+  every file without type information is listed with its reason: a test file (the load covers no tests), a file
+  built for another platform, a 0-byte file, or one removed after the crawl.
 
 ### Fixed
 
@@ -36,11 +44,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   groups that tie on the sort criterion, such as the same size under the default `--sort size`, came out in
   map-iteration order, so text, plumbing, SARIF and HTML reports flipped between orderings from run to run
   (measured: 11 against 9 across 20 identical runs). Ties now fall back to the group hash.
-- **`--type-aware` says which files carry no type information** (2026-12-17): the type load prints one progress
-  line per module (`N/M files typed in X`), and under `--verbose` lists each file without type information with
-  its reason: a 0-byte file, a file removed after the crawl, an unreadable file, or one go/packages excluded. A
-  file that disappears between the crawl and the load is skipped by design, and a preloaded AST without a
-  position returns an error instead of crashing the run.
+- **`--type-aware` survives files that vanish or carry no package clause** (2026-12-17): a file removed between
+  the crawl and the type load is skipped by design instead of depending on what go/packages happened to return,
+  and a preloaded AST without a position returns an error instead of crashing the run.
 
 ## [0.10.0] - 2026-11-23
 

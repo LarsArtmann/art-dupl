@@ -296,21 +296,41 @@ debugging false negatives/positives.
 
 ### Stage Timing (`--timing`)
 
-Use `--timing` to see where a run spends its time — crawl, parse,
-serialize, tree-build, type-load, search, print — plus allocation totals and
-GC pressure. Active stages sum goroutine busy time across workers; wall
-stages include channel waits, so phases may overlap. `type-load` appears only
-with `--type-aware`/`--suggest-generics` and routinely dominates `ingest`
-(go/packages type checking is 10-100x slower than parsing):
+Use `--timing` to see where a run spends its time. Every row says what it
+measures: active rows sum goroutine busy time across workers and can exceed the
+total, wall rows are elapsed time and may overlap.
 
 ```bash
-art-dupl --timing ./src
+art-dupl --timing --type-aware ./src
 # ⏱️  Stage timing:
-#   crawl      6ms   wall; includes back-pressure while feeding parsers
-#   parse     42ms   active, summed across workers
-#   ...
-#   allocations: 146863 objects, 10.7 MB total, 6 GC cycles
+#      (parse/serialize/tree-build sum active time across workers; phases are wall and may overlap)
+#   crawl         45ms   wall; includes back-pressure while feeding parsers
+#   parse        360ms   active, summed across workers
+#   type-load     1m34s  wall; go/packages type check (--type-aware/--suggest-generics)
+#        …k8s.io/component-base  1m15s   122/187 files typed
+#        …k8s.io/mount-utils        12s     7/19 files typed
+#   ingest        1m34s  wall; type-load + crawl+parse+serialize+build overlapped
+#   search         79ms  wall; includes print back-pressure
+#   search-wait    76ms  wall; output phase waiting for the search to finish
+#   print           4ms  wall; formatting and writing after the last match arrived
+#   total         1m34s  wall
+#   allocations: 6131752 objects, 974 MiB total, 126 GC cycles, 25ms GC pause
+#   peak memory: 231 MiB resident (process high-water mark)
 ```
+
+- `type-load` and its module rows appear only with `--type-aware` or
+  `--suggest-generics`: one row per Go module, slowest first (at most ten, the
+  rest are counted), with how many of the module's files were typed. A file
+  without type information is a test file, is built for another platform, or
+  has no package clause; `--verbose` lists each one with its reason. Type
+  checking is 10-100x slower than parsing, so on a multi-module tree this
+  phase is usually the whole run.
+- `search-wait` and `print` split the output phase: `search-wait` is the time
+  the output phase waited for the search to deliver its last match, `print`
+  is the formatting after it. A large `search-wait` means the search is the
+  cost, not the output.
+- `peak memory` is the high-water mark of the process's resident memory (Linux
+  and macOS; omitted on Windows).
 
 Benchmark baselines committed under `docs/benchmarks/` use this report;
 allocation counts (not wall time) are the deterministic comparison metric
