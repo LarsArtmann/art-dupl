@@ -163,7 +163,10 @@ func buildSuffixTreeIncremental(params buildParams) treeBuildResult {
 	var typeInfos golang.TypeAwareData
 
 	if params.cfg.TypeAware || params.cfg.SuggestGenerics {
-		typeInfos, filesChan = loadTypeAwareData(params.ctx, filesChan, params.stderr, params.cfg.SuggestGenerics)
+		typeInfos, filesChan = loadTypeAwareData(params.ctx, filesChan, params.stderr, typeLoadOptions{
+			eraseHash: params.cfg.SuggestGenerics,
+			verbose:   params.cfg.Verbose,
+		})
 
 		if err := params.ctx.Err(); err != nil {
 			return treeBuildResult{err: err}
@@ -238,7 +241,10 @@ func buildSuffixTreeStandard(params buildParams) treeBuildResult {
 
 	var typeInfos golang.TypeAwareData
 	if params.cfg.TypeAware || params.cfg.SuggestGenerics {
-		typeInfos, filesChan = loadTypeAwareData(params.ctx, filesChan, params.stderr, params.cfg.SuggestGenerics)
+		typeInfos, filesChan = loadTypeAwareData(params.ctx, filesChan, params.stderr, typeLoadOptions{
+			eraseHash: params.cfg.SuggestGenerics,
+			verbose:   params.cfg.Verbose,
+		})
 
 		if err := params.ctx.Err(); err != nil {
 			return treeBuildResult{err: err}

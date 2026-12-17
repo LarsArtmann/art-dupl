@@ -69,7 +69,7 @@ func executeCombinedAnalysis(
 		return nil, job.ParseStats{}, nil, nil, err
 	}
 
-	typeAwareData, erasedData := loadCombinedTypeData(ctx, stderr, allFiles)
+	typeAwareData, erasedData := loadCombinedTypeData(ctx, stderr, allFiles, cfg.Verbose)
 
 	if err := ctx.Err(); err != nil {
 		return nil, job.ParseStats{}, nil, nil, err
@@ -255,6 +255,7 @@ func loadCombinedTypeData(
 	ctx context.Context,
 	stderr io.Writer,
 	allFiles []string,
+	verbose bool,
 ) (golang.TypeAwareData, golang.TypeAwareData) {
 	goFiles := make([]string, 0, len(allFiles))
 
@@ -268,11 +269,15 @@ func loadCombinedTypeData(
 		return nil, nil
 	}
 
-	fmt.Fprintf(stderr, "🔍 Combined mode: loading type information for %d Go files...\n", len(goFiles))
+	const label = "Combined mode"
+
+	fmt.Fprintf(stderr, "🔍 %s: loading type information for %d Go files...\n", label, len(goFiles))
+
+	progress := newTypeLoadProgress(stderr, label, typeLoadOptions{verbose: verbose})
 
 	typeLoadStart := time.Now()
 
-	typeData, err := golang.LoadTypeAwareData(ctx, goFiles, false)
+	typeData, err := golang.LoadTypeAwareDataWithObserver(ctx, goFiles, false, progress.observer)
 
 	job.RecordStage(ctx, job.PhaseTypeLoad, time.Since(typeLoadStart))
 	if err != nil {
@@ -282,6 +287,8 @@ func loadCombinedTypeData(
 
 		return nil, nil
 	}
+
+	progress.reportSkipped()
 
 	return typeData, typeData.WithEraseHash(true)
 }

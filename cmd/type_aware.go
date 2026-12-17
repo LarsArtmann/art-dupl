@@ -12,18 +12,92 @@ import (
 	"github.com/LarsArtmann/art-dupl/syntax/golang"
 )
 
-// loadTypeAwareData drains the files channel, collects .go file paths, and
-// loads type-checking data via go/packages. Returns the type-aware data map and
-// a new channel that replays all collected files (both .go and .templ) for the
-// subsequent parsing phase.
-//
-// When eraseHash is true, the loaded data has EraseHash set so that the
-// transformer populates VarType without encoding types in the hash. This is
-// used by --suggest-generics.
-//
-// This is a blocking operation — the entire file set must be known before
-// go/packages can resolve imports and type-check.
-// replayFiles hands the already-collected file list back to the pipeline on a
+// maxSkippedTypeFiles caps how many files without type information the
+// verbose summary lists; the rest are counted.
+const maxSkippedTypeFiles = 10
+
+// typeLoadOptions configures one type-information load.
+type typeLoadOptions struct {
+	// eraseHash loads the data for --suggest-generics: variable types are
+	// collected but not encoded into the identifier hash.
+	eraseHash bool
+
+	// verbose lists the files that got no type information once the load
+	// ends.
+	verbose bool
+}
+
+// typeLoadProgress turns the loader's per-module reports into stderr output:
+// one line per finished module load, so the longest phase of a type-aware run
+// shows progress, and under --verbose the files that got no type information.
+type typeLoadProgress struct {
+	stderr  io.Writer
+	label   string
+	verbose bool
+	skipped []golang.SkippedTypeFile
+}
+
+// newTypeLoadProgress returns the progress reporter for one load. label names
+// the mode in every line it prints.
+func newTypeLoadProgress(stderr io.Writer, label string, opts typeLoadOptions) *typeLoadProgress {
+	return &typeLoadProgress{stderr: stderr, label: label, verbose: opts.verbose}
+}
+
+// observer is passed to golang.LoadTypeAwareDataWithObserver.
+func (p *typeLoadProgress) observer(report golang.TypeLoadReport) {
+	p.skipped = append(p.skipped, report.Skipped...)
+
+	module := report.ModuleDir
+	if module == "" {
+		module = "no module root"
+	}
+
+	fmt.Fprintf(
+		p.stderr,
+		"🔍 %s: %d/%d files typed in %s (%s)\n",
+		p.label,
+		report.Loaded,
+		report.Files,
+		report.Duration.Round(time.Millisecond),
+		module,
+	)
+}
+
+// reportSkipped prints the verbose summary of files that carry no type
+// information. go/packages says nothing about them, so without this list a
+// file silently drops out of every type-aware verdict.
+func (p *typeLoadProgress) reportSkipped() {
+	if !p.verbose || len(p.skipped) == 0 {
+		return
+	}
+
+	fmt.Fprintf(
+		p.stderr,
+		"🔍 %s: %d file(s) carry no type information and are analyzed without it:\n",
+		p.label,
+		len(p.skipped),
+	)
+
+	shown := min(len(p.skipped), maxSkippedTypeFiles)
+	for _, file := range p.skipped[:shown] {
+		fmt.Fprintf(p.stderr, "     %s: %s\n", file.Path, file.Reason)
+	}
+
+	if rest := len(p.skipped) - shown; rest > 0 {
+		fmt.Fprintf(p.stderr, "     and %d more\n", rest)
+	}
+}
+
+// typeLoadLabel names the mode in the progress lines.
+func typeLoadLabel(eraseHash bool) string {
+	if eraseHash {
+		return "Suggest-generics mode"
+	}
+
+	return "Type-aware mode"
+}
+
+// replayFiles hands an already-collected file list back to the pipeline on a
 // fresh buffered channel after type-info loading drained the original stream.
 func replayFiles(files []string) chan string {
 	newChan := make(chan string, len(files))
@@ -54,11 +128,18 @@ func collectFiles(ctx context.Context, filesChan chan string) []string {
 	return allFiles
 }
 
+// loadTypeAwareData drains the files channel, collects .go file paths, and
+// loads type-checking data via go/packages. Returns the type-aware data map and
+// a new channel that replays all collected files (both .go and .templ) for the
+// subsequent parsing phase.
+//
+// This is a blocking operation: the entire file set must be known before
+// go/packages can resolve imports and type-check.
 func loadTypeAwareData(
 	ctx context.Context,
 	filesChan chan string,
 	stderr io.Writer,
-	eraseHash bool,
+	opts typeLoadOptions,
 ) (golang.TypeAwareData, chan string) {
 	allFiles := collectFiles(ctx, filesChan)
 
@@ -74,16 +155,15 @@ func loadTypeAwareData(
 		return nil, replayFiles(allFiles)
 	}
 
-	label := "Type-aware mode"
-	if eraseHash {
-		label = "Suggest-generics mode"
-	}
+	label := typeLoadLabel(opts.eraseHash)
 
 	fmt.Fprintf(stderr, "🔍 %s: loading type information for %d Go files...\n", label, len(goFiles))
 
+	progress := newTypeLoadProgress(stderr, label, opts)
+
 	typeLoadStart := time.Now()
 
-	typeData, err := golang.LoadTypeAwareData(ctx, goFiles, eraseHash)
+	typeData, err := golang.LoadTypeAwareDataWithObserver(ctx, goFiles, opts.eraseHash, progress.observer)
 
 	job.RecordStage(ctx, job.PhaseTypeLoad, time.Since(typeLoadStart))
 	if err != nil {
@@ -93,6 +173,8 @@ func loadTypeAwareData(
 
 		typeData = nil
 	}
+
+	progress.reportSkipped()
 
 	return typeData, replayFiles(allFiles)
 }
