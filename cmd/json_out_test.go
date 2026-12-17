@@ -692,6 +692,12 @@ func TestStatsJSONOutRefusesTheOutputFilePath(t *testing.T) {
 func TestJSONOutDashIsRejectedEverywhere(t *testing.T) {
 	dir, baselinePath := recordTwoFamilyBaseline(t)
 
+	// A failing run leaves the sidecar behind in the package directory, where
+	// it would fail every later run of this test; remove it on the way out.
+	t.Cleanup(func() {
+		_ = os.Remove("-")
+	})
+
 	tests := []struct {
 		name string
 		args []string
