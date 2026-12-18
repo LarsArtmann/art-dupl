@@ -56,6 +56,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`--type-aware` survives files that vanish or carry no package clause** (2026-12-17): a file removed between
   the crawl and the type load is skipped by design instead of depending on what go/packages happened to return,
   and a preloaded AST without a position returns an error instead of crashing the run.
+- **A starved `go build` no longer aborts the `cmd` test package** (2026-12-17): the helper that builds the binary
+  for the process-level tests had no bound, so on an overloaded host it ran into the package timeout and took every
+  remaining test with it (observed at a host load of 300: `TestHTMLAutoWriteOnRealPTY`, 7m34s into its build). The
+  build is bounded at five minutes now and fails only its own test, naming the cause.
 
 ### Chore
 
@@ -72,6 +76,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The task-boundary gate fails on lint warnings again** (2026-12-17): `scripts/check-boundary.sh` ran
   `buildflow -s golangci-lint`, which reports warning-severity findings and still exits 0, so the gate's lint stage
   passed a tree that carried a `varnamelen` finding. The gate passes `--fail-on warning` now.
+- **The `--json-out` one-analysis promise is pinned** (2026-12-17): a context-carried counter
+  (`withAnalysisCounter`) lets `TestJSONOutSharesOneAnalysis` assert that the `--html --json-out` run performs
+  exactly one analysis, `TestDrainMatchesStopsOnCancel` covers the drain's cancellation path, and `art-dupl --help`
+  shows the `--html --json-out` triage example.
 
 ## [0.10.0] - 2026-11-23
 
