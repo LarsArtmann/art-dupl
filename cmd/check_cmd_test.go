@@ -332,6 +332,9 @@ func TestDetectionMethodsPolicyKeyIsOrderIndependent(t *testing.T) {
 	if a != b {
 		t.Errorf("method-set key depends on order: %q vs %q", a, b)
 	}
+	if got := detectionMethodsPolicyKey(nil); got != "" {
+		t.Errorf("empty method set keys as %q, want an empty key: the analyzer policy must not change when no method is selected", got)
+	}
 }
 
 // checkFixtureLongFamilyE/F are a LONGER clone family (14 statements, ~15
