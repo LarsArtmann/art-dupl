@@ -44,8 +44,9 @@ Shipped 2026-09-14: nested-block statements (loop/if/switch/select bodies, else-
 
 ## Platform and Ecosystem (harvested 2026-09-19)
 
+**Source:** `docs/status/2026-09-19_06-41_v0.7.0-release-go1.27-coherence-ci-recovery.md` (#N = that report's task number).
+
 - **SDK coverage evidence for direct SDK consumers**: `FilesScanned` is provider-only today (the `DetectV2` run); `FindClonesStreamResult` carries groups only. Needs a design decision before the SDK grows a coverage channel.
-  **Source:** `docs/status/2026-09-19_06-41_v0.7.0-release-go1.27-coherence-ci-recovery.md` (#N = that report's task number).
 
 - **Pre-built GitHub Action**: marketplace action wrapping the check gate for third-party repos.
 - **Real Windows stdin cancellation** (#5, gated on the platform-investment question): `feedFromStdin`'s close-on-cancel relies on `os.File.Close` unblocking a pending `Read`, which Windows `os.Pipe` does not guarantee - three stdin tests are Windows-skipped because of it. A real fix means a thread-based reader or `CancelIoEx`; a supported-Windows decision would also add a windows-required CI lane. Until the platform question is answered, skip-and-document is the correct resting state.
