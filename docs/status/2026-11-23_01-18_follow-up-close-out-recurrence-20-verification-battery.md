@@ -52,39 +52,39 @@ Binary reinstall (user action; PATH copy still resolves to the poisoned-commit b
 
 ## f) Up to 50 things to get done next
 
-1. **USER: install the fixed binary** — `cd ~/projects/art-dupl && go install ./cmd/art-dupl` (or rebuild the nix copy); current PATH copy = poisoned-commit `0.9.0-8ce90a4`, pre-fix.
-2. **USER decisions**: keep/remove webphone pin; confirm `-t 3` as standing threshold.
-3. Add `.buildflow.yml` existence + skip-content tripwire test (kills the silent-deletion class).
-4. Hunt the `.buildflow.yml` deleter: buildflow run history around 2026-11-15 12:37 (`buildflow history`), check whether any step deletes unknown-keyed config files.
-5. Upstream (BuildFlow repo): exclusion mechanism so go-auto-upgrade respects per-repo v1-API invariants without skip_steps (owner Q1); investigate the config-deletion behavior there too.
-6. Refresh the stale fleet buildflow binary (769b3a4 → HEAD 40fec90) so preflight warnings reflect current code.
-7. VACUUM the 1.07 GB buildflow state DB (`sqlite3 ~/.local/state/buildflow/buildflow.db VACUUM`). **→ routed to TODO_LIST MEDIUM Priority Decide buildflow state-DB retention (VACUUM reclaims nothing) row** — VACUUM executed 2026-11-23 with the daemon idle: still 1.1 GB, `PRAGMA integrity_check` ok — the space is live data, not bloat.
-8. Extract shared nested-module-aware walker into `internal/testutil`; refactor fuzz gate, jsonv2gate, domain scanner onto it.
-9. Canary the nested-module skip in the failing direction (temporarily revert the skip in a scratch run, observe red).
+~~1. **USER: install the fixed binary** — `cd ~/projects/art-dupl && go install ./cmd/art-dupl` (or rebuild the nix copy); current PATH copy = poisoned-commit `0.9.0-8ce90a4`, pre-fix.~~ adopted 2026-12-18: TODO_LIST row "Install the corrected art-dupl binary into the nix system profile" (decision Q10).
+~~2. **USER decisions**: keep/remove webphone pin; confirm `-t 3` as standing threshold.~~ decided 2026-12-18: the webphone pin stays (corpus comparisons use pinned worktrees, AGENTS.md process rule 4), and `-t 3` is not made a standing threshold (the default stays 5; `-t 3` is the precision-pass corpus setting).
+~~3. Add `.buildflow.yml` existence + skip-content tripwire test (kills the silent-deletion class).~~ done 2026-11-23: the `internal/pipelineconfig` gate fails the suite when `.buildflow.yml` is missing or loses either skip (canary-verified green, red, green).
+~~4. Hunt the `.buildflow.yml` deleter: buildflow run history around 2026-11-15 12:37 (`buildflow history`), check whether any step deletes unknown-keyed config files.~~ adopted 2026-12-18: TODO_LIST row "`.buildflow.yml` deleter forensics" (plan A26a).
+~~5. Upstream (BuildFlow repo): exclusion mechanism so go-auto-upgrade respects per-repo v1-API invariants without skip_steps (owner Q1); investigate the config-deletion behavior there too.~~ decided 2026-12-18 (decision Q4): no upstream exclusion is pursued; the config-deletion half is TODO_LIST row "`.buildflow.yml` deleter forensics" (plan A26a).
+~~6. Refresh the stale fleet buildflow binary (769b3a4 → HEAD 40fec90) so preflight warnings reflect current code.~~ adopted 2026-12-18: TODO_LIST row "BuildFlow preflight and history findings from the 2026-12-16 sessions" (part 4: the installed binary is `0e03d480-dirty`, the BuildFlow checkout is at `563c7e430`).
+~~7. VACUUM the 1.07 GB buildflow state DB (`sqlite3 ~/.local/state/buildflow/buildflow.db VACUUM`). **→ routed to TODO_LIST MEDIUM Priority Decide buildflow state-DB retention (VACUUM reclaims nothing) row** — VACUUM executed 2026-11-23 with the daemon idle: still 1.1 GB, `PRAGMA integrity_check` ok — the space is live data, not bloat.~~ duplicate 2026-12-18: TODO_LIST row "Decide buildflow state-DB retention (VACUUM reclaims nothing)".
+~~8. Extract shared nested-module-aware walker into `internal/testutil`; refactor fuzz gate, jsonv2gate, domain scanner onto it.~~ adopted 2026-12-18: TODO_LIST row "Shared nested-module-aware source walker for the tree-walking test gates".
+~~9. Canary the nested-module skip in the failing direction (temporarily revert the skip in a scratch run, observe red).~~ done 2026-12-18 (canary, scratch clone): with a planted nested module holding a seed-less `FuzzProbe` the fuzz seed gate passes; with the `isNestedGoModule` skip removed it fails naming `FuzzProbe (zz_nested_probe/probe_test.go)`; restored, it passes.
    ~~10. TODO_LIST.md HARVEST from this report + the 00-15 report (top ~10 rows).~~ done 2026-11-23: harvested; the rows were executed or struck in the follow-up sessions, and plan A12 synced the list on 2026-12-17.
-10. Determinism follow-up: rerun the webphone pair without `--quiet`, compare detected/suppressed totals.
-11. bdd spec for the PATH-shadow warning (currently unit-level only).
-12. PATH-shadow warning on analysis runs when the footer binary isn't the newest copy seen.
-13. `art-dupl doctor` subcommand (PATH shadows, toolchain pin, cache-version vs binary, stale baseline).
+~~10. Determinism follow-up: rerun the webphone pair without `--quiet`, compare detected/suppressed totals.~~ adopted 2026-12-18: TODO_LIST row "Precision-pass protocol follow-ups from the 2026-11-22 session" (rerun the webphone pair without `--quiet` and compare detected and suppressed totals).
+~~11. bdd spec for the PATH-shadow warning (currently unit-level only).~~ not-do 2026-12-18: the unit tests in `cmd/path_shadow_test.go` cover the candidates, the warning text and the parallel-test race; a bdd spec would repeat them.
+~~12. PATH-shadow warning on analysis runs when the footer binary isn't the newest copy seen.~~ decided 2026-12-18: not-do; the PATH-shadow warning stays on `version`, the one place a user asks which binary runs.
+~~13. `art-dupl doctor` subcommand (PATH shadows, toolchain pin, cache-version vs binary, stale baseline).~~ adopted 2026-12-18: ROADMAP.md row "`art-dupl doctor` subcommand".
     ~~15. nix `apps` output so `nix run` is the canonical invocation and the system copy stops drifting.~~ done 2026-12-18 (verified): `flake.nix` exports an `apps` output with `default` and `art-dupl`; the drifting system copy is TODO_LIST row "Install the corrected art-dupl binary into the nix system profile".
-14. `-t 3` bdd fixture for the `.go` test-file param mega-group class (mixed-parser guard end-to-end).
-15. Multi-line signature-fragment corpus probe (zero over-suppression check).
-16. Decision + doc: should `signature-fragment` cover statement-free `.go` files (currently GoSnippet-gated)?
-17. Reconcile resurfaced bloop warnings with AGENTS "CLOSED" claim (prior item 17).
-18. Re-pin go-cqrs-lite corpus (drifted vs documented baseline) and re-baseline counts.
+~~14. `-t 3` bdd fixture for the `.go` test-file param mega-group class (mixed-parser guard end-to-end).~~ adopted 2026-12-18: TODO_LIST row "Precision-pass protocol follow-ups from the 2026-11-22 session" (a self-maintaining bdd fixture at `-t 3` for the `.go` test-file parameter class, pinning the mixed-parser guard end to end).
+~~15. Multi-line signature-fragment corpus probe (zero over-suppression check).~~ adopted 2026-12-18: TODO_LIST row "Precision-pass protocol follow-ups from the 2026-11-22 session" (a corpus probe for multi-line `Field` and `FieldList` groups).
+~~16. Decision + doc: should `signature-fragment` cover statement-free `.go` files (currently GoSnippet-gated)?~~ done 2026-12-18: recorded in `docs/ACTIONABILITY_PATTERNS.md` (Key Design Decisions: the pattern is Go-snippet-gated on purpose).
+~~17. Reconcile resurfaced bloop warnings with AGENTS "CLOSED" claim (prior item 17).~~ verified 2026-12-18: gopls reports 0 warnings for `printer/extractability_bench_test.go`, so the CLOSED claim in AGENTS.md holds.
+~~18. Re-pin go-cqrs-lite corpus (drifted vs documented baseline) and re-baseline counts.~~ adopted 2026-12-18: TODO_LIST row "Precision-pass protocol follow-ups from the 2026-11-22 session" (re-pin the go-cqrs-lite corpus and re-baseline its counts).
 19. ~~CHANGELOG check for pattern + warning entries.~~ done — CHANGELOG Unreleased section now carries the signature-fragment pattern + PATH-shadow warning entries (added 2026-11-23 docs-health pass)
-20. Sweep other machines/repos for multi-copy art-dupl installs. **→ routed to TODO_LIST MEDIUM Priority Sweep machines/repos for multi-copy art-dupl installs row**
-21. ACTIONABILITY_PATTERNS.md: document the signature-fragment ∪ trivial-fragment defense-in-depth in priority notes.
+~~20. Sweep other machines/repos for multi-copy art-dupl installs. **→ routed to TODO_LIST MEDIUM Priority Sweep machines/repos for multi-copy art-dupl installs row**~~ duplicate 2026-12-18: TODO_LIST row "Sweep machines/repos for multi-copy art-dupl installs".
+~~21. ACTIONABILITY_PATTERNS.md: document the signature-fragment ∪ trivial-fragment defense-in-depth in priority notes.~~ done 2026-12-18: recorded in `docs/ACTIONABILITY_PATTERNS.md` (Key Design Decisions: defense in depth, first match wins).
     ~~24. `--include-pattern` totals sanity pin (23 vs 261 observation).~~ adopted 2026-12-18: TODO_LIST row "Filter-stats sanity pins".
-22. Assert exact GoSnippet Field counts for templ component params in the pattern test.
-23. Re-run the 2026-10-30 corpus matrix with the new binary; refresh all documented numbers in one wave.
-24. Re-confirm provider output label exposure after the next provider version bump.
-25. Decide the "low-threshold profile" (paired flags) if `-t 3` is confirmed standing.
-26. Trash `/tmp/art-dupl-{head,fix,warn}` + `/tmp/sigfrag*` after the user installs. **→ routed to TODO_LIST MEDIUM Priority Install-or-trash the /tmp scratch binaries row**
-27. One-line ledger note: `config/config_test.go` v2 import tolerance (test file, gate-exempt — confirm deliberate).
-28. Consider asserting `.golangci.yml`/go.mod pin equality from ONE source (the pin test reads both; a third writer could re-split them).
-29. Self-scan +1 group identification next time drift matters (snapshot today's JSON as the new baseline for that comparison).
-30. Review the foreign untracked `docs/review/libs/go-linter-sdk.md` (another session's output — commit or remove, owner call).
+~~22. Assert exact GoSnippet Field counts for templ component params in the pattern test.~~ adopted 2026-12-18: TODO_LIST row "Precision-pass protocol follow-ups from the 2026-11-22 session" (assert the exact count for templ component parameters that classify as Go-snippet fields).
+~~23. Re-run the 2026-10-30 corpus matrix with the new binary; refresh all documented numbers in one wave.~~ adopted 2026-12-18: TODO_LIST row "Precision-pass protocol follow-ups from the 2026-11-22 session" (re-run the 2026-10-30 precision-pass matrix and refresh the documented numbers).
+~~24. Re-confirm provider output label exposure after the next provider version bump.~~ decided 2026-12-18: stays CLI-only; classification-freedom is the decided contract of ADR-0025.
+~~25. Decide the "low-threshold profile" (paired flags) if `-t 3` is confirmed standing.~~ decided 2026-12-18: not-do; no low-threshold profile is added, the threshold flag stays the one lever.
+~~26. Trash `/tmp/art-dupl-{head,fix,warn}` + `/tmp/sigfrag*` after the user installs. **→ routed to TODO_LIST MEDIUM Priority Install-or-trash the /tmp scratch binaries row**~~ resolved 2026-12-18: no `/tmp/art-dupl-*` or `/tmp/sigfrag*` path exists any more (`ls` on 2026-12-18).
+~~27. One-line ledger note: `config/config_test.go` v2 import tolerance (test file, gate-exempt — confirm deliberate).~~ decided 2026-12-18: deliberate; `config/config_test.go` is the one test file that calls the v2 package directly, the jsonv2gate scans production files only, and the tolerance is now a note under Tolerances in `docs/history/jsonv2-recurrence-ledger.md`.
+~~28. Consider asserting `.golangci.yml`/go.mod pin equality from ONE source (the pin test reads both; a third writer could re-split them).~~ done 2026-12-17: plan A5 added the same pin equality check to the tracked pre-commit hook, so a split between `go.mod` and `.golangci.yml` is blocked at commit time as well as by the test.
+~~29. Self-scan +1 group identification next time drift matters (snapshot today's JSON as the new baseline for that comparison).~~ superseded 2026-12-17: plan A13's self-scan ledger section (`## 2026-12-17`) judges the current group set.
+~~30. Review the foreign untracked `docs/review/libs/go-linter-sdk.md` (another session's output — commit or remove, owner call).~~ done 2026-11-23: `docs/review/libs/go-linter-sdk.md` is tracked and indexed by `docs/review/README.md`.
     ~~34. Prior-session rows still open: items 10–12, 14–16, 20–21, 24–26 of the 00-15 report's list (not restated individually here).~~ duplicate 2026-12-18: every item it names carries its own verdict in the `2026-11-23_00-15` report.
 
 ## g) Questions for the owner (cannot be figured out from the repo)

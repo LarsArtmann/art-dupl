@@ -114,3 +114,7 @@ How to read it:
   when `.buildflow.yml` is missing or loses either skip step (`go-auto-upgrade`,
   `golangci-lint-auto-configure`), naming the restore ritual — "skip verified live" is a
   point-in-time claim; the gate makes existence a continuously enforced invariant.
+
+## Tolerances
+
+- `config/config_test.go` imports `encoding/json/v2` directly (three `json.Unmarshal` calls). Deliberate: the `internal/jsonv2gate` scanner guards production files, and a test may call the v2 package; production output still goes through `internal/jsonutil` on the v1 API (recorded 2026-12-18).
