@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/LarsArtmann/art-dupl/cache"
@@ -434,6 +435,23 @@ func endProfiling(cfg *config.Config, startProfile job.ProfileResult) {
 	job.PrintProfileResult(endProfile)
 }
 
+// analysisCounterKey carries a per-run analysis counter in the context.
+type analysisCounterKey struct{}
+
+// withAnalysisCounter returns a context under which executeAnalysis counts
+// every call into counter. Tests use it to pin that a command runs exactly
+// one analysis, which is the promise --json-out rests on.
+func withAnalysisCounter(ctx context.Context, counter *atomic.Int64) context.Context {
+	return context.WithValue(ctx, analysisCounterKey{}, counter)
+}
+
+// countAnalysis records one analysis run when ctx carries a counter.
+func countAnalysis(ctx context.Context) {
+	if counter, ok := ctx.Value(analysisCounterKey{}).(*atomic.Int64); ok {
+		counter.Add(1)
+	}
+}
+
 // executeAnalysis runs the core duplicate analysis logic.
 func executeAnalysis(
 	ctx context.Context,
@@ -442,6 +460,8 @@ func executeAnalysis(
 	outputFormat config.OutputFormat,
 	stderr io.Writer,
 ) (chan syntax.Match, job.ParseStats, *FilterStats, map[string]int, error) {
+	countAnalysis(ctx)
+
 	err := validatePaths(paths, cfg.FilesFromStdin)
 	if err != nil {
 		return nil, job.ParseStats{}, nil, nil, duplerrors.WrapValidation(err, "path validation failed")

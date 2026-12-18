@@ -2,11 +2,14 @@ package cmd
 
 import (
 	"bytes"
+	"context"
 	"encoding/json/v2"
+	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/LarsArtmann/art-dupl/config"
@@ -180,9 +183,17 @@ func TestJSONOutSharesOneAnalysis(t *testing.T) {
 		commonArgs...,
 	))
 
-	_, _, err = testutil.CaptureStdoutStderr(sharedCmd.Execute)
+	analyses := &atomic.Int64{}
+
+	_, _, err = testutil.CaptureStdoutStderr(func() error {
+		return sharedCmd.ExecuteContext(withAnalysisCounter(t.Context(), analyses))
+	})
 	if err != nil {
 		t.Fatalf("--html --json-out run failed: %v", err)
+	}
+
+	if got := analyses.Load(); got != 1 {
+		t.Errorf("--html --json-out ran %d analyses, want exactly 1: the sidecar must never pay for a second scan", got)
 	}
 
 	sidecarBytes, readErr := os.ReadFile(jsonPath)
@@ -726,5 +737,26 @@ func TestJSONOutDashIsRejectedEverywhere(t *testing.T) {
 				t.Error("a file named \"-\" was created")
 			}
 		})
+	}
+}
+
+// TestDrainMatchesStopsOnCancel pins the interrupt path of a --json-out run:
+// once the run is cancelled the drain stops waiting for the search and
+// reports the cancellation, so the exit stays 130 instead of hanging.
+func TestDrainMatchesStopsOnCancel(t *testing.T) {
+	t.Parallel()
+
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+
+	matches := make(chan syntax.Match)
+
+	got, err := drainMatches(ctx, matches)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("drainMatches on a cancelled run returned error %v, want context.Canceled", err)
+	}
+
+	if got != nil {
+		t.Errorf("drainMatches on a cancelled run returned %d matches, want none", len(got))
 	}
 }

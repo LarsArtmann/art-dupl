@@ -19,7 +19,7 @@ Exit codes:
   130 Interrupted (Ctrl+C or timeout)`,
 		Args:    cobra.ArbitraryArgs,
 		RunE:    runCmd,
-		Example: "art-dupl ./src",
+		Example: "art-dupl ./src\nart-dupl --html --json-out triage.json -t 1 --type-aware ./src",
 	}
 
 	// Add subcommands
