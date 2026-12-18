@@ -14,6 +14,7 @@
 
 ## IDE and Tooling
 
+- **`art-dupl doctor` subcommand**: one command that reports PATH shadows, the toolchain pin, the cache version against the binary and a stale baseline. Today these checks live in `art-dupl version`, `scripts/session-start.sh` and `scripts/go-env-doctor.sh`.
 - **`art-dupl init` scaffold**: generate `.art-dupl-baseline.json` starter + recommended config block.
 
 - **LSP server mode**: Run art-dupl as a Language Server, surfacing clones as diagnostics in VS Code / GoLand. Would enable real-time clone detection during development.
@@ -43,7 +44,8 @@ Shipped 2026-09-14: nested-block statements (loop/if/switch/select bodies, else-
 
 ## Platform and Ecosystem (harvested 2026-09-19)
 
-**Source:** `docs/status/2026-09-19_06-41_v0.7.0-release-go1.27-coherence-ci-recovery.md` (#N = that report's task number).
+- **SDK coverage evidence for direct SDK consumers**: `FilesScanned` is provider-only today (the `DetectV2` run); `FindClonesStreamResult` carries groups only. Needs a design decision before the SDK grows a coverage channel.
+  **Source:** `docs/status/2026-09-19_06-41_v0.7.0-release-go1.27-coherence-ci-recovery.md` (#N = that report's task number).
 
 - **Pre-built GitHub Action**: marketplace action wrapping the check gate for third-party repos.
 - **Real Windows stdin cancellation** (#5, gated on the platform-investment question): `feedFromStdin`'s close-on-cancel relies on `os.File.Close` unblocking a pending `Read`, which Windows `os.Pipe` does not guarantee - three stdin tests are Windows-skipped because of it. A real fix means a thread-based reader or `CancelIoEx`; a supported-Windows decision would also add a windows-required CI lane. Until the platform question is answered, skip-and-document is the correct resting state.
@@ -56,6 +58,7 @@ Shipped 2026-09-14: nested-block statements (loop/if/switch/select bodies, else-
 
 ## Quality and Intelligence
 
+- **Bare `//art-dupl:accept` discoverability**: a bare accept guards no hash, so a refactor that moves the guarded clone out of range uncovers the group silently. Warn when a bare accept has no detected group in its range (from the 2026-11-23 reports).
 - **Mutation testing (gremlins/go-mutesting) behind a flake check**: mutation-test `suffixtree/` first. Graduated to `TODO_LIST.md` on 2026-12-17 (plan A31).
 
 - **Interface-aware suppression (cross-package)**: Same-package interface detection via `go/types` is implemented (the `interface-method` pattern). Cross-package and stdlib interfaces still rely on the static name list (`commonInterfaceMethodNames`). Full call-graph analysis remains future work.
