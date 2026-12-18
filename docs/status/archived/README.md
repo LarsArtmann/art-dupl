@@ -4,8 +4,8 @@ Point-in-time snapshots (status reports, plans) whose items are fully resolved
 or explicitly routed. Archived ≠ deleted: every file here is a historical
 record; nothing in it is re-litigated.
 
-**Last counted: 2026-11-15 (cadence wave) — 548 snapshots: 281 regime A,
-23 regime A-lite, 244 regime B.** Counts are computed, never asserted:
+**Last counted: 2026-12-18 (plan A14b, four reports archived) — 552 snapshots:
+291 regime A, 23 regime A-lite, 238 regime B.** Counts are computed, never asserted:
 
 ```bash
 cd docs/status/archived

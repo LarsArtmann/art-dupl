@@ -99,7 +99,7 @@ Non-self-caused incidents absorbed (foreign sessions, handled per collision doct
 17. Anchor the BuildFlow-side citations (sdk_registry.go:108, DetectorV2FromFinding) once the pin bump lands — they will drift then (M56 + T9).
 18. Consider `docs/review/libs/DECISIONS.md` to un-bloat T20 (improvement #5).
 19. Sweep `--json` output mode so CI failures are machine-parseable (unplanned but natural next step).
-~~20. Flake lane for the audit trial (`linter-autoconfigure-sdk audit` in CI with the false-positive whitelist documented) (M36 follow-up).~~ duplicate 2026-12-17: TODO_LIST row "Linter Pareto re-review" (plan A27b).
+~~20. Flake lane for the audit trial (`linter-autoconfigure-sdk audit` in CI with the false-positive whitelist documented) (M36 follow-up).~~ duplicate 2026-12-18: TODO_LIST row "Linter Pareto re-review" (plan A27b).
 21. File the linter-autoconfigure-sdk issue: audit's linter-name DB is stale (`exhaustruct_v5` + `exhaustruct` both flagged unknown, both real in 2.15.0 — binary-verified) (M36 evidence).
 22. M52: re-date the `analysis/` N/A verdict errata in go-linter-sdk.md (plan task 22).
 ~~23. M51: review-corpus archive-ritual decision + reopen-rule verify + README-screenshot guard note (plan task 22).~~ done 2026-11-24 — executed as T22 in the 2026-11-24 07-26 session: archive-policy section landed in docs/review/README.md, reopen rule verified live (go-compliance.md + go-dag-app.md RECONSIDER-WHEN), analysis/ N/A verdict re-dated with dated errata, README screenshot regenerated with freshness guard (SHA-256 stamp + flake wiring). Evidence: docs/status/2026-11-24_07-26_red-ci-rootcause-fixes-v0100-prep.md §a T22.
@@ -119,7 +119,7 @@ Non-self-caused incidents absorbed (foreign sessions, handled per collision doct
 33. FEATURES.md: add Coverage Evidence + run properties to the SDK section (the new capabilities aren't in the feature inventory yet — only in DOMAIN_LANGUAGE).
 34. HOW_TO_USE.md: provider/SDK section should mention DetectV2 + relativized output for embedders (nothing user-facing documents it yet).
 35. README.md sales page: the BuildFlow integration blurb can now claim coverage evidence ("filesScanned is real") — one-line update.
-~~36. AGENTS.md: fold the g1 note into the header parenthetical once the owner answers (M34 completion).~~ duplicate 2026-12-17: TODO_LIST row "Answer decision-sheet g1/g2/g3/binfmt"; the note itself left AGENTS.md with the 2026-12-17 diet (260 lines).
+~~36. AGENTS.md: fold the g1 note into the header parenthetical once the owner answers (M34 completion).~~ duplicate 2026-12-18: TODO_LIST row "Answer decision-sheet g1/g2/g3/binfmt"; the note itself left AGENTS.md with the 2026-12-17 diet (260 lines).
 37. ROADMAP.md: the "Relativize IDs" item (if present from the go-finding deep-dive) can be struck as shipped.
 38. TODO_LIST: G9 (windows GOEXPERIMENT split) re-verification is untouched this session — still open from the plan's source status report.
 39. docs/review/README.md: add the two filed issues (#54, linter-autoconfigure-sdk#4) as cross-repo coordination rows.
@@ -135,7 +135,7 @@ Non-self-caused incidents absorbed (foreign sessions, handled per collision doct
 47. bdd/discordsync-style combined-output test for the provider: assert stderr stays clean when FilesScanned flows (machine-format hygiene, mirrors the 2026-09-29 incident class).
 48. pkg/artdupl SDK: expose FilesScanned to direct SDK consumers (FindClonesStreamResult currently carries groups only) — the coverage channel is provider-only today (T20-adjacent idea, needs a design glance).
 49. Dashboard: add the SHIPPED badges (T20 items a–d) so the dashboard stops advertising missed opportunities that no longer exist (T17 completion + errata policy).
-~~50. Owner questions below (g) — the only items this session cannot do itself.~~ duplicate 2026-12-17: the (g) items of this report carry them.
+~~50. Owner questions below (g) — the only items this session cannot do itself.~~ duplicate 2026-12-18: the (g) items of this report carry them.
 
 ---
 

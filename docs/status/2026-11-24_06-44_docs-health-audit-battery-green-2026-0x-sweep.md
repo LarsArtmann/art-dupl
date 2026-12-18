@@ -202,11 +202,11 @@ repos, website, or fleet-wide state.
    data) — upstream question or local doc (TODO row).
 6. Archive the ~29 undated legacy status reports (pre-existing row; subagent extraction recipe).
 7. check-rows leveling pass over the 160 pass-3-wave archived files (pre-existing row).
-   ~~8. FEATURES.md job-fitness pass (my b1 gap): audience question before fact-check.~~ adopted 2026-12-17: TODO_LIST row "FEATURES.md job-fitness pass".
+   ~~8. FEATURES.md job-fitness pass (my b1 gap): audience question before fact-check.~~ adopted 2026-12-18: TODO_LIST row "FEATURES.md job-fitness pass".
 8. Explicit AGENTS.md update-consideration pass (my b2 gap): DF-churn lesson, VACUUM finding.
-   ~~10. Write `scripts/archive-doc.sh` (gate-before-move + manifest, per e2).~~ not-do 2026-12-17: `docs-gates archive` provides the gate-before-move check and each move stays a `git mv` per report (plan A14b); a wrapper script would only hide the two steps that need eyes.
+   ~~10. Write `scripts/archive-doc.sh` (gate-before-move + manifest, per e2).~~ not-do 2026-12-18: `docs-gates archive` provides the gate-before-move check and each move stays a `git mv` per report (plan A14b); a wrapper script would only hide the two steps that need eyes.
 9. Upstream docs-gates: audit-all fixpoint/flip mode (e1).
-   ~~12. Upstream docs-gates: ledger-marker trailing-note tolerance (e3).~~ duplicate 2026-12-17: TODO_LIST row "docs-health annotator upstream fixes" (plan A21c).
+   ~~12. Upstream docs-gates: ledger-marker trailing-note tolerance (e3).~~ duplicate 2026-12-18: TODO_LIST row "docs-health annotator upstream fixes" (plan A21c).
 10. Upstream docs-gates annotator fixes (pre-existing rows): status-items per-cell strikes,
     ambiguous-key warning.
 11. Trust-but-verify pass over the second session's `392d9222` (v1.16.0 adoption + citation-sweep
@@ -239,7 +239,7 @@ repos, website, or fleet-wide state.
 34. ROADMAP: golden-corpus recall harness.
 35. ROADMAP: same-function clone tag.
 36. ROADMAP: `unknown` category → AST-type fallback.
-    ~~40. Fix the non-UTF-8 bytes in whichever status report crashes byte-exact tooling (11-15 §f45).~~ done 2026-12-17: every report under `docs/status/` decodes as UTF-8 (scan on 2026-12-17).
+    ~~40. Fix the non-UTF-8 bytes in whichever status report crashes byte-exact tooling (11-15 §f45).~~ done 2026-12-18: every report under `docs/status/` decodes as UTF-8 (scan on 2026-12-18).
 37. Decide `2026-10-05_pass-verdicts/` fate (pre-existing).
 38. AGENTS.md size reduction (≈375 → ≤220 lines; buildflow finding persists).
 39. Record "verify the stimulus before the measurement" in crush-config lessons (parked twice).

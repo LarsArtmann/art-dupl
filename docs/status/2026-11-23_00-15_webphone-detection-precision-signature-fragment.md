@@ -63,7 +63,7 @@
 5. Prove the self-scan 61→62 detected delta source (expect: the two new test fixtures).
 6. Determinism check on webphone (parallel vs `--search-workers 1`, sorted group sets byte-identical).
 7. Owner Q1: investigate how `8ce90a47` bypassed `go-auto-upgrade` skip_steps (git timestamps + BuildFlow logs).
-   ~~8. Owner Q1: upstream BuildFlow exclusion mechanism for ADR-0024 repos (end the restore-forever loop).~~ decided 2026-12-17: the repo-side skip in `.buildflow.yml` plus the `internal/pipelineconfig` gate hold the loop closed; an upstream mechanism is not pursued, and the remaining destroyer question is TODO_LIST row "`.buildflow.yml` deleter forensics" (plan A26a).
+   ~~8. Owner Q1: upstream BuildFlow exclusion mechanism for ADR-0024 repos (end the restore-forever loop).~~ decided 2026-12-18: the repo-side skip in `.buildflow.yml` plus the `internal/pipelineconfig` gate hold the loop closed; an upstream mechanism is not pursued, and the remaining destroyer question is TODO_LIST row "`.buildflow.yml` deleter forensics" (plan A26a).
 8. Extend corpus-diff.py with shown/suppressed count comparison (suppression-visible mode).
 9. Add `-t 3` corpus validation to the precision-pass protocol (documented cadence entry).
 10. Audit webphone for MISSED generics candidates (recall, not precision).
@@ -74,7 +74,7 @@
 15. Multi-line signature fragments: no line gate by design — add a corpus probe for multi-line Field/FieldList-rooted groups to confirm zero over-suppression in the wild.
 16. Reconcile the resurfaced bloop warnings (`extractability_bench_test.go` b.N) with AGENTS.md's "CLOSED" claim.
 17. go-cqrs-lite corpus pin is stale vs its documented baseline (repo drifted under its own daemon) — re-pin and re-baseline counts.
-    ~~19. CHANGELOG: check whether the repo keeps one and whether the pattern + warning warrant entries.~~ done 2026-12-17 (verified): `CHANGELOG.md` carries the `signature-fragment` entry under Unreleased.
+    ~~19. CHANGELOG: check whether the repo keeps one and whether the pattern + warning warrant entries.~~ done 2026-12-18 (verified): `CHANGELOG.md` carries the `signature-fragment` entry under Unreleased.
 18. Consider `art-dupl doctor` subcommand aggregating: PATH-shadow check, go/toolchain pin check, cache-version vs binary, stale-baseline detection.
 19. Sweep other LarsArtmann machines/repos for multi-copy art-dupl installs (the warning only helps when `version` is run). **→ routed to TODO_LIST MEDIUM Priority Sweep machines/repos for multi-copy art-dupl installs row**
 20. Add the PATH-shadow warning output to a bdd spec (currently unit-level only).
@@ -85,7 +85,7 @@
 25. Check whether `printer/finding` provider output should expose the new pattern label (currently CLI-only classification — deliberate, but re-confirm after provider version bump).
 26. The user's `-t 3` habit: if intentional, consider a documented "low-threshold profile" (paired flags) instead of raw `-t 3`.
 27. Remove/keep `/tmp/art-dupl-fix`, `/tmp/art-dupl-head`, `/tmp/art-dupl-warn` scratch binaries after user installs. **→ routed to TODO_LIST MEDIUM Priority Install-or-trash the /tmp scratch binaries row**
-    ~~30. Consider nix flake `apps` output for a canonical `nix run` path so the system copy stops drifting.~~ done 2026-12-17 (verified): `flake.nix` exports an `apps` output with `default` and `art-dupl`; the drifting system copy is TODO_LIST row "Install the corrected art-dupl binary into the nix system profile".
+    ~~30. Consider nix flake `apps` output for a canonical `nix run` path so the system copy stops drifting.~~ done 2026-12-18 (verified): `flake.nix` exports an `apps` output with `default` and `art-dupl`; the drifting system copy is TODO_LIST row "Install the corrected art-dupl binary into the nix system profile".
 
 ## g) QUESTIONS FOR THE OWNER (cannot be answered from the repo)
 

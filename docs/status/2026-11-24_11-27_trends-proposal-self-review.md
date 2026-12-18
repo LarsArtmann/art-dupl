@@ -153,17 +153,17 @@ corrections were absorbed mid-session (AND/OR semantics; BuildFlow as a sixth re
 21. Add the type to the enrichmentEngine union; route + nav + templ view
 22. Fleet heatmap + per-project rows (precedents: /compliance, /risk)
 23. Source mode decision: poll DB (TTL) vs evidence-file (timer runbook pattern)
-~~24. Handle policy segmentation even at count level (label cacheVersion breaks when known)~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture".
-~~25. Handle sparse-cadence rendering (event-driven x-axis, gaps not zero-filled)~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture".
+~~24. Handle policy segmentation even at count level (label cacheVersion breaks when known)~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture".
+~~25. Handle sparse-cadence rendering (event-driven x-axis, gaps not zero-filled)~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture".
 
 **Phase 1: snapshot contract in art-dupl (if approved):**
-~~26. Design the `Snapshot`/`TrendsMetrics` domain types (data-model-first pass, invariants written down)~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture".
+~~26. Design the `Snapshot`/`TrendsMetrics` domain types (data-model-first pass, invariants written down)~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture".
 27. `snapshot` subcommand skeleton (reuse stats pipeline wiring)
-~~28. JSONL append writer with size cap / rotation policy~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture".
+~~28. JSONL append writer with size cap / rotation policy~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture".
 29. GroupID cohort set serialization (sorted; decide cap vs full list)
 30. Capture git head + AnalyzerIdentity per snapshot
 31. Comparability gate in the writer: refuse to append across policy change without a marker row
-~~32. Tests: golden datapoint, append idempotency, policy-break marker~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture".
+~~32. Tests: golden datapoint, append idempotency, policy-break marker~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture".
 33. Decide committed vs gitignored history file per Q1 answer
 34. HOW_TO_USE.md section for snapshot/trends
 35. `trends --html` static renderer (Option D surface, kit-styled)
@@ -173,16 +173,16 @@ corrections were absorbed mid-session (AND/OR semantics; BuildFlow as a sixth re
 
 **Rendering quality (whichever host wins):**
 39. Sparkline/time-axis component (overview has none today; heatmap+matrix only)
-~~40. Policy-break visual rule (hard segment boundary, never connect dots across hash spaces)~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture".
+~~40. Policy-break visual rule (hard segment boundary, never connect dots across hash spaces)~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture".
 41. Cohort-churn table per project (new/resolved/surviving counts)
-~~42. Threshold/mode display so curves are self-describing~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture".
+~~42. Threshold/mode display so curves are self-describing~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture".
 
 **Later phases / upstream (evaluation only for now):**
 43. Phase 3 feasibility: discovery-daemon watch-event trigger vs timer (cost of embedding art-dupl SDK in daemon)
 44. Phase 4 watch: go-compliance hub module tagging + any series-API movement
 45. Possible upstream: teach BuildFlow to persist group IDs in findings_json (would upgrade E to full fidelity)
 46. Possible upstream: `buildflow history` exposing finding counts in RunSummary (currently pass/fail only)
-~~47. JSONL-to-`compliance.Record` adapter (only if Phase 4 happens)~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture".
+~~47. JSONL-to-`compliance.Record` adapter (only if Phase 4 happens)~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture".
 
 **Docs/hygiene:**
 48. Index the proposal (docs/research/README.md row or docs/proposals/README.md one-liner)

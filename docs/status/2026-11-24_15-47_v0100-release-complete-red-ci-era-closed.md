@@ -77,7 +77,7 @@
 13. **Watch next fork push for windows stability** — one green windows run is not a trend; confirm the lane holds for 2-3 pushes before declaring the era closed.
 14. **Close daemon-hardening Q1 formally** (go-auto-upgrade skip landed; the pre-commit hook layer's `core.hooksPath` disconnection from recurrence #12 is STILL unfixed — owner P1 from 2026-11-23: restore `core.hooksPath=.githooks` and triage the 3 pre-existing findings classes).
 15. **Remove `/tmp/artdupl-v0100-bin`** (16 MB scratch — my own install-or-trash discipline).
-    ~~16. **Bump TODO_LIST `Last Updated` stamp** to 2026-11-24 (missed in the harvest).~~ done 2026-11-24: the stamp moved with the later harvests (2026-12-17 at the time of this verdict).
+    ~~16. **Bump TODO_LIST `Last Updated` stamp** to 2026-11-24 (missed in the harvest).~~ done 2026-11-24: the stamp moved with the later harvests (2026-12-18 at the time of this verdict).
 16. **go-finding**: next release picks up the stamped CHANGELOG (master @ `55b6469`); consider whether core/toolsdk v1.16.1 or v1.17.0.
 17. **Watch linter-autoconfigure-sdk#4** (fleet intent issue: per-repo carve-outs so the auto-configurer can stay ON).
 18. **Keep `internal/pipelineconfig` + jsonv2gate green through the next dependency sweep** (the #19-#21 destroyer pattern: check `.buildflow.yml` exists after every daemon commit burst).
@@ -90,7 +90,7 @@
 25. **docs-health cadence**: next full pass due 2026-12-14 (battery + harvest + archive).
 26. **check-rows leveling** over the 160 wave-archived files (carry).
 27. **~29 undated legacy reports** archive decision (carry).
-    ~~29. **dprint decision Q2** (carry).~~ decided 2026-12-17: dprint stays the formatter of the BuildFlow lane for this repo's markdown and config (`dprint.json` at the repo root); the drift is gone, `buildflow -s dprint-format` reported no unformatted file on 2026-12-17.
+    ~~29. **dprint decision Q2** (carry).~~ decided 2026-12-18: dprint stays the formatter of the BuildFlow lane for this repo's markdown and config (`dprint.json` at the repo root); the drift is gone, `buildflow -s dprint-format` reported no unformatted file on 2026-12-18.
 28. **Branch protection required-checks pickup** (TODO_LIST #18 — job display names recipe exists, never applied).
 29. **go-paperless v0.4.3 release** (#20 — memo exists, never executed).
 30. **Windows exe-start confirm** (#4 carry).
@@ -103,7 +103,7 @@
 37. **Multi-copy installs sweep across machines/repos** (carry).
 38. **buildflow state-DB retention decision** (carry: VACUUM reclaims nothing, 1.1 GB live data).
 39. **Document-or-decide the test flake check sandbox-exclusion list** (carry).
-    ~~42. **Confirm `--baseline-version-must-match` advisory for consumers** (07-26 §f#41 carry — docs polish).~~ done 2026-12-17 (verified): HOW_TO_USE.md documents the flag and its stderr notice (four mentions).
+    ~~42. **Confirm `--baseline-version-must-match` advisory for consumers** (07-26 §f#41 carry — docs polish).~~ done 2026-12-18 (verified): HOW_TO_USE.md documents the flag and its stderr notice (four mentions).
 40. **Confirm CI Fetchability lane survives proxy hiccups** (07-26 §f#44 carry — note-only).
 41. **Verify review-dashboard screenshot stamp survives** any future dashboard edit (guard enforces; watch for false skips).
 42. **Re-read TODO_LIST fully at next session start** (docs-health rule: re-derive, don't trust).

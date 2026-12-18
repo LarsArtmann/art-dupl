@@ -66,7 +66,7 @@ Binary reinstall (user action; PATH copy still resolves to the poisoned-commit b
 11. bdd spec for the PATH-shadow warning (currently unit-level only).
 12. PATH-shadow warning on analysis runs when the footer binary isn't the newest copy seen.
 13. `art-dupl doctor` subcommand (PATH shadows, toolchain pin, cache-version vs binary, stale baseline).
-    ~~15. nix `apps` output so `nix run` is the canonical invocation and the system copy stops drifting.~~ done 2026-12-17 (verified): `flake.nix` exports an `apps` output with `default` and `art-dupl`; the drifting system copy is TODO_LIST row "Install the corrected art-dupl binary into the nix system profile".
+    ~~15. nix `apps` output so `nix run` is the canonical invocation and the system copy stops drifting.~~ done 2026-12-18 (verified): `flake.nix` exports an `apps` output with `default` and `art-dupl`; the drifting system copy is TODO_LIST row "Install the corrected art-dupl binary into the nix system profile".
 14. `-t 3` bdd fixture for the `.go` test-file param mega-group class (mixed-parser guard end-to-end).
 15. Multi-line signature-fragment corpus probe (zero over-suppression check).
 16. Decision + doc: should `signature-fragment` cover statement-free `.go` files (currently GoSnippet-gated)?
@@ -75,7 +75,7 @@ Binary reinstall (user action; PATH copy still resolves to the poisoned-commit b
 19. ~~CHANGELOG check for pattern + warning entries.~~ done — CHANGELOG Unreleased section now carries the signature-fragment pattern + PATH-shadow warning entries (added 2026-11-23 docs-health pass)
 20. Sweep other machines/repos for multi-copy art-dupl installs. **→ routed to TODO_LIST MEDIUM Priority Sweep machines/repos for multi-copy art-dupl installs row**
 21. ACTIONABILITY_PATTERNS.md: document the signature-fragment ∪ trivial-fragment defense-in-depth in priority notes.
-    ~~24. `--include-pattern` totals sanity pin (23 vs 261 observation).~~ adopted 2026-12-17: TODO_LIST row "Filter-stats sanity pins".
+    ~~24. `--include-pattern` totals sanity pin (23 vs 261 observation).~~ adopted 2026-12-18: TODO_LIST row "Filter-stats sanity pins".
 22. Assert exact GoSnippet Field counts for templ component params in the pattern test.
 23. Re-run the 2026-10-30 corpus matrix with the new binary; refresh all documented numbers in one wave.
 24. Re-confirm provider output label exposure after the next provider version bump.
@@ -85,7 +85,7 @@ Binary reinstall (user action; PATH copy still resolves to the poisoned-commit b
 28. Consider asserting `.golangci.yml`/go.mod pin equality from ONE source (the pin test reads both; a third writer could re-split them).
 29. Self-scan +1 group identification next time drift matters (snapshot today's JSON as the new baseline for that comparison).
 30. Review the foreign untracked `docs/review/libs/go-linter-sdk.md` (another session's output — commit or remove, owner call).
-    ~~34. Prior-session rows still open: items 10–12, 14–16, 20–21, 24–26 of the 00-15 report's list (not restated individually here).~~ duplicate 2026-12-17: every item it names carries its own verdict in the `2026-11-23_00-15` report.
+    ~~34. Prior-session rows still open: items 10–12, 14–16, 20–21, 24–26 of the 00-15 report's list (not restated individually here).~~ duplicate 2026-12-18: every item it names carries its own verdict in the `2026-11-23_00-15` report.
 
 ## g) Questions for the owner (cannot be figured out from the repo)
 

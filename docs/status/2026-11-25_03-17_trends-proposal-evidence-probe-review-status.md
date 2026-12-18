@@ -332,7 +332,7 @@ ORDER BY repo_hash, recorded_at;
 
 4. Fix the unit everywhere: `finding_count` is clone occurrences, unsuppressed, not "clone-group
    counts" (sections 00, 01 strengths and gap box, 07, Phase 0). Critical / S / Documentation.
-   ~~5. Add a "what the DB holds today" table from Ledger 1, with the query that produced it.~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture".
+   ~~5. Add a "what the DB holds today" table from Ledger 1, with the query that produced it.~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture".
    High / S / Documentation.
 5. State E's real ceiling: no analyzer identity per row, so curves cannot be segmented across
    art-dupl releases; add a matrix row "Analyzer identity per datapoint". High / S / Documentation.
@@ -443,7 +443,7 @@ ORDER BY repo_hash, recorded_at;
 
 **Docs-health**
 
-~~49. HARVEST this section into TODO_LIST / ROADMAP with routing rigor (most items are contingent on~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture" and TODO_LIST row "Verify the duplication-trends proposal's cross-repo cites"; most items wait on those decisions.
+~~49. HARVEST this section into TODO_LIST / ROADMAP with routing rigor (most items are contingent on~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" and TODO_LIST row "Verify the duplication-trends proposal's cross-repo cites"; most items wait on those decisions.
 g1 and g2). High / S / Documentation.
 50. ANNOTATE, not rewrite: the 19-01 report's items 6, 7, 9, 10; the 11-27 report's b4 and the
 practical half of its g1; TODO_LIST row 29 with the remainder listed in b4 above.

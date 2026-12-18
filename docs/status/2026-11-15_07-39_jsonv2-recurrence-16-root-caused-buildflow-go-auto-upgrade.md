@@ -120,7 +120,7 @@ Everything in the triage table marked "Real": dprint 211-file drift, cue-vet fle
 15. bandit lane: exclude INFO chatter (72 warnings are mostly profile banners).
 16. pytest lane: point at `scripts/` tests or skip the lane (collects 0 items today).
 17. Decide sqlite resume-DB policy: single-instance discipline doc or busy_timeout upstream (BuildFlow issue for SQLITE_BUSY under concurrent runs).
-~~18. io-history-ratchet: confirm next run returns to median (this run's 19-vs-5 was my session's edit storm).~~ not-do 2026-12-17: the spike was that session's edit storm by its own account; the ratchet is BuildFlow's own preflight and reports on every run, so there is nothing left to confirm here.
+~~18. io-history-ratchet: confirm next run returns to median (this run's 19-vs-5 was my session's edit storm).~~ not-do 2026-12-18: the spike was that session's edit storm by its own account; the ratchet is BuildFlow's own preflight and reports on every run, so there is nothing left to confirm here.
 19. formatter-fingerprint-drift: one `buildflow format` pass so cached verdicts re-verify under new plugin identities.
 20. go-mod-parity lane: resolve "committed diff vs origin/master" (push/merge cadence) so parity actually runs.
 21. `nix flake check --all-systems`: aarch64 lanes are currently unchecked (nix warning at last run).
