@@ -318,7 +318,8 @@ func TestAnalyzerIdentityTracksHashAffectingSettings(t *testing.T) {
 }
 
 // TestDetectionMethodsPolicyKeyIsOrderIndependent: the policy keys on the
-// detector SET, not its spelling order.
+// detector SET, not its spelling order, and an empty set keys as the empty
+// string.
 func TestDetectionMethodsPolicyKeyIsOrderIndependent(t *testing.T) {
 	t.Parallel()
 
