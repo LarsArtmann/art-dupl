@@ -138,6 +138,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Windows: gitignored directories are pruned again** (2026-11-24, found while preparing this release; entry added 2026-12-18): the directory check probed the path with a NUL byte, which windows `filepath` rejects, so on windows the crawl descended into every gitignored directory from the day pruning shipped (2026-10-24) until this release. Crawls were slower there; which files were analyzed never changed. A windows-only diagnostic test pinned the intermediate values for one CI cycle and was removed with the fix.
 - **SDK rejects directory inputs instead of reporting a clean repo** (2026-11-14): `FindClones`/`FindClonesStreamResult`
   accepted directory paths, parsed them to zero files, and returned `ErrNoDuplicatesFound` — a consumer passing `"."`
   believed the repo was clean. Existing-but-non-regular inputs (directories, fifos, sockets) are now rejected up front

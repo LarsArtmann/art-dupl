@@ -74,7 +74,7 @@ nix flake check    # reproducible CI (includes templ generate in preBuild)
 
 ### CI Architecture
 
-Nine GitHub workflows; six are gates, three are automation (auto-tag, deploy-site, release). Gates and their `flake.nix` mirrors (one `Nix Flake Check` CI job runs the whole `checks` attrset, so the mirror column is belt-and-suspenders, not the only lane):
+Eight GitHub workflows (`.github/workflows/`, counted 2026-12-18); five are gates, three are automation (auto-tag, deploy-site, release). Gates and their `flake.nix` mirrors (one `Nix Flake Check` CI job runs the whole `checks` attrset, so the mirror column is belt-and-suspenders, not the only lane):
 
 | Gate (workflow → job)                           | Enforces                                                                                       | Flake-check mirror |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------ |

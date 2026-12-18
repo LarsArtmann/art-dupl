@@ -285,6 +285,20 @@ the suite grows green noise. Order of operations:
 If step 1 passes but step 2 does not, the fixture is wrong for the threshold —
 do not weaken the assertion to compensate; reshape the fixture.
 
+## Platform-Correct Expectations
+
+A test that builds expected paths must build them the way the crawl does, or it
+is green on the author's machine and red on windows only (the crawl-pruning
+lesson of 2026-10-24 to 2026-11-24, AGENTS.md):
+
+- Build expectations with `filepath.ToSlash(filepath.Join(...))`; crawl and walk
+  output is slash-normalized.
+- Never put a NUL byte into a path probe: windows `filepath` rejects it
+  (`Abs: invalid argument`).
+- Compare resolved paths (`filepath.EvalSymlinks` on both sides); macOS maps
+  `/var` to `/private/var`.
+- On windows a file carries no exec bit; test executability by name only there.
+
 ## Running Tests
 
 ```bash
