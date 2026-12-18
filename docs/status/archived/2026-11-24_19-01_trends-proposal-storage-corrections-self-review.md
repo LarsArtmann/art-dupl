@@ -194,17 +194,17 @@ and skill references, NOT from reading its source.
 ## g) Questions I cannot answer myself
 
 ~~1. **Store host placement (Q1, now THE blocking design decision):** dedicated tiny service~~ decided 2026-12-17 (decision Q12): deferred with the dashboard's four questions until the proposal's cites are verified (plan A27c).
-   (my recommendation — keeps art-dupl SDK dep-clean, overview database-free, daemon
-   single-mission) vs overview hosting it vs the discovery daemon vs something BuildFlow-adjacent?
-   Each adds supervision somewhere; only you know where you want another long-lived process.
+(my recommendation — keeps art-dupl SDK dep-clean, overview database-free, daemon
+single-mission) vs overview hosting it vs the discovery daemon vs something BuildFlow-adjacent?
+Each adds supervision somewhere; only you know where you want another long-lived process.
 ~~2. **Mixed fidelity in one store:** should BuildFlow's count-only datapoints (Phase 0/E) be~~ decided 2026-12-17 (decision Q12): deferred with the dashboard's four questions until the proposal's cites are verified (plan A27c).
-   ingested into the same trends store as full-fidelity snapshots (mixed-fidelity series,
-   simpler pipeline), or does the store accept only full-fidelity datapoints with E remaining a
-   separate read-only view? Design taste with real curve-semantics consequences.
+ingested into the same trends store as full-fidelity snapshots (mixed-fidelity series,
+simpler pipeline), or does the store accept only full-fidelity datapoints with E remaining a
+separate read-only view? Design taste with real curve-semantics consequences.
 ~~3. **Dependency weight in art-dupl's module:** Phase 1 as designed pulls `system` + `metaengine`~~ decided 2026-12-18 by recommendation: the detector stays dependency-minimal; a trends store that needs `system` and `metaengine` goes into its own module, never into art-dupl's `go.mod`; where it is hosted stays deferred (decision Q12). The owner was not present; revisit on the owner's word.
-   into art-dupl's single go.mod (today a lean CLI/SDK). Accept that, or split the trends store
-   into its own module (or repo) so the detector stays dependency-minimal? This is fleet
-   architecture taste, not something I can derive.
+into art-dupl's single go.mod (today a lean CLI/SDK). Accept that, or split the trends store
+into its own module (or repo) so the detector stays dependency-minimal? This is fleet
+architecture taste, not something I can derive.
 
 ---
 

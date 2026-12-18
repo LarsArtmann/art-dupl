@@ -197,29 +197,29 @@ repos, website, or fleet-wide state.
 ## f) Up to 50 things to get done next (ranked, this pass's residues first)
 
 ~~1. Install the fixed art-dupl build (the nix system copy is still the poisoned `0.9.0-8ce90a4`);~~ adopted 2026-12-18: TODO_LIST row "Install the corrected art-dupl binary into the nix system profile" (decision Q10).
-   then `trash` the `/tmp/art-dupl-{fix,head,warn}` scratch binaries (TODO row minted).
+then `trash` the `/tmp/art-dupl-{fix,head,warn}` scratch binaries (TODO row minted).
 ~~2. Sweep other machines/repos for multi-copy installs (TODO row).~~ duplicate 2026-12-18: TODO_LIST row "Sweep machines/repos for multi-copy art-dupl installs".
 ~~3. Re-word my README stamp to the true evidence class ("count gate re-derived", not~~ done 2026-12-17: plan A12 rewrote the README stamp so that it names the evidence for each change.
-   "binary-verified") — one line, my residue.
-   ~~4. Wire `scripts/citation-sweep.py` into `flake.nix` checks (TODO row).~~ done 2026-11-24 — the `citation-sweep` flake check landed 2026-11-23 (fleet-lib plan T6, `flake.nix:268`) with sandbox-safe targets + 23-probe `--self-test`; extended same session with the `sync-review-index --check` drift gate and `check-review-screenshot.sh` freshness guard wired into the same check. Evidence: docs/status/2026-11-23_04-27_execution-plan-run-tiers-1-to-100.md §a T6/T18.
+"binary-verified") — one line, my residue.
+~~4. Wire `scripts/citation-sweep.py` into `flake.nix` checks (TODO row).~~ done 2026-11-24 — the `citation-sweep` flake check landed 2026-11-23 (fleet-lib plan T6, `flake.nix:268`) with sandbox-safe targets + 23-probe `--self-test`; extended same session with the `sync-review-index --check` drift gate and `check-review-screenshot.sh` freshness guard wired into the same check. Evidence: docs/status/2026-11-23_04-27_execution-plan-run-tiers-1-to-100.md §a T6/T18.
 ~~4. Document-or-decide the `test` flake check sandbox-exclusion list (TODO row).~~ adopted 2026-12-18: TODO_LIST row "Document-or-decide the test flake check sandbox-exclusion list".
 ~~5. Buildflow-side: decide state-DB retention policy (VACUUM reclaims nothing; 1.1 GB is live~~ duplicate 2026-12-18: TODO_LIST row "Decide buildflow state-DB retention (VACUUM reclaims nothing)".
-   data) — upstream question or local doc (TODO row).
+data) — upstream question or local doc (TODO row).
 ~~6. Archive the ~29 undated legacy status reports (pre-existing row; subagent extraction recipe).~~ adopted 2026-12-18: TODO_LIST row "Archive the ~29 undated legacy reports + decide `2026-10-05_pass-verdicts/` fate" (plan A14b).
 ~~7. check-rows leveling pass over the 160 pass-3-wave archived files (pre-existing row).~~ adopted 2026-12-18: TODO_LIST row "docs-health check-rows leveling pass over the 160 wave-archived files" (plan A21b).
-   ~~8. FEATURES.md job-fitness pass (my b1 gap): audience question before fact-check.~~ adopted 2026-12-18: TODO_LIST row "FEATURES.md job-fitness pass".
+~~8. FEATURES.md job-fitness pass (my b1 gap): audience question before fact-check.~~ adopted 2026-12-18: TODO_LIST row "FEATURES.md job-fitness pass".
 ~~8. Explicit AGENTS.md update-consideration pass (my b2 gap): DF-churn lesson, VACUUM finding.~~ done 2026-11-24: the DF-churn lesson is in AGENTS.md (docs-health grinding lessons, item 8); the VACUUM finding is TODO_LIST row "Decide buildflow state-DB retention (VACUUM reclaims nothing)".
-   ~~10. Write `scripts/archive-doc.sh` (gate-before-move + manifest, per e2).~~ not-do 2026-12-18: `docs-gates archive` provides the gate-before-move check and each move stays a `git mv` per report (plan A14b); a wrapper script would only hide the two steps that need eyes.
+~~10. Write `scripts/archive-doc.sh` (gate-before-move + manifest, per e2).~~ not-do 2026-12-18: `docs-gates archive` provides the gate-before-move check and each move stays a `git mv` per report (plan A14b); a wrapper script would only hide the two steps that need eyes.
 ~~9. Upstream docs-gates: audit-all fixpoint/flip mode (e1).~~ adopted 2026-12-18: TODO_LIST row "docs-health annotator upstream fixes" (plan A21c: the audit-all fixpoint and flip mode).
-   ~~12. Upstream docs-gates: ledger-marker trailing-note tolerance (e3).~~ duplicate 2026-12-18: TODO_LIST row "docs-health annotator upstream fixes" (plan A21c).
+~~12. Upstream docs-gates: ledger-marker trailing-note tolerance (e3).~~ duplicate 2026-12-18: TODO_LIST row "docs-health annotator upstream fixes" (plan A21c).
 ~~10. Upstream docs-gates annotator fixes (pre-existing rows): status-items per-cell strikes,~~ adopted 2026-12-18: TODO_LIST row "docs-health annotator upstream fixes" (plan A21c).
-    ambiguous-key warning.
+ambiguous-key warning.
 ~~11. Trust-but-verify pass over the second session's `392d9222` (v1.16.0 adoption + citation-sweep~~ verified 2026-12-18: the adoption's own tests (the `DetectV2` parity pin, the provider golden, the `citation-sweep` flake check) are green in the full gate and in `nix flake check` on `dcb65e5a`.
-    rewrite landed adjacent to my work; gates green, claims unverified by me).
+rewrite landed adjacent to my work; gates green, claims unverified by me).
 ~~12. Verify the webphone §c NOT-STARTED tail actually shipped somewhere (nix flake check on the~~ adopted 2026-12-18: TODO_LIST row "Precision-pass protocol follow-ups from the 2026-11-22 session" (confirm that every not-started tail item of the webphone session is either shipped or listed here).
-    feature tree, `--full` boundary, recall audit, determinism re-check, pin registry row).
+feature tree, `--full` boundary, recall audit, determinism re-check, pin registry row).
 ~~13. Release the markup-identity + check-json work (CacheVersion 9; release note must say~~ done 2026-11-24: v0.10.0 shipped the markup-identity and check-json work and its CHANGELOG section tells users to re-run `art-dupl baseline`.
-    "re-run `art-dupl baseline`") — owner-gated, pre-existing.
+"re-run `art-dupl baseline`") — owner-gated, pre-existing.
 ~~14. Decision-sheet answers: g1/g2/g3/binfmt — owner.~~ adopted 2026-12-18: TODO_LIST row "Answer decision-sheet g1/g2/g3/binfmt".
 ~~15. Threshold + test-inclusion in analyzer policy — owner question, pre-existing.~~ decided 2026-12-18 (decision Q3): yes in v0.12 with a migration note; carried as TODO_LIST row "Fold `--threshold` and test-inclusion into the analyzer policy (v0.12)".
 ~~16. Branch protection with required checks + failure notifications (#18).~~ adopted 2026-12-18: TODO_LIST row "Branch protection with required checks + failure notifications" (plan A25, decision Q11).
@@ -235,7 +235,7 @@ repos, website, or fleet-wide state.
 ~~26. statix + govet lanes for `flake.nix` (pre-existing).~~ adopted 2026-12-18: TODO_LIST row "statix + govet lanes for `flake.nix`" (plan A20a).
 ~~27. `cmd/run_suppression.go` carve-out (pre-existing).~~ adopted 2026-12-18: TODO_LIST row "`cmd/run_suppression.go` carve-out" (plan A19a).
 ~~28. empty-snapshot guard C in `check-docs-freshness.sh` (pre-existing row; proposal file kept~~ adopted 2026-12-18: TODO_LIST row "empty-snapshot guard C" (plan A20b).
-    live as its fuel).
+live as its fuel).
 ~~29. DescribeTable skill-recipe decision (owner-gated, pre-existing).~~ adopted 2026-12-18: TODO_LIST row "DescribeTable skill recipe (owner-gated, docs-health P2 #25)".
 ~~30. bandit lane INFO-chatter exclusion (pre-existing).~~ adopted 2026-12-18: TODO_LIST row "bandit lane: exclude INFO chatter" (plan A20b).
 ~~31. sqlite resume-DB policy doc or busy_timeout upstream (pre-existing).~~ adopted 2026-12-18: TODO_LIST row "sqlite resume-DB policy".
@@ -244,37 +244,37 @@ repos, website, or fleet-wide state.
 ~~34. ROADMAP: golden-corpus recall harness.~~ adopted 2026-12-18: ROADMAP.md row "Golden-corpus recall harness".
 ~~35. ROADMAP: same-function clone tag.~~ adopted 2026-12-18: ROADMAP.md row "Same-function clone tag".
 ~~36. ROADMAP: `unknown` category → AST-type fallback.~~ adopted 2026-12-18: ROADMAP.md row "`unknown` category to AST-type fallback".
-    ~~40. Fix the non-UTF-8 bytes in whichever status report crashes byte-exact tooling (11-15 §f45).~~ done 2026-12-18: every report under `docs/status/` decodes as UTF-8 (scan on 2026-12-18).
+~~40. Fix the non-UTF-8 bytes in whichever status report crashes byte-exact tooling (11-15 §f45).~~ done 2026-12-18: every report under `docs/status/` decodes as UTF-8 (scan on 2026-12-18).
 ~~37. Decide `2026-10-05_pass-verdicts/` fate (pre-existing).~~ adopted 2026-12-18: TODO_LIST row "Archive the ~29 undated legacy reports + decide `2026-10-05_pass-verdicts/` fate" (plan A14b).
 ~~38. AGENTS.md size reduction (≈375 → ≤220 lines; buildflow finding persists).~~ done 2026-12-17 in part: plan A12 brought AGENTS.md from 544 to 260 lines; the 40 lines over BuildFlow's limit of 220 are TODO_LIST row "AGENTS.md byte diet, second wave (owner call)".
 ~~39. Record "verify the stimulus before the measurement" in crush-config lessons (parked twice).~~ resolved 2026-12-18 (verified): the rule is in the crush-config AGENTS.md ("A harness signal waits for the system's own record of the state it means to hit, never for a constant"); that repo's lessons file carries no separate entry.
 ~~40. Inventory live `docs/brainstorming/`, `docs/analysis/`, `docs/reviews/` for undated~~ verified 2026-12-18: `docs/brainstorming/`, `docs/analysis/` and `docs/reviews/` hold only their `archived/` subdirectory, no live undated files.
-    stragglers (my b4 scope gap).
+stragglers (my b4 scope gap).
 ~~41. Refresh `docs/status/README.md` if it still describes the pre-archive corpus (not checked).~~ done 2026-12-17: plan A12 refreshed `docs/status/README.md` (19 reports added, 7 dead links repointed).
 ~~42. Consider a scheduled `docs-gates run .` (cron/systemd timer) so drift is caught between~~ not-do 2026-12-18: the monthly cadence (AGENTS.md, next due 2027-01-18) and the pre-push battery are the schedule; a host timer would add a system unit for a repo-level gate.
-    sessions, not only at session starts.
+sessions, not only at session starts.
 ~~43. Re-check `/tmp` scratch binaries' existence at next session (/tmp rots; the TODO row~~ resolved 2026-12-18: no `/tmp/art-dupl-*` path exists any more (`ls` on 2026-12-18).
-    cites a 2026-11-23 observation).
+cites a 2026-11-23 observation).
 ~~44. Extend `docs-gates purge` usage: cadence says PURGE-HEALTHY (0 struck rows counted) but~~ verified 2026-12-18: `docs-gates cadence .` reports 0 struck DONE rows in TODO_LIST.md (threshold 20) and PURGE-HEALTHY, so there is nothing to purge.
-    TODO_LIST visually carries many `- [x] ~~...~~ DONE` rows — reconcile the scanner's
-    definition with the visible ledger (why does cadence count 0?).
+TODO_LIST visually carries many `- [x] ~~...~~ DONE` rows — reconcile the scanner's
+definition with the visible ledger (why does cadence count 0?).
 ~~45. Archive-gate the two planning HTML banners for formatter stability (dprint was live~~ verified 2026-12-18: `dprint.json` loads no HTML plugin, so no format pass can alter the two planning HTML files; both carry their EXECUTED notes.
-    mid-session; the inserted banner divs should be re-verified after the next format pass).
+mid-session; the inserted banner divs should be re-verified after the next format pass).
 
 ## g) QUESTIONS I CANNOT FIGURE OUT MYSELF
 
 ~~1. **The stale nix system binary**: at last observation `art-dupl` on PATH resolved to the~~ decided 2026-12-17 (decision Q10): the corrected binary replaces the stale system copy through the declarative system config right after v0.11.0. The scratch binaries are gone (verified 2026-12-18).
-   poisoned `0.9.0-8ce90a4` build and `go install` is permission-blocked for me. Do you want to
-   install the fixed build yourself, or should I attempt `nix build .#art-dupl` + profile
-   switch? And after a good install lands: `trash` the `/tmp/art-dupl-*` scratch binaries?
+poisoned `0.9.0-8ce90a4` build and `go install` is permission-blocked for me. Do you want to
+install the fixed build yourself, or should I attempt `nix build .#art-dupl` + profile
+switch? And after a good install lands: `trash` the `/tmp/art-dupl-*` scratch binaries?
 ~~2. **Concurrent-session policy**: the second session's commit `392d9222` packaged MY archive~~ decided 2026-12-18 by recommendation: same-worktree concurrency stays tolerated, not endorsed: every session verifies its neighbours' claims with fresh gates, and sessions that will edit the same files use separate worktrees. The owner was not present; revisit on the owner's word.
-   moves with ITS go-finding adoption in one commit (its message even names my work). Is
-   multi-agent same-worktree concurrency intended fleet behavior (and passes should
-   trust-but-verify neighbors' claims), or should concurrent sessions be forced onto separate
-   worktrees so commits don't blend?
+moves with ITS go-finding adoption in one commit (its message even names my work). Is
+multi-agent same-worktree concurrency intended fleet behavior (and passes should
+trust-but-verify neighbors' claims), or should concurrent sessions be forced onto separate
+worktrees so commits don't blend?
 ~~3. **Buildflow state DB**: VACUUM reclaimed zero bytes — the 1.1 GB is live data. Is that state~~ duplicate 2026-12-18: TODO_LIST row "Decide buildflow state-DB retention (VACUUM reclaims nothing)".
-   deliberate provenance worth keeping forever, or do you want a retention policy (keep last N
-   runs / age-based prune) filed as a BuildFlow upstream request?
+deliberate provenance worth keeping forever, or do you want a retention policy (keep last N
+runs / age-based prune) filed as a BuildFlow upstream request?
 
 ## Verification state at close
 

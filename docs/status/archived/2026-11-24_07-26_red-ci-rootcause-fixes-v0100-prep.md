@@ -58,10 +58,10 @@
 ## f) NEXT (ranked, ~50)
 
 ~~1. Await CI 45339887142; read windows lane + diag output (gitignore root cause).~~ done 2026-11-24: the windows lane's diagnostic output named the NUL-byte probe in the gitignore directory check as the root cause; fixed for v0.10.0 (AGENTS.md, crawl pruning).
-   ~~2. Fix the windows gitignore class at root cause (suspects: Rel/short-path or Match semantics; diag decides).~~ done 2026-11-24: the NUL-byte probe in the gitignore directory pruning was the root cause; fixed and pinned on the windows CI lane in the v0.10.0 fix chain.
+~~2. Fix the windows gitignore class at root cause (suspects: Rel/short-path or Match semantics; diag decides).~~ done 2026-11-24: the NUL-byte probe in the gitignore directory pruning was the root cause; fixed and pinned on the windows CI lane in the v0.10.0 fix chain.
 ~~2. Pin the fix with a windows-correct test (keep TestIsIgnoredDir green cross-platform).~~ done 2026-11-24: `TestCrawlPrunesGitignoredDirs` builds its expectations with `filepath.ToSlash(filepath.Join(...))` and is green on every lane.
 ~~3. Delete `internal/gitignore/diag_windows_test.go`.~~ done 2026-11-24: `internal/gitignore/diag_windows_test.go` was deleted with the fix (absent on 2026-12-18).
-   ~~5. `go test -count=1 ./internal/gitignore/ ./cmd/` + boundary fast; daemon commit; push.~~ done 2026-11-24: landed with the v0.10.0 fix chain.
+~~5. `go test -count=1 ./internal/gitignore/ ./cmd/` + boundary fast; daemon commit; push.~~ done 2026-11-24: landed with the v0.10.0 fix chain.
 ~~4. CI green all lanes (incl. new Fetchability job + lint at v2.15.0).~~ done 2026-11-24, re-verified 2026-12-18: CI run 50249103890 is green on `dcb65e5a`, the Fetchability job and the v2.15.0 lint pin included.
 ~~5. Read foreign report `726ece11` for overlap; resolve collisions.~~ done 2026-11-24: commit `726ece11` added the `2026-11-24_06-44` report; both reports are annotated and no collision is left open.
 ~~6. Re-verify CHANGELOG/tree state is still the release set (foreign sessions may add commits — re-derive).~~ done 2026-11-24 (the v0.10.0 release chain; successor report `2026-11-24_15-47`).
@@ -73,9 +73,9 @@
 ~~12. Verify GitHub Release notes (chore-filtered) + version-derivation asserted 0.10.0 in the build.~~ done 2026-11-24 (the v0.10.0 release chain; successor report `2026-11-24_15-47`).
 ~~13. Proxy propagation: `go list -m -versions github.com/LarsArtmann/art-dupl` / proxy `.info` fetch.~~ done 2026-11-24 (the v0.10.0 release chain; successor report `2026-11-24_15-47`: proxy and pkg.go.dev verified).
 ~~14. Clean-dir `go get github.com/LarsArtmann/art-dupl@v0.10.0` (the definitive consumer test).~~ done 2026-11-24 (the v0.10.0 release chain; successor report `2026-11-24_15-47`; the CI Fetchability job proves the module download on every push since).
-    ~~17. pkg.go.dev fetch trigger.~~ done 2026-11-24: v0.10.0 is on the module proxy (the CI Fetchability job is green).
+~~17. pkg.go.dev fetch trigger.~~ done 2026-11-24: v0.10.0 is on the module proxy (the CI Fetchability job is green).
 ~~15. BuildFlow: `git status` lease-check → `go get github.com/LarsArtmann/art-dupl@v0.10.0` (raises go-finding core to v1.16.0, fixing the main skew).~~ adopted 2026-12-18: TODO_LIST row "BuildFlow dupl-gate bump to v0.11.0 + gogenfilter consumer sweep to v3.8.0" (plan A23a: the bump goes straight to the next release).
-    ~~19. BuildFlow: bump nested `domain/tool` module pins (art-dupl + go-finding).~~ duplicate 2026-11-24 — tracked by the open TODO_LIST row "BuildFlow consumes art-dupl FilesScanned (T07b last mile)" (row carries the nested `domain/tool` module pins bump + the foreign-session lease note); all tokens of this item went DF-generic after the 11-24 TODO growth, so the matcher can no longer see the row.
+~~19. BuildFlow: bump nested `domain/tool` module pins (art-dupl + go-finding).~~ duplicate 2026-11-24 — tracked by the open TODO_LIST row "BuildFlow consumes art-dupl FilesScanned (T07b last mile)" (row carries the nested `domain/tool` module pins bump + the foreign-session lease note); all tokens of this item went DF-generic after the 11-24 TODO growth, so the matcher can no longer see the row.
 ~~16. BuildFlow lane-soak: provider DetectV2 auto-selects (sdk_registry.go type assertion), `filesScanned != 0` in `internal/render/findings_table.go` output.~~ adopted 2026-12-18: TODO_LIST row "BuildFlow consumes art-dupl FilesScanned (T07b last mile)".
 ~~17. go-compliance: ci.yml dupl-gate pin → `go install .../cmd/art-dupl@v0.10.0`.~~ adopted 2026-12-18: TODO_LIST row "BuildFlow dupl-gate bump to v0.11.0 + gogenfilter consumer sweep to v3.8.0" (plan A23a).
 ~~18. go-compliance: re-run the dry-run gate with the TAGGED binary (worktree ≠ tag content).~~ adopted 2026-12-18: TODO_LIST row "BuildFlow dupl-gate bump to v0.11.0 + gogenfilter consumer sweep to v3.8.0" (plan A23a).

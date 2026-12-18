@@ -197,16 +197,16 @@ corrections were absorbed mid-session (AND/OR semantics; BuildFlow as a sixth re
 ## g) Questions I cannot answer myself
 
 ~~1. **Deployment topology (decides E's shape):** Do BuildFlow pipelines (pre-commit hook, pma~~ verified 2026-12-18: BuildFlow pipelines run on the developer machine (hostname `evo-x2`, where a full run was live on 2026-12-18); `overview.home.lan` resolves to 192.168.1.150, which is an address of this same machine (read from its routing table on 2026-12-18), so pipelines and the overview service share a host; whether the service user may read the state database is a permission question, not a topology one. The export-or-store choice is TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c).
-   auto-commits, watch) actually run on the same host as the overview service (overview.home.lan),
-   i.e., can a reader there reach `~/.local/state/buildflow/buildflow.db` directly, or does E need
-   an evidence-file export (timer runbook pattern) to cross machines? I cannot determine where
-   pipelines run from the repos alone.
+auto-commits, watch) actually run on the same host as the overview service (overview.home.lan),
+i.e., can a reader there reach `~/.local/state/buildflow/buildflow.db` directly, or does E need
+an evidence-file export (timer runbook pattern) to cross machines? I cannot determine where
+pipelines run from the repos alone.
 ~~2. **History home (Q1):** When Phase 1 lands, committed `.art-dupl/history.jsonl` per repo~~ decided 2026-12-17 (decision Q12): deferred with the dashboard's four questions until the proposal's cites are verified (plan A27c).
-   (durable, backfillable, rides the auto-commit daemon, adds commit noise) or central
-   `$XDG_DATA_HOME` (silent, machine-local)? This is owner taste; both are defensible.
+(durable, backfillable, rides the auto-commit daemon, adds commit noise) or central
+`$XDG_DATA_HOME` (silent, machine-local)? This is owner taste; both are defensible.
 ~~3. **Endgame home:** Is the go-compliance hub the desired FINAL home for duplication history~~ decided 2026-12-17 (decision Q12): deferred with the dashboard's four questions until the proposal's cites are verified (plan A27c).
-   (Phase 4, inheriting states/budgets/its dashboard), or is overview the permanent renderer with
-   the hub out of scope for this feature? Determines whether Phase 4 stays planned or gets deleted.
+(Phase 4, inheriting states/budgets/its dashboard), or is overview the permanent renderer with
+the hub out of scope for this feature? Determines whether Phase 4 stays planned or gets deleted.
 
 ---
 
