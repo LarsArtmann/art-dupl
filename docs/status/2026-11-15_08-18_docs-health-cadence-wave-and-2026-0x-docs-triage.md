@@ -54,8 +54,8 @@ Everything in the 07:39 report's §f P0–P2 that this docs pass didn't own: the
 
 **P0 — this session's direct residues**
 
-1. Answer Q1 (go-auto-upgrade disposition: skip / upstream exclusion / migrate) — blocks #2 and the whole restore-churn end.
-2. When no pipeline is live: restore the 6 poisoned files (per-file sources `91419533` / `3cf34a23`), fresh `-count=1` jsonv2gate + suite, land the restore.
+~~1. Answer Q1 (go-auto-upgrade disposition: skip / upstream exclusion / migrate) — blocks #2 and the whole restore-churn end.~~ decided 2026-12-18 (decision Q4): the repo-side skip stays and the `internal/pipelineconfig` gate makes it a continuously enforced invariant; no upstream exclusion is pursued.
+~~2. When no pipeline is live: restore the 6 poisoned files (per-file sources `91419533` / `3cf34a23`), fresh `-count=1` jsonv2gate + suite, land the restore.~~ done 2026-11-15: the six files were restored from single source `4c3e6b13` (recurrence #18) and the jsonv2gate is green at `dcb65e5a` (2026-12-18); the ledger is `docs/history/jsonv2-recurrence-ledger.md`.
    ~~3. Execute the 11 ANNOTATE verdicts from the planning-docs triage (per-item strikes with the subagent's file:line evidence), then archive them (`docs/planning/archived/`, `docs/reviews/archived/` — the reviews dir already has one).~~ done 2026-11-15: commit `4c3e6b13` archived the annotated plans and reviews (12 renames).
    ~~4. Archive the 5 ARCHIVE-READY docs: `analysis/2026-03-25_boolblind-analysis.md`, the two empty `2026-03-20` planning stubs, `planning/2026-09-28_21-57_SUPERB-docs-health-completion-plan.md`, `feedback/new/2026-07-26-go-output-t3-…`.~~ done 2026-11-15: commit `4c3e6b13` archived the completed plans, reviews and feedback (12 renames).
    ~~4. **URGENT: supersede-banner `planning/2026-09-29_02-45_v0.8.0-release-park.md`** — it still invites executing a dead release sequence (v0.9.0 shipped instead).~~ done 2026-11-15: the release park is archived under `docs/planning/archived/` with its resolution banner (commit `4c3e6b13`).
@@ -74,44 +74,44 @@ Everything in the 07:39 report's §f P0–P2 that this docs pass didn't own: the
 ~~16. `feedback/new/2026-07-19-httputil-t25-…`: fix the stale "post-v0.8.0" route note (the corpus work shipped under v0.9.x, 42 patterns), disposition the 5 residual suggestions, then move to `feedback/done/`.~~ done 2026-11-15: the file sits in `docs/feedback/done/` with its residuals routed to ROADMAP.md (commit `4c3e6b13`).
 
 **P2 — jsonv2/pipeline cluster (carried, unchanged)**
-17. Root-cause the pre-commit hook bypass (`2a9291ba` is the second pass-through; reproduce the daemon's exact git env).
-18. Add a jsonv2gate step inside the BuildFlow pipeline (defense layer that catches rewrites even when a rewriter sneaks back).
-19. One full quiet-machine `buildflow --build-mode=full` run post-skip to confirm the test-race/nix-build/nix-build-verify chronic reds are dead.
-20. dprint decision (Q2), then execute (mass format commit vs dprint-off for markdown).
-21. cue-vet: align `ci.yml` `runs-on` schema; add `concurrency:` to `release.yml`.
-22. Drop the patch component from `go-version` in `.github/workflows/arch-lint.yml`.
-23. shellcheck SC2034: remove/export `CGONOTE` in `scripts/check-boundary.sh`.
-24. bandit lane: exclude INFO chatter.
+~~17. Root-cause the pre-commit hook bypass (`2a9291ba` is the second pass-through; reproduce the daemon's exact git env).~~ resolved 2026-12-18: the bypass was an unset `core.hooksPath`, so the tracked hook never ran; plan A5 restored it on 2026-12-17 and proved the hook in a scratch clone (decision Q1).
+~~18. Add a jsonv2gate step inside the BuildFlow pipeline (defense layer that catches rewrites even when a rewriter sneaks back).~~ decided 2026-12-18 (decision Q4): not added; the invariant is held by four layers that already fail loudly (the tracked pre-commit hook, `scripts/session-start.sh`, the test suite in the CI Test lane, and the `internal/pipelineconfig` gate).
+~~19. One full quiet-machine `buildflow --build-mode=full` run post-skip to confirm the test-race/nix-build/nix-build-verify chronic reds are dead.~~ duplicate 2026-12-18: TODO_LIST row "BuildFlow preflight and history findings from the 2026-12-16 sessions" (part 2 triages the failed runs of the same lanes).
+~~20. dprint decision (Q2), then execute (mass format commit vs dprint-off for markdown).~~ decided 2026-12-18: dprint stays the formatter of this repo's Markdown and config (`dprint.json` at the repo root) and the drift is gone (`dprint check` clean on every file touched since); the BuildFlow lane itself is detect-only and exits 0 on a real diff, which is TODO_LIST row "BuildFlow preflight and history findings from the 2026-12-16 sessions", part 5.
+~~21. cue-vet: align `ci.yml` `runs-on` schema; add `concurrency:` to `release.yml`.~~ adopted 2026-12-18: TODO_LIST row "Pre-commit findings triage for BuildFlow's hook" (the one cue-vet finding; the `release.yml` concurrency half landed on 2026-11-15).
+~~22. Drop the patch component from `go-version` in `.github/workflows/arch-lint.yml`.~~ decided 2026-12-18: not-do, as the same item in the `2026-11-15_07-39` report: the patch pin is load-bearing (AGENTS.md, go toolchain pin).
+~~23. shellcheck SC2034: remove/export `CGONOTE` in `scripts/check-boundary.sh`.~~ done 2026-11-15: the dead `CGONOTE` line is gone from `scripts/check-boundary.sh` (verdict of the same item in the `2026-11-15_07-39` report).
+~~24. bandit lane: exclude INFO chatter.~~ adopted 2026-12-18: TODO_LIST row "bandit lane: exclude INFO chatter".
 ~~25. pytest lane: point at real tests or skip (collects 0 items).~~ adopted 2026-12-18: TODO_LIST row "BuildFlow preflight and history findings from the 2026-12-16 sessions" (part 3: the lane collects no Python tests).
-26. Decide sqlite resume-DB policy (single-instance doc or busy_timeout upstream).
-27. `nix flake check --all-systems` (aarch64 lanes unchecked on this host).
+~~26. Decide sqlite resume-DB policy (single-instance doc or busy_timeout upstream).~~ adopted 2026-12-18: TODO_LIST row "sqlite resume-DB policy".
+~~27. `nix flake check --all-systems` (aarch64 lanes unchecked on this host).~~ adopted 2026-12-18: TODO_LIST row "CI lane alignment + release-pipeline proof" (one `nix flake check --all-systems` pass; the aarch64 derivations are unchecked).
 
 **P3 — docs-health follow-ups (this wave's residues)**
-28. Annotate + archive the ~29 undated legacy status reports (subagent extraction recipe).
-29. check-rows leveling pass over the 160 pass-3-wave archived files (today's 12 were gated strict; those were not).
-30. Upstream: status-items per-cell table strikes (§e1).
-31. Upstream: ambiguous-key warning in the annotator (§e2).
-32. Harden the local batch tools (`fix-rows.py`/`fix-prose.py` anchor-uniqueness abort + `--dry-run` + self-test fixture) — existing TODO row.
-33. Find and fix the non-UTF-8 bytes in whichever status report crashes byte-exact tooling (found today via a UnicodeDecodeError).
-34. Decide the fate of `2026-10-05_pass-verdicts/` (companion row to #28).
-35. Run `docs-gates purge` when the struck-TODO threshold next trips (PURGE-HEALTHY today).
-36. AGENTS.md size reduction (≈375 → ≤220; buildflow finding persists).
-37. Record "verify the stimulus before the measurement" in crush-config lessons (row 15 of the 08:16 §f — parked today, still undone).
+~~28. Annotate + archive the ~29 undated legacy status reports (subagent extraction recipe).~~ adopted 2026-12-18: TODO_LIST row "Archive the ~29 undated legacy reports + decide `2026-10-05_pass-verdicts/` fate" (plan A14b).
+~~29. check-rows leveling pass over the 160 pass-3-wave archived files (today's 12 were gated strict; those were not).~~ adopted 2026-12-18: TODO_LIST row "docs-health check-rows leveling pass over the 160 wave-archived files" (plan A21b).
+~~30. Upstream: status-items per-cell table strikes (§e1).~~ adopted 2026-12-18: TODO_LIST row "docs-health annotator upstream fixes" (plan A21c).
+~~31. Upstream: ambiguous-key warning in the annotator (§e2).~~ adopted 2026-12-18: TODO_LIST row "docs-health annotator upstream fixes" (plan A21c).
+~~32. Harden the local batch tools (`fix-rows.py`/`fix-prose.py` anchor-uniqueness abort + `--dry-run` + self-test fixture) — existing TODO row.~~ adopted 2026-12-18: TODO_LIST row "Harden the docs-health batch tools" (plan A21a).
+~~33. Find and fix the non-UTF-8 bytes in whichever status report crashes byte-exact tooling (found today via a UnicodeDecodeError).~~ done 2026-12-18 (verified): no file under `docs/status/`, live or archived, fails a UTF-8 decode (scan on 2026-12-18).
+~~34. Decide the fate of `2026-10-05_pass-verdicts/` (companion row to #28).~~ adopted 2026-12-18: TODO_LIST row "Archive the ~29 undated legacy reports + decide `2026-10-05_pass-verdicts/` fate" (plan A14b).
+~~35. Run `docs-gates purge` when the struck-TODO threshold next trips (PURGE-HEALTHY today).~~ verified 2026-12-18: `docs-gates cadence .` reports 0 struck DONE rows in TODO_LIST.md (threshold 20) and PURGE-HEALTHY, so there is nothing to purge.
+~~36. AGENTS.md size reduction (≈375 → ≤220; buildflow finding persists).~~ done 2026-12-17 in part: plan A12 brought AGENTS.md from 544 to 260 lines; the 40 lines over BuildFlow's limit of 220 are TODO_LIST row "AGENTS.md byte diet, second wave (owner call)".
+~~37. Record "verify the stimulus before the measurement" in crush-config lessons (row 15 of the 08:16 §f — parked today, still undone).~~ resolved 2026-12-18 (verified): the rule is in the crush-config AGENTS.md ("A harness signal waits for the system's own record of the state it means to hit, never for a constant", under "Prove before writing it down"); `references/lessons.md` carries no separate entry.
 
 **P4 — carried TODO_LIST work (unchanged)**
-38. Release the markup-identity + check-json work (release note must say "re-run `art-dupl baseline`" for CacheVersion 9) — owner-gated.
-39. Decide threshold + test-inclusion in the analyzer policy — owner question.
-40. go-paperless v0.4.3 tag + release (#20, memo exists).
-41. Branch protection + failure notifications (#18).
-42. Windows exe-start fix: one green windows-lane `TestExitCodes_Process` confirmation (#4).
-43. G8: release go-finding `pipeline` Unreleased upstream.
-44. G9: retire the windows-lane GOEXPERIMENT env split after one clean verification.
-45. G11 (optional, upstream): toolsdk per-value validation hook.
-46. D3 (post-soak): jscpd-vs-art-dupl lane-overlap measurement.
-47. Fleet rollout of the core-lane pattern to other BuildFlow consumers.
-48. Sweep gogenfilter consumers to v3.6.1 (9 repos, per-repo checklist in TODO_LIST).
-49. T07b: go-finding coverage-evidence channel (upstream prototype first).
-50. `emit-suppressed-accepted` default-flip decision (deferred, owner answer tracked).
+~~38. Release the markup-identity + check-json work (release note must say "re-run `art-dupl baseline`" for CacheVersion 9) — owner-gated.~~ done 2026-11-24: v0.10.0 shipped the markup-identity and check-json work and its CHANGELOG section tells users to re-run `art-dupl baseline`.
+~~39. Decide threshold + test-inclusion in the analyzer policy — owner question.~~ decided 2026-12-18 (decision Q3): yes in v0.12 with a migration note; carried as TODO_LIST row "Fold `--threshold` and test-inclusion into the analyzer policy (v0.12)".
+~~40. go-paperless v0.4.3 tag + release (#20, memo exists).~~ adopted 2026-12-18: TODO_LIST row "go-paperless v0.4.3: tag and release" (that repo's tags stop at v0.4.2 on 2026-12-18).
+~~41. Branch protection + failure notifications (#18).~~ adopted 2026-12-18: TODO_LIST row "Branch protection with required checks + failure notifications" (plan A25, decision Q11).
+~~42. Windows exe-start fix: one green windows-lane `TestExitCodes_Process` confirmation (#4).~~ adopted 2026-12-18: TODO_LIST row "Windows exe-start fix: confirm on windows CI" (plan A24).
+~~43. G8: release go-finding `pipeline` Unreleased upstream.~~ done 2026-11-23: TODO_LIST row "G8 - go-finding upstream: release the pipeline Unreleased section" is closed; `pipeline/v1.14.0` was tagged 2026-10-11 with that content.
+~~44. G9: retire the windows-lane GOEXPERIMENT env split after one clean verification.~~ adopted 2026-12-18: TODO_LIST row "G9 - Windows Test lane: retire the historical GOEXPERIMENT env split" (plan A24).
+~~45. G11 (optional, upstream): toolsdk per-value validation hook.~~ adopted 2026-12-18: TODO_LIST row "G11 - toolsdk upstream (optional): per-value validation hook".
+~~46. D3 (post-soak): jscpd-vs-art-dupl lane-overlap measurement.~~ adopted 2026-12-18: TODO_LIST row "Lane-overlap measurement (D3, post-soak)".
+~~47. Fleet rollout of the core-lane pattern to other BuildFlow consumers.~~ adopted 2026-12-18: TODO_LIST row "Fleet rollout of the core-lane pattern".
+~~48. Sweep gogenfilter consumers to v3.6.1 (9 repos, per-repo checklist in TODO_LIST).~~ duplicate 2026-12-18: TODO_LIST row "BuildFlow dupl-gate bump to v0.11.0 + gogenfilter consumer sweep to v3.8.0" (plan A23a) and TODO_LIST row "Sweep gogenfilter consumers to v3.6.1"; the sweep target is v3.8.0 since plan A2.
+~~49. T07b: go-finding coverage-evidence channel (upstream prototype first).~~ done 2026-11-23 in part: go-finding core v1.16.0 carries `DetectV2` and `FilesScanned` (plan T20); the last mile is TODO_LIST row "BuildFlow consumes art-dupl FilesScanned (T07b last mile)".
+~~50. `emit-suppressed-accepted` default-flip decision (deferred, owner answer tracked).~~ decided 2026-12-18 (decision Q16): stays `false`; revisit when a consumer asks.
 
 ## g) Questions I Cannot Answer Myself
 
