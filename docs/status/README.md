@@ -33,9 +33,9 @@ This directory contains comprehensive status reports for the art-dupl project.
 | 2026-01-22 | 01:24 | [BDD Test Fixes & Quality Improvements](./archived/2026-01-22_01-24_BDD_TEST_FIXES_AND_QUALITY_IMPROVEMENTS.md)                                 | Test reliability: 81.5% → 100%, 10 tests fixed                                                                  |
 | 2026-01-22 | 00:34 | [Fang Integration Comprehensive Status](./archived/2026-01-22_00-34_fang-integration-comprehensive-status.md)                                   | CLI framework integration                                                                                       |
 
-> The rows above are the newest reports; the Feb–Oct 2026 snapshots exist in
-> this directory but are not indexed here yet (tracked in `TODO_LIST.md` as part
-> of the overdue docs-health pass).
+> No dated report is live (2026-12-18): the rows above are archived, their links
+> point into `./archived/`. The 28 undated legacy reports moved to
+> `./archived/legacy-undated/` (listed in `./archived/MANIFEST-2026-12-18.md`).
 
 ## 📊 Overall Project Status
 

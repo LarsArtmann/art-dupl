@@ -1,5 +1,7 @@
 # Stats Command: Critical Analysis & Improvement Plan
 
+> **Checked 2026-12-18 (docs-health drain):** a proposal with acceptance criteria, never ticked by its author. On the current tree the `stats` command has no `--top` or `--sort-files` flag and does not use `printer.Summary`; it does share the flag registration (`addSharedFlags` in `cmd/flags.go`), has six tests in its two test files and builds its JSON without anonymous structs. The unbuilt proposals are parked in TODO_LIST.md under "Stats command proposals of 2026-10"; the boxes stay unticked because their criteria are not met.
+
 ## 🔴 CRITICAL FINDINGS
 
 ### 1. Integration Tests Are Broken

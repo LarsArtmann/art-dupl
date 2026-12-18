@@ -1,5 +1,7 @@
 # Code Deduplication Execution Plan
 
+> **Checked 2026-12-18 (docs-health drain):** this plan's step boxes were never ticked by its author; `DEDUPLICATION_FINAL_REPORT.md` beside it records the outcome. On the current tree: steps 1.1, 1.2 and 2.1 were executed (`cmd/cli.go` and `detection/todos.go` no longer exist, `printer/groups.go` exists), step 2.2 was conditional and not executed, step 4.1 was deferred by the plan itself (the type-model work came later as ADR-0005 and ADR-0006) and step 5.1 is closed by its own note. Step 3.1 stays open by the final report's own list (test-file duplicates, low priority); the monthly self-scan cadence and `docs/SELF_CLEAN_LEDGER.md` own that class today. The boxes stay unticked.
+
 ## 📊 Current State Analysis
 
 ### What I Discovered (Self-Reflection)

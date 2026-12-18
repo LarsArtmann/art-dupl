@@ -29,8 +29,8 @@
 //
 // Performance:
 // - maxChildrenSerial constant prevents goroutine stack overflow
-// - Node struct is 40B (37.5% reduction from 64B) via int32 fields
-// - See MEMORY_LAYOUT_OPTIMIZATION_PLAN.md for details
+// - Node struct is 104B (int32 fields keep the scalar block small; see syntax_layout_test.go)
+// - See docs/status/archived/legacy-undated/MEMORY_LAYOUT_OPTIMIZATION_PLAN.md
 package syntax
 
 import (

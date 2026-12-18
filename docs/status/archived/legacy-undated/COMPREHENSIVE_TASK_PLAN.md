@@ -1,5 +1,7 @@
 # Art-Dupl Comprehensive Task Plan
 
+> **Checked 2026-12-18 (docs-health drain):** this plan's success-criteria boxes were never ticked by its author. They hold on the current tree for the build, the test suites (BDD included), JSON output (the stable v1 API, `internal/jsonutil`), the default self-scan (0 groups shown at `-t 5`), lint (gosec included, 0 issues) and the documentation gates; the 08:20 boundary run and the docs-gates battery of 2026-12-18 are the evidence. Two boxes are not measurable criteria and stay unticked: "Full test coverage achieved" and "All TODO items resolved". Nothing in this file is an open work item.
+
 ## Generated: 2025-12-18
 
 ## Total Tasks: 182

@@ -171,7 +171,7 @@ go build ./cmd/art-dupl
 
 ## Documentation
 
-- **Migration Report**: See `MIGRATION_REPORT_duplicates.md` for complete technical details
+- **Migration Report**: See `../status/archived/legacy-undated/MIGRATION_REPORT_duplicates.md` for complete technical details
 - **Full Documentation**: See `README.md` for all features
 - **API Docs**: See `docs/api/` for programmatic usage
 

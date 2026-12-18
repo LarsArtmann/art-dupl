@@ -117,10 +117,11 @@ per-item verdicts with evidence) is committed at
 
 Two directories, two jobs — do NOT merge them:
 
-| Directory               | Holds                                                            | Example                                                      |
-| ----------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------ |
-| `docs/archive/`         | Superseded **design documents and proposals** (not dated status) | `MIGRATION_TO_NIX_FLAKES_PROPOSAL.md`, `BDD_TESTS_REVIEW.md` |
-| `docs/status/archived/` | Dated **point-in-time snapshots** (reports, plans, audits)       | `2026-08-16_13-13_wave-report.md`                            |
+| Directory                              | Holds                                                                                                                                    | Example                                                      |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `docs/archive/`                        | Superseded **design documents and proposals** (not dated status)                                                                         | `MIGRATION_TO_NIX_FLAKES_PROPOSAL.md`, `BDD_TESTS_REVIEW.md` |
+| `docs/status/archived/`                | Dated **point-in-time snapshots** (reports, plans, audits)                                                                               | `2026-08-16_13-13_wave-report.md`                            |
+| `docs/status/archived/legacy-undated/` | **Undated legacy reports** (2026-10-17 and 2026-11-24), moved 2026-12-18 for clutter relief; not item-reviewed, not counted as snapshots | `COMPREHENSIVE_TASK_PLAN.md`                                 |
 
 The naming is an unfortunate near-collision (`archive` vs `archived`) kept
 because both directories are established and linked from other files; the
