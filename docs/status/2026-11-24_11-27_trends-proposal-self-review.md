@@ -126,68 +126,68 @@ corrections were absorbed mid-session (AND/OR semantics; BuildFlow as a sixth re
 
 **Owner-gated (decision row already in TODO_LIST):**
 
-1. Decide architecture: E-only, E-then-A, or other mix (the proposal's recommendation: E now, A when fidelity earns it)
-2. Q1: snapshot history home, committed `.art-dupl/history.jsonl` vs `$XDG_DATA_HOME`
-3. Q2: go-compliance hub adoption timing (wait for tag + series API?)
-4. Q3: trends analysis depth (proposal recommends semantic, never type-aware, for fleet runs)
-5. Q4: BuildFlow state-DB retention/growth policy (pre-existing TODO_LIST item, now load-bearing for E)
+~~1. Decide architecture: E-only, E-then-A, or other mix (the proposal's recommendation: E now, A when fidelity earns it)~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; E only, or E then A).
+~~2. Q1: snapshot history home, committed `.art-dupl/history.jsonl` vs `$XDG_DATA_HOME`~~ decided 2026-12-18 (decision Q12): deferred with the dashboard's four questions until the proposal's cites are verified (plan A27c); the recommendation stays E now, A when fidelity earns it.
+~~3. Q2: go-compliance hub adoption timing (wait for tag + series API?)~~ decided 2026-12-18 (decision Q12): deferred with the dashboard's four questions until the proposal's cites are verified (plan A27c); the recommendation stays E now, A when fidelity earns it.
+~~4. Q3: trends analysis depth (proposal recommends semantic, never type-aware, for fleet runs)~~ decided 2026-12-18 (decision Q12): deferred with the dashboard's four questions until the proposal's cites are verified (plan A27c); the recommendation stays E now, A when fidelity earns it.
+~~5. Q4: BuildFlow state-DB retention/growth policy (pre-existing TODO_LIST item, now load-bearing for E)~~ duplicate 2026-12-18: TODO_LIST row "Decide buildflow state-DB retention (VACUUM reclaims nothing)".
 
 **Verification debts from this session (cheap, before trusting the proposal fully):**
-6. Personally verify BuildFlow cites: `schema_state.sql`/`migrations.go:96,211`, `step_outputs` columns
+~~6. Personally verify BuildFlow cites: `schema_state.sql`/`migrations.go:96,211`, `step_outputs` columns~~ done 2026-11-25: verified firsthand by the evidence probe of the `2026-11-25_03-17` report (its ledger tables name the commands; AGENTS.md, What BuildFlow persists for art-dupl): the `step_outputs` schema and columns.
 ~~7. Personally verify `pipeline_phases_2.go:226-233` (findings_json = counts only)~~ decided 2026-11-24 — verification debts (items 6-15) harvested into the new TODO_LIST row "Verify the duplication-trends proposal's cross-repo cites"; owner-gated items 1-5 ride the existing decision row.
-8. Personally verify `timings_setup.go:20` (90-day retention) and GC-on-startup behavior
-9. Personally verify overview cites: `enrichment_engine.go:44-81`, `compliance_source.go:18-44`, `hotspot_source.go:37,148-184`
-10. Personally verify go-compliance cites: `cache.go:34-46`, `queries.go:60`, `fold.go:113`, `reporter.go:62`, `v1.go:19-32`
-11. Query the real DB: `SELECT count(*) FROM step_outputs WHERE step='art-dupl'` + row shape, on this machine
-12. Verify cached-run behavior: does a result-cache hit re-record the art-dupl count or mark it skipped?
-13. Check `step_outputs` indexes: is `(repo, recorded_at)` indexed enough for fleet-wide trend queries on 1.1 GB?
-14. Fix the appendix sentence: mark which cites are firsthand vs explorer-verified (one-line amendment)
-15. Record the skipped-screenshot caveat inside the proposal appendix (same amendment)
+~~8. Personally verify `timings_setup.go:20` (90-day retention) and GC-on-startup behavior~~ done 2026-11-25: verified firsthand by the evidence probe of the `2026-11-25_03-17` report (its ledger tables name the commands; AGENTS.md, What BuildFlow persists for art-dupl): the 90-day retention and the GC start at pipeline setup.
+~~9. Personally verify overview cites: `enrichment_engine.go:44-81`, `compliance_source.go:18-44`, `hotspot_source.go:37,148-184`~~ adopted 2026-12-18: TODO_LIST row "Verify the duplication-trends proposal's cross-repo cites" (plan A27c; the overview cites the probe did not reach).
+~~10. Personally verify go-compliance cites: `cache.go:34-46`, `queries.go:60`, `fold.go:113`, `reporter.go:62`, `v1.go:19-32`~~ adopted 2026-12-18: TODO_LIST row "Verify the duplication-trends proposal's cross-repo cites" (plan A27c; the go-compliance cites).
+~~11. Query the real DB: `SELECT count(*) FROM step_outputs WHERE step='art-dupl'` + row shape, on this machine~~ done 2026-11-25: verified firsthand by the evidence probe of the `2026-11-25_03-17` report (its ledger tables name the commands; AGENTS.md, What BuildFlow persists for art-dupl): the state DB was probed read-only with about 25 queries.
+~~12. Verify cached-run behavior: does a result-cache hit re-record the art-dupl count or mark it skipped?~~ done 2026-11-25: verified firsthand by the evidence probe of the `2026-11-25_03-17` report (its ledger tables name the commands; AGENTS.md, What BuildFlow persists for art-dupl): a result-cache hit re-records the cached count as a fresh success row.
+~~13. Check `step_outputs` indexes: is `(repo, recorded_at)` indexed enough for fleet-wide trend queries on 1.1 GB?~~ adopted 2026-12-18: TODO_LIST row "Verify the duplication-trends proposal's cross-repo cites" (plan A27c; the `step_outputs` indexes for fleet-wide queries).
+~~14. Fix the appendix sentence: mark which cites are firsthand vs explorer-verified (one-line amendment)~~ done 2026-11-25: the proposal's appendix and amendment notes name which parts were verified firsthand.
+~~15. Record the skipped-screenshot caveat inside the proposal appendix (same amendment)~~ done 2026-12-18: the proposal's appendix now carries the screenshot caveat.
 
 **Phase 0: BuildFlow reader (if approved; each is small):**
-16. Probe `modules/dbstore` as an import (module path, version) vs raw SQL choice
-17. Prototype one repo's 90-day art-dupl count series (SQL, one page)
-18. Dogfood: render art-dupl's own repo curve first
-19. Choose reader host: overview panel vs standalone static page vs `buildflow history` extension
-20. If overview: write `dupl_source.go` from the hotspot recipe (source + DTO + engine wiring)
-21. Add the type to the enrichmentEngine union; route + nav + templ view
-22. Fleet heatmap + per-project rows (precedents: /compliance, /risk)
-23. Source mode decision: poll DB (TTL) vs evidence-file (timer runbook pattern)
+~~16. Probe `modules/dbstore` as an import (module path, version) vs raw SQL choice~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; probe `modules/dbstore` as an import against raw SQL).
+~~17. Prototype one repo's 90-day art-dupl count series (SQL, one page)~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; prototype one repository's 90-day count series).
+~~18. Dogfood: render art-dupl's own repo curve first~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; render art-dupl's own curve first).
+~~19. Choose reader host: overview panel vs standalone static page vs `buildflow history` extension~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; choose the reader host).
+~~20. If overview: write `dupl_source.go` from the hotspot recipe (source + DTO + engine wiring)~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; the `dupl_source.go` recipe if the overview host wins).
+~~21. Add the type to the enrichmentEngine union; route + nav + templ view~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; engine union, route, navigation and view if the overview host wins).
+~~22. Fleet heatmap + per-project rows (precedents: /compliance, /risk)~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; fleet heatmap and per-project rows).
+~~23. Source mode decision: poll DB (TTL) vs evidence-file (timer runbook pattern)~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; poll the DB with a TTL or read an evidence file).
 ~~24. Handle policy segmentation even at count level (label cacheVersion breaks when known)~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture".
 ~~25. Handle sparse-cadence rendering (event-driven x-axis, gaps not zero-filled)~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture".
 
 **Phase 1: snapshot contract in art-dupl (if approved):**
 ~~26. Design the `Snapshot`/`TrendsMetrics` domain types (data-model-first pass, invariants written down)~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture".
-27. `snapshot` subcommand skeleton (reuse stats pipeline wiring)
+~~27. `snapshot` subcommand skeleton (reuse stats pipeline wiring)~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; the `snapshot` subcommand skeleton).
 ~~28. JSONL append writer with size cap / rotation policy~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture".
-29. GroupID cohort set serialization (sorted; decide cap vs full list)
-30. Capture git head + AnalyzerIdentity per snapshot
-31. Comparability gate in the writer: refuse to append across policy change without a marker row
+~~29. GroupID cohort set serialization (sorted; decide cap vs full list)~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; GroupID cohort serialization, capped or full).
+~~30. Capture git head + AnalyzerIdentity per snapshot~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; record the git head and the analyzer identity per snapshot).
+~~31. Comparability gate in the writer: refuse to append across policy change without a marker row~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; a comparability gate across policy changes).
 ~~32. Tests: golden datapoint, append idempotency, policy-break marker~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture".
-33. Decide committed vs gitignored history file per Q1 answer
-34. HOW_TO_USE.md section for snapshot/trends
-35. `trends --html` static renderer (Option D surface, kit-styled)
-36. Backfill: parse `.art-dupl-baseline.json` git history into early datapoints (RecordedAt + entry count)
-37. Cohort diff engine: new/resolved/surviving families between adjacent snapshots
-38. Family-age metric (oldest surviving GroupID per repo)
+~~33. Decide committed vs gitignored history file per Q1 answer~~ decided 2026-12-18 (decision Q12): deferred with the dashboard's four questions until the proposal's cites are verified (plan A27c); the recommendation stays E now, A when fidelity earns it.
+~~34. HOW_TO_USE.md section for snapshot/trends~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; the HOW_TO_USE section for snapshot and trends).
+~~35. `trends --html` static renderer (Option D surface, kit-styled)~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; the `trends --html` renderer).
+~~36. Backfill: parse `.art-dupl-baseline.json` git history into early datapoints (RecordedAt + entry count)~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; backfill early datapoints from the baseline file's git history).
+~~37. Cohort diff engine: new/resolved/surviving families between adjacent snapshots~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; the cohort diff engine).
+~~38. Family-age metric (oldest surviving GroupID per repo)~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; the family-age metric).
 
 **Rendering quality (whichever host wins):**
-39. Sparkline/time-axis component (overview has none today; heatmap+matrix only)
+~~39. Sparkline/time-axis component (overview has none today; heatmap+matrix only)~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; the time-axis component).
 ~~40. Policy-break visual rule (hard segment boundary, never connect dots across hash spaces)~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture".
-41. Cohort-churn table per project (new/resolved/surviving counts)
+~~41. Cohort-churn table per project (new/resolved/surviving counts)~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; the cohort-churn table).
 ~~42. Threshold/mode display so curves are self-describing~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture".
 
 **Later phases / upstream (evaluation only for now):**
-43. Phase 3 feasibility: discovery-daemon watch-event trigger vs timer (cost of embedding art-dupl SDK in daemon)
-44. Phase 4 watch: go-compliance hub module tagging + any series-API movement
-45. Possible upstream: teach BuildFlow to persist group IDs in findings_json (would upgrade E to full fidelity)
-46. Possible upstream: `buildflow history` exposing finding counts in RunSummary (currently pass/fail only)
+~~43. Phase 3 feasibility: discovery-daemon watch-event trigger vs timer (cost of embedding art-dupl SDK in daemon)~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; phase 3: watch-event trigger against timer).
+~~44. Phase 4 watch: go-compliance hub module tagging + any series-API movement~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; phase 4: watch go-compliance hub tagging and any series API).
+~~45. Possible upstream: teach BuildFlow to persist group IDs in findings_json (would upgrade E to full fidelity)~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; upstream idea: BuildFlow persists group IDs).
+~~46. Possible upstream: `buildflow history` exposing finding counts in RunSummary (currently pass/fail only)~~ adopted 2026-12-18: TODO_LIST row "BuildFlow consumes art-dupl FilesScanned (T07b last mile)" (plan A23a: `buildflow history` exposing finding counts).
 ~~47. JSONL-to-`compliance.Record` adapter (only if Phase 4 happens)~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture".
 
 **Docs/hygiene:**
-48. Index the proposal (docs/research/README.md row or docs/proposals/README.md one-liner)
-49. Screenshot the proposal for the record when a browser exists (checklist debt)
-50. At the 2026-12-14 docs-health cadence: harvest this report + the proposal row per HARVEST rules (most f-items above are contingent on the owner decision and must not be blindly copied to TODO_LIST)
+~~48. Index the proposal (docs/research/README.md row or docs/proposals/README.md one-liner)~~ done 2026-12-18: `docs/proposals/README.md` indexes the proposal with one line.
+~~49. Screenshot the proposal for the record when a browser exists (checklist debt)~~ not-do 2026-12-18: the proposal is an HTML file read in a browser; a screenshot adds nothing the file lacks and no gate needs one (the caveat is in the appendix).
+~~50. At the 2026-12-14 docs-health cadence: harvest this report + the proposal row per HARVEST rules (most f-items above are contingent on the owner decision and must not be blindly copied to TODO_LIST)~~ done 2026-12-18: harvested; this report carries an inline verdict on every item and the open work sits in the two trends rows.
 
 ## g) Questions I cannot answer myself
 
