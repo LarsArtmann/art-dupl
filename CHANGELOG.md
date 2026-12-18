@@ -80,6 +80,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`withAnalysisCounter`) lets `TestJSONOutSharesOneAnalysis` assert that the `--html --json-out` run performs
   exactly one analysis, `TestDrainMatchesStopsOnCancel` covers the drain's cancellation path, and `art-dupl --help`
   shows the `--html --json-out` triage example.
+- **Dependency refresh** (2026-12-18): templ v0.3.1070 → v0.3.1118, `charm.land/lipgloss/v2` v2.0.6 → v2.1.1,
+  ginkgo v2.34.0 → v2.38.0, gomega v1.44.0 → v1.46.0, go-diff v1.4.0 → v1.4.5, pflag v1.0.10 → v1.1.0,
+  xxh3 v1.1.0 → v1.2.1, x/sync v0.24.0 → v0.25.0 and x/tools v0.52.0 → v0.54.0, with their indirect pins.
+  `github.com/a-h/parse` follows templ's own requirement (v0.0.42). `printer/report_templ.go` is regenerated:
+  the new generator no longer emits `templ.ResolveAttributeValue` or `templ.JoinURLErrs`, which the new runtime
+  no longer has. The nix `vendorHash` is refreshed and the allocation budget of `BenchmarkMemoryUsage` is
+  tightened by one (4824 → 4823).
 
 ## [0.10.0] - 2026-11-23
 

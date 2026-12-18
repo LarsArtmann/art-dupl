@@ -66,7 +66,7 @@
 
           src = lib.cleanSource ./.;
 
-          vendorHash = "sha256-qRCC6gNsaxV/zEXClTKyWFM6tvjHL8yfBpgSQCUkq40=";
+          vendorHash = "sha256-1n04itNOJ7qv1h8b1fLmNpbDBCxpx0PD5d0PSsM1RfA=";
           proxyVendor = true;
 
           overrideModAttrs = _old: {
