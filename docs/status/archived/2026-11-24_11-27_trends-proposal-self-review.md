@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-18 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status Report + Brutal Self-Review: Duplication-Trends Dashboard Proposal Session
 
 **Date:** 2026-11-24 11:27 (Tuesday)

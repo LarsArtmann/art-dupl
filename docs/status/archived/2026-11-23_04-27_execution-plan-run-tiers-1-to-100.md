@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-18 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status: Execution Plan Run — Fleet Lib Review Outcomes (2026-11-23 01:28 plan)
 
 **2026-11-23 04:27 · art-dupl @ fork · session basis: `docs/planning/2026-11-23_01-28_fleet-lib-review-execution-plan.md`**

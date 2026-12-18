@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-18 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status: v0.10.0 RELEASED end-to-end — red-CI era closed, one workflow blemish fix-forwarded, consumers bumped; honest ledger of what slipped
 
 **Created:** 2026-11-24 15:47 CET · **Branch:** `fork` @ `8566b1b9` (pushed, CI green incl. the docs-harvest push) · **Tag:** `v0.10.0` → `c5af5529` · **Session model:** zai/glm-5.3-flash

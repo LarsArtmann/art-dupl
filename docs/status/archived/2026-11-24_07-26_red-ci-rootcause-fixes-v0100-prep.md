@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-18 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status: execution-plan finish + release prep derailed by red CI — root-caused, fixes shipped, v0.10.0 awaiting green
 
 **Created:** 2026-11-24 07:26 CET · **Branch:** `fork` @ `7e6dbf4d` (pushed; CI run 45339887142 in progress) · **Session model:** zai/glm-5.3-flash

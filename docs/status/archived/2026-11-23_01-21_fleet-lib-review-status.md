@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-18 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status: Fleet Library Review Run (7 first-party libs)
 
 **2026-11-23 01:21 · art-dupl @ `20478d4e` (daemon HEAD; run audited consumer pins `cee67b4a` for groups A/B, `fb062def` for group C)**

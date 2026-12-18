@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-18 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Follow-up close-out: recurrence #20, verification battery, sandbox gate fix
 
 **Date:** 2026-11-23 01:18 CET · **Session:** follow-up to `2026-11-23_00-15_webphone-detection-precision-signature-fragment.md` (same work item; this session executed that report's next-step list)

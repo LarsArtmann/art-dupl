@@ -1,6 +1,6 @@
 # Execution Plan: Fleet Lib Review Outcomes — Pareto Breakdown
 
-**2026-11-23 01:28 · art-dupl @ fork · basis: `docs/status/2026-11-23_01-21_fleet-lib-review-status.md` §f (50 items) + TODO_LIST T20/G9/G11**
+**2026-11-23 01:28 · art-dupl @ fork · basis: `docs/status/archived/2026-11-23_01-21_fleet-lib-review-status.md` §f (50 items) + TODO_LIST T20/G9/G11**
 
 **What this plan IS:** every TODO surfaced by the 2026-11-22/23 fleet library review, ranked by Pareto tiers, split into 30–100min tasks (table 1) and ≤12min micro-tasks (table 2), with an execution graph. Nothing here re-researches the audit — all facts are pinned in `docs/review/libs/*.md` (citation-swept, exit 0).
 

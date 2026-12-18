@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-18 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status: webphone detection precision — signature-fragment pattern, PATH-shadow warning, recurrence #19 restore
 
 **Date:** 2026-11-23 (session started 2026-11-22 late evening)

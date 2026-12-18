@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-18 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status: docs-health AUDIT pass — battery 3 red → 5/5 PASS, 2026-0* corpus swept, modularization family archived
 
 **Created:** 2026-11-24 06:44 CET · Crush agent (docs-health skill, ANNOTATE+VERIFY+archive wave) · backlog basis: the live docs-gates battery (3 red) + owner directive "view ALL \*\*/2026-0\* files"

@@ -63,7 +63,7 @@ How to read it:
   Q1 lands. Structural fix PENDING owner Q1 (report §g): add `go-auto-upgrade` to `.buildflow.yml` `skip_steps` (exact
   precedent: the `golangci-lint-auto-configure` skip) and/or negotiate an upstream exclusion mechanism, plus
   root-cause the pre-commit hook bypass (`2a9291ba` is the SECOND commit to pass through the tracked hook).
-  Session report: `docs/status/2026-11-15_07-39_jsonv2-recurrence-16-root-caused-buildflow-go-auto-upgrade.md`.
+  Session report: `docs/status/archived/2026-11-15_07-39_jsonv2-recurrence-16-root-caused-buildflow-go-auto-upgrade.md`.
   Lessons: (1) check `pgrep -af buildflow` before forensics — "file changed underneath me" means "another writer
   exists" first, mystery second; (2) ledger hypotheses stay marked as hypotheses until evidence lands (the #16
   note above carried a wrong mechanism for hours); (3) never pipe first-read gate output through `tail -N`.

@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-18 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status Report: jsonv2 Recurrence #16 Root-Caused (BuildFlow `go-auto-upgrade`) — Session Report
 
 **Date:** 2026-11-15 07:39 CET
