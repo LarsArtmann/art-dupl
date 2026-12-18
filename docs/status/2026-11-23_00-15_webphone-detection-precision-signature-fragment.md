@@ -63,29 +63,29 @@
 5. Prove the self-scan 61→62 detected delta source (expect: the two new test fixtures).
 6. Determinism check on webphone (parallel vs `--search-workers 1`, sorted group sets byte-identical).
 7. Owner Q1: investigate how `8ce90a47` bypassed `go-auto-upgrade` skip_steps (git timestamps + BuildFlow logs).
-8. Owner Q1: upstream BuildFlow exclusion mechanism for ADR-0024 repos (end the restore-forever loop).
-9. Extend corpus-diff.py with shown/suppressed count comparison (suppression-visible mode).
-10. Add `-t 3` corpus validation to the precision-pass protocol (documented cadence entry).
-11. Audit webphone for MISSED generics candidates (recall, not precision).
-12. Register webphone@10327ed8 in docs/benchmarks/README.md corpus notes.
-13. Consider warning on analysis runs too (not just `version`) when PATH shadows — maybe only when footer version != newest copy seen.
-14. Add a `-t 3` self-maintaining bdd fixture for the `.go`-test-file param class (`dir string` mega-group) pinning the mixed-parser guard end-to-end.
-15. Review whether `signature-fragment` should also cover statement-free `.go` files (currently GoSnippet-gated; identical struct-field groups in pure-type files stay visible — deliberate, but undocumented as a decision).
-16. Multi-line signature fragments: no line gate by design — add a corpus probe for multi-line Field/FieldList-rooted groups to confirm zero over-suppression in the wild.
-17. Reconcile the resurfaced bloop warnings (`extractability_bench_test.go` b.N) with AGENTS.md's "CLOSED" claim.
-18. go-cqrs-lite corpus pin is stale vs its documented baseline (repo drifted under its own daemon) — re-pin and re-baseline counts.
-19. CHANGELOG: check whether the repo keeps one and whether the pattern + warning warrant entries.
-20. Consider `art-dupl doctor` subcommand aggregating: PATH-shadow check, go/toolchain pin check, cache-version vs binary, stale-baseline detection.
-21. Sweep other LarsArtmann machines/repos for multi-copy art-dupl installs (the warning only helps when `version` is run). **→ routed to TODO_LIST MEDIUM Priority Sweep machines/repos for multi-copy art-dupl installs row**
-22. Add the PATH-shadow warning output to a bdd spec (currently unit-level only).
-23. Document the defense-in-depth relationship (signature-fragment ∪ trivial-fragment) in ACTIONABILITY_PATTERNS.md priority notes.
-24. Investigate why `--include-pattern` scoping run showed different totals (23 groups vs 261 — expected, but worth a sanity pin).
-25. Templ `templ List(lang Lang)` component params: verify they classify as GoSnippet Fields too (fixture suggested they might not — the pattern test found ≥2, did not assert exact count).
-26. Re-run the 2026-10-30 precision-pass corpus matrix with the new binary to refresh all documented numbers in one wave.
-27. Check whether `printer/finding` provider output should expose the new pattern label (currently CLI-only classification — deliberate, but re-confirm after provider version bump).
-28. The user's `-t 3` habit: if intentional, consider a documented "low-threshold profile" (paired flags) instead of raw `-t 3`.
-29. Remove/keep `/tmp/art-dupl-fix`, `/tmp/art-dupl-head`, `/tmp/art-dupl-warn` scratch binaries after user installs. **→ routed to TODO_LIST MEDIUM Priority Install-or-trash the /tmp scratch binaries row**
-30. Consider nix flake `apps` output for a canonical `nix run` path so the system copy stops drifting.
+   ~~8. Owner Q1: upstream BuildFlow exclusion mechanism for ADR-0024 repos (end the restore-forever loop).~~ decided 2026-12-17: the repo-side skip in `.buildflow.yml` plus the `internal/pipelineconfig` gate hold the loop closed; an upstream mechanism is not pursued, and the remaining destroyer question is TODO_LIST row "`.buildflow.yml` deleter forensics" (plan A26a).
+8. Extend corpus-diff.py with shown/suppressed count comparison (suppression-visible mode).
+9. Add `-t 3` corpus validation to the precision-pass protocol (documented cadence entry).
+10. Audit webphone for MISSED generics candidates (recall, not precision).
+11. Register webphone@10327ed8 in docs/benchmarks/README.md corpus notes.
+12. Consider warning on analysis runs too (not just `version`) when PATH shadows — maybe only when footer version != newest copy seen.
+13. Add a `-t 3` self-maintaining bdd fixture for the `.go`-test-file param class (`dir string` mega-group) pinning the mixed-parser guard end-to-end.
+14. Review whether `signature-fragment` should also cover statement-free `.go` files (currently GoSnippet-gated; identical struct-field groups in pure-type files stay visible — deliberate, but undocumented as a decision).
+15. Multi-line signature fragments: no line gate by design — add a corpus probe for multi-line Field/FieldList-rooted groups to confirm zero over-suppression in the wild.
+16. Reconcile the resurfaced bloop warnings (`extractability_bench_test.go` b.N) with AGENTS.md's "CLOSED" claim.
+17. go-cqrs-lite corpus pin is stale vs its documented baseline (repo drifted under its own daemon) — re-pin and re-baseline counts.
+    ~~19. CHANGELOG: check whether the repo keeps one and whether the pattern + warning warrant entries.~~ done 2026-12-17 (verified): `CHANGELOG.md` carries the `signature-fragment` entry under Unreleased.
+18. Consider `art-dupl doctor` subcommand aggregating: PATH-shadow check, go/toolchain pin check, cache-version vs binary, stale-baseline detection.
+19. Sweep other LarsArtmann machines/repos for multi-copy art-dupl installs (the warning only helps when `version` is run). **→ routed to TODO_LIST MEDIUM Priority Sweep machines/repos for multi-copy art-dupl installs row**
+20. Add the PATH-shadow warning output to a bdd spec (currently unit-level only).
+21. Document the defense-in-depth relationship (signature-fragment ∪ trivial-fragment) in ACTIONABILITY_PATTERNS.md priority notes.
+22. Investigate why `--include-pattern` scoping run showed different totals (23 groups vs 261 — expected, but worth a sanity pin).
+23. Templ `templ List(lang Lang)` component params: verify they classify as GoSnippet Fields too (fixture suggested they might not — the pattern test found ≥2, did not assert exact count).
+24. Re-run the 2026-10-30 precision-pass corpus matrix with the new binary to refresh all documented numbers in one wave.
+25. Check whether `printer/finding` provider output should expose the new pattern label (currently CLI-only classification — deliberate, but re-confirm after provider version bump).
+26. The user's `-t 3` habit: if intentional, consider a documented "low-threshold profile" (paired flags) instead of raw `-t 3`.
+27. Remove/keep `/tmp/art-dupl-fix`, `/tmp/art-dupl-head`, `/tmp/art-dupl-warn` scratch binaries after user installs. **→ routed to TODO_LIST MEDIUM Priority Install-or-trash the /tmp scratch binaries row**
+    ~~30. Consider nix flake `apps` output for a canonical `nix run` path so the system copy stops drifting.~~ done 2026-12-17 (verified): `flake.nix` exports an `apps` output with `default` and `art-dupl`; the drifting system copy is TODO_LIST row "Install the corrected art-dupl binary into the nix system profile".
 
 ## g) QUESTIONS FOR THE OWNER (cannot be answered from the repo)
 

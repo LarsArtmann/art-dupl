@@ -332,42 +332,42 @@ ORDER BY repo_hash, recorded_at;
 
 4. Fix the unit everywhere: `finding_count` is clone occurrences, unsuppressed, not "clone-group
    counts" (sections 00, 01 strengths and gap box, 07, Phase 0). Critical / S / Documentation.
-5. Add a "what the DB holds today" table from Ledger 1, with the query that produced it.
+   ~~5. Add a "what the DB holds today" table from Ledger 1, with the query that produced it.~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture".
    High / S / Documentation.
-6. State E's real ceiling: no analyzer identity per row, so curves cannot be segmented across
+5. State E's real ceiling: no analyzer identity per row, so curves cannot be segmented across
    art-dupl releases; add a matrix row "Analyzer identity per datapoint". High / S / Documentation.
-7. Write the reader contract into Phase 0: filter `status='success' AND json_valid(findings_json)`;
+6. Write the reader contract into Phase 0: filter `status='success' AND json_valid(findings_json)`;
    empty `findings_json` on success means zero findings; dedupe on `repo_hash` + `git_head`; series
    key on `repo_hash` because names collide (240 names for 297 hashes). High / S / Documentation.
-8. Replace "cached step rows need verification" with the answer and its evidence. Medium / S /
+7. Replace "cached step rows need verification" with the answer and its evidence. Medium / S /
    Documentation.
-9. Correct the overview route: the service user cannot read the 0700 state DB, so E-via-overview is
+8. Correct the overview route: the service user cannot read the 0700 state DB, so E-via-overview is
    the evidence-file recipe (timer writes JSON, `file:` source), not a direct SQLite source.
    High / S / Documentation.
-10. Put the retention cliff date into Q4 and E's costs (GC runs at pipeline setup; first art-dupl
-    rows purge from 2026-12-24). High / S / Documentation.
-11. One wording sweep for pre-directive leftovers: section 00's "per-repo files, hub SQLite, git
+9. Put the retention cliff date into Q4 and E's costs (GC runs at pipeline setup; first art-dupl
+   rows purge from 2026-12-24). High / S / Documentation.
+10. One wording sweep for pre-directive leftovers: section 00's "per-repo files, hub SQLite, git
     history" and every "snapshot files" that survived the central-store amendment. Medium / S /
     Documentation.
-12. Resolve "Zero new services either way" against Q1's store host in the bottom-line callout.
+11. Resolve "Zero new services either way" against Q1's store host in the bottom-line callout.
     Medium / S / Documentation.
-13. Correct Option B: `compliance.Record` (`reporter.go:62`) writes the replacing fleet document;
+12. Correct Option B: `compliance.Record` (`reporter.go:62`) writes the replacing fleet document;
     the hub's append-only path is `WriteEvidence` (`hub/internal/cache/cache.go:100`). Medium / S /
     Documentation.
-14. Correct the overview "three data-entry modes" cite: `compliance_source.go:18-44` documents two
+13. Correct the overview "three data-entry modes" cite: `compliance_source.go:18-44` documents two
     plus off; the socket mode belongs to the policy source. Low / S / Documentation.
-15. Qualify "already in production on overview.home.lan": on this machine the overview unit sets no
+14. Qualify "already in production on overview.home.lan": on this machine the overview unit sets no
     compliance, hotspot or policy variables, and no timer matching overview, compliance, evidence or
     dupl exists besides the healthcheck and watchdog timers. Medium / S / Documentation.
-16. Cite full paths in the appendix: `fold.go`, `v1.go`, `reporter.go` are go-compliance repo-root
+15. Cite full paths in the appendix: `fold.go`, `v1.go`, `reporter.go` are go-compliance repo-root
     files, not under `hub/`. Low / S / Documentation.
-17. Label appendix rows firsthand versus explorer-sourced (19-01 item 11); Ledger 2 can be pasted
+16. Label appendix rows firsthand versus explorer-sourced (19-01 item 11); Ledger 2 can be pasted
     in. Medium / S / Documentation.
-18. Re-scope Phase 1: `stats --format json` already emits most of the snapshot; soften the "~2 days"
+17. Re-scope Phase 1: `stats --format json` already emits most of the snapshot; soften the "~2 days"
     (19-01 item 12). Medium / S / Documentation.
-19. Fix scorecard card 3, give the "Repos" tags a meaning, add a "what decision does this dashboard
+18. Fix scorecard card 3, give the "Repos" tags a meaning, add a "what decision does this dashboard
     change" paragraph. Low / S / Documentation.
-20. Add the compliance latest-run blind spot to the E section: for 154 of 297 repos the latest
+19. Add the compliance latest-run blind spot to the E section: for 154 of 297 repos the latest
     art-dupl row carries no count, so "latest cell" is not "latest count". Medium / S / Documentation.
 
 **Durability of the proposal and its siblings**
@@ -443,11 +443,11 @@ ORDER BY repo_hash, recorded_at;
 
 **Docs-health**
 
-49. HARVEST this section into TODO_LIST / ROADMAP with routing rigor (most items are contingent on
-    g1 and g2). High / S / Documentation.
+~~49. HARVEST this section into TODO_LIST / ROADMAP with routing rigor (most items are contingent on~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture" and TODO_LIST row "Verify the duplication-trends proposal's cross-repo cites"; most items wait on those decisions.
+g1 and g2). High / S / Documentation.
 50. ANNOTATE, not rewrite: the 19-01 report's items 6, 7, 9, 10; the 11-27 report's b4 and the
-    practical half of its g1; TODO_LIST row 29 with the remainder listed in b4 above.
-    High / S / Documentation.
+practical half of its g1; TODO_LIST row 29 with the remainder listed in b4 above.
+High / S / Documentation.
 
 ## g) Questions I cannot answer myself
 

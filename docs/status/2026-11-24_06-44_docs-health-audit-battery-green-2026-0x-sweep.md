@@ -202,58 +202,58 @@ repos, website, or fleet-wide state.
    data) — upstream question or local doc (TODO row).
 6. Archive the ~29 undated legacy status reports (pre-existing row; subagent extraction recipe).
 7. check-rows leveling pass over the 160 pass-3-wave archived files (pre-existing row).
-8. FEATURES.md job-fitness pass (my b1 gap): audience question before fact-check.
-9. Explicit AGENTS.md update-consideration pass (my b2 gap): DF-churn lesson, VACUUM finding.
-10. Write `scripts/archive-doc.sh` (gate-before-move + manifest, per e2).
-11. Upstream docs-gates: audit-all fixpoint/flip mode (e1).
-12. Upstream docs-gates: ledger-marker trailing-note tolerance (e3).
-13. Upstream docs-gates annotator fixes (pre-existing rows): status-items per-cell strikes,
+   ~~8. FEATURES.md job-fitness pass (my b1 gap): audience question before fact-check.~~ adopted 2026-12-17: TODO_LIST row "FEATURES.md job-fitness pass".
+8. Explicit AGENTS.md update-consideration pass (my b2 gap): DF-churn lesson, VACUUM finding.
+   ~~10. Write `scripts/archive-doc.sh` (gate-before-move + manifest, per e2).~~ not-do 2026-12-17: `docs-gates archive` provides the gate-before-move check and each move stays a `git mv` per report (plan A14b); a wrapper script would only hide the two steps that need eyes.
+9. Upstream docs-gates: audit-all fixpoint/flip mode (e1).
+   ~~12. Upstream docs-gates: ledger-marker trailing-note tolerance (e3).~~ duplicate 2026-12-17: TODO_LIST row "docs-health annotator upstream fixes" (plan A21c).
+10. Upstream docs-gates annotator fixes (pre-existing rows): status-items per-cell strikes,
     ambiguous-key warning.
-14. Trust-but-verify pass over the second session's `392d9222` (v1.16.0 adoption + citation-sweep
+11. Trust-but-verify pass over the second session's `392d9222` (v1.16.0 adoption + citation-sweep
     rewrite landed adjacent to my work; gates green, claims unverified by me).
-15. Verify the webphone §c NOT-STARTED tail actually shipped somewhere (nix flake check on the
+12. Verify the webphone §c NOT-STARTED tail actually shipped somewhere (nix flake check on the
     feature tree, `--full` boundary, recall audit, determinism re-check, pin registry row).
-16. Release the markup-identity + check-json work (CacheVersion 9; release note must say
+13. Release the markup-identity + check-json work (CacheVersion 9; release note must say
     "re-run `art-dupl baseline`") — owner-gated, pre-existing.
-17. Decision-sheet answers: g1/g2/g3/binfmt — owner.
-18. Threshold + test-inclusion in analyzer policy — owner question, pre-existing.
-19. Branch protection with required checks + failure notifications (#18).
-20. go-paperless v0.4.3 tag + release (#20, memo exists).
-21. Windows exe-start fix: one green windows-lane confirm, then close (#4).
-22. G9: retire the windows GOEXPERIMENT env split if the crash class is gone.
-23. G11: toolsdk upstream per-value validation hook (upstream-gated).
-24. D3: lane-overlap measurement post-soak (jscpd vs art-dupl findings per repo).
-25. Fleet rollout of the core-lane blank-import pattern to other consumer repos.
-26. Sweep gogenfilter consumers to v3.6.1 (9 repos with red baselines, M17 checklist).
-27. Fleet audit: `filepath.Separator` matching in other repos (#15).
-28. pma auto-commit daemon blind spot (mid-edit unformatted commits) — BuildFlow-side.
-29. statix + govet lanes for `flake.nix` (pre-existing).
-30. `cmd/run_suppression.go` carve-out (pre-existing).
-31. empty-snapshot guard C in `check-docs-freshness.sh` (pre-existing row; proposal file kept
+14. Decision-sheet answers: g1/g2/g3/binfmt — owner.
+15. Threshold + test-inclusion in analyzer policy — owner question, pre-existing.
+16. Branch protection with required checks + failure notifications (#18).
+17. go-paperless v0.4.3 tag + release (#20, memo exists).
+18. Windows exe-start fix: one green windows-lane confirm, then close (#4).
+19. G9: retire the windows GOEXPERIMENT env split if the crash class is gone.
+20. G11: toolsdk upstream per-value validation hook (upstream-gated).
+21. D3: lane-overlap measurement post-soak (jscpd vs art-dupl findings per repo).
+22. Fleet rollout of the core-lane blank-import pattern to other consumer repos.
+23. Sweep gogenfilter consumers to v3.6.1 (9 repos with red baselines, M17 checklist).
+24. Fleet audit: `filepath.Separator` matching in other repos (#15).
+25. pma auto-commit daemon blind spot (mid-edit unformatted commits) — BuildFlow-side.
+26. statix + govet lanes for `flake.nix` (pre-existing).
+27. `cmd/run_suppression.go` carve-out (pre-existing).
+28. empty-snapshot guard C in `check-docs-freshness.sh` (pre-existing row; proposal file kept
     live as its fuel).
-32. DescribeTable skill-recipe decision (owner-gated, pre-existing).
-33. bandit lane INFO-chatter exclusion (pre-existing).
-34. sqlite resume-DB policy doc or busy_timeout upstream (pre-existing).
-35. file-size-check policy (82 findings, owner call, pre-existing).
-36. ROADMAP: Lighthouse CI + `lighthouserc.json` wiring (confirmed still open this pass).
-37. ROADMAP: golden-corpus recall harness.
-38. ROADMAP: same-function clone tag.
-39. ROADMAP: `unknown` category → AST-type fallback.
-40. Fix the non-UTF-8 bytes in whichever status report crashes byte-exact tooling (11-15 §f45).
-41. Decide `2026-10-05_pass-verdicts/` fate (pre-existing).
-42. AGENTS.md size reduction (≈375 → ≤220 lines; buildflow finding persists).
-43. Record "verify the stimulus before the measurement" in crush-config lessons (parked twice).
-44. Inventory live `docs/brainstorming/`, `docs/analysis/`, `docs/reviews/` for undated
+29. DescribeTable skill-recipe decision (owner-gated, pre-existing).
+30. bandit lane INFO-chatter exclusion (pre-existing).
+31. sqlite resume-DB policy doc or busy_timeout upstream (pre-existing).
+32. file-size-check policy (82 findings, owner call, pre-existing).
+33. ROADMAP: Lighthouse CI + `lighthouserc.json` wiring (confirmed still open this pass).
+34. ROADMAP: golden-corpus recall harness.
+35. ROADMAP: same-function clone tag.
+36. ROADMAP: `unknown` category → AST-type fallback.
+    ~~40. Fix the non-UTF-8 bytes in whichever status report crashes byte-exact tooling (11-15 §f45).~~ done 2026-12-17: every report under `docs/status/` decodes as UTF-8 (scan on 2026-12-17).
+37. Decide `2026-10-05_pass-verdicts/` fate (pre-existing).
+38. AGENTS.md size reduction (≈375 → ≤220 lines; buildflow finding persists).
+39. Record "verify the stimulus before the measurement" in crush-config lessons (parked twice).
+40. Inventory live `docs/brainstorming/`, `docs/analysis/`, `docs/reviews/` for undated
     stragglers (my b4 scope gap).
-45. Refresh `docs/status/README.md` if it still describes the pre-archive corpus (not checked).
-46. Consider a scheduled `docs-gates run .` (cron/systemd timer) so drift is caught between
+41. Refresh `docs/status/README.md` if it still describes the pre-archive corpus (not checked).
+42. Consider a scheduled `docs-gates run .` (cron/systemd timer) so drift is caught between
     sessions, not only at session starts.
-47. Re-check `/tmp` scratch binaries' existence at next session (/tmp rots; the TODO row
+43. Re-check `/tmp` scratch binaries' existence at next session (/tmp rots; the TODO row
     cites a 2026-11-23 observation).
-48. Extend `docs-gates purge` usage: cadence says PURGE-HEALTHY (0 struck rows counted) but
+44. Extend `docs-gates purge` usage: cadence says PURGE-HEALTHY (0 struck rows counted) but
     TODO_LIST visually carries many `- [x] ~~...~~ DONE` rows — reconcile the scanner's
     definition with the visible ledger (why does cadence count 0?).
-49. Archive-gate the two planning HTML banners for formatter stability (dprint was live
+45. Archive-gate the two planning HTML banners for formatter stability (dprint was live
     mid-session; the inserted banner divs should be re-verified after the next format pass).
 
 ## g) QUESTIONS I CANNOT FIGURE OUT MYSELF

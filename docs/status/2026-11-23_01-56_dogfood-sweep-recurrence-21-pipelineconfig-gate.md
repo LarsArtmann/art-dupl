@@ -79,7 +79,7 @@
 
 _User asked for up to 50; 30 honest items beat 50 padded ones. Sorted by impact. Items 1–8 are the session's direct follow-ups; 9–30 are adjacent work this session surfaced. Most of 12–30 are ROADMAP fuel per the docs-health HARVEST routing rules._
 
-1. **HARVEST this report's section into `TODO_LIST.md`/`ROADMAP.md`** (docs-health ritual; this list is the input).
+~~1. **HARVEST this report's section into `TODO_LIST.md`/`ROADMAP.md`** (docs-health ritual; this list is the input).~~ done 2026-11-23: harvested into TODO_LIST.md; plan A12 synced the list on 2026-12-17.
 2. **Extend `.githooks/pre-commit` to also run `go test -count=1 ./cmd/ -run TestGoLinePin`** (or the whole pin test package) — the flipped-pin-in-a-commit class needs the same mechanical gate jsonv2gate has. Cheap, tonight-justified.
 3. **Root-cause the `.buildflow.yml` destroyer**: instrument or audit what packages daemon commits (BuildFlow daemon config? A cleanup heuristic that treats non-default files as debris?). Two strikes with identical fingerprints = a mechanism, not an accident.
 4. **Resolve owner Q1**: upstream BuildFlow exclusion mechanism for `go-auto-upgrade`, or declare the skip permanent fleet-wide (see questions below).

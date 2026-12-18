@@ -144,16 +144,16 @@ and skill references, NOT from reading its source.
 15. Dogfood art-dupl's own repo first
 16. Choose host: overview panel vs static page vs `buildflow history` extension
 17. If overview: dupl_source.go per hotspot recipe + engine union + route/nav/templ
-18. Policy segmentation labels at count level (cacheVersion breaks when known)
-19. Sparse-cadence rendering (gaps, not zero-fills)
-20. Cross-machine reachability check for the DB (ties to Q-topology from round 1, still unanswered)
+~~18. Policy segmentation labels at count level (cacheVersion breaks when known)~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture".
+~~19. Sparse-cadence rendering (gaps, not zero-fills)~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture".
+~~20. Cross-machine reachability check for the DB (ties to Q-topology from round 1, still unanswered)~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture" (the topology question is part of that decision).
 
 **Phase 1: snapshot + central store (if approved):**
 21. Domain types first: Snapshot event, TrendsMetrics, with invariants written down
 22. NDJSON wire spec (stdout + file) — interchange only
 23. system.New composition root: DomainConfig (SnapshotRecorded) + DeploymentConfig (sqlite)
 24. metaengine Query[Q,R] read models: per-project series, cohort sets, fleet rollup
-25. Decide event vs command ingest surface (ingest command with idempotency middleware?)
+~~25. Decide event vs command ingest surface (ingest command with idempotency middleware?)~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture".
 26. systemscenario BDD: Given snapshots When query Then series (frozen ManualClock)
 ~~27. metaengine.ServeSSE dashlet for live latest-values~~ decided 2026-11-24 — proposal Phase-2+ surface, rides the open decision row "Decide the duplication-trends dashboard architecture" (TODO_LIST); no standalone dispatch.
 28. Engine A/B: sqlite vs pebble via cqrs-bench if write volume matters
@@ -162,8 +162,8 @@ and skill references, NOT from reading its source.
 31. Cohort diff engine (new/resolved/surviving) as a read model, not CLI logic
 32. Retention/pruning policy for the store (does 90d apply? owner taste)
 33. Module layout decision: store inside art-dupl repo (single go.mod gains system+metaengine deps) vs separate module — owner question (see g3)
-34. Mixed-fidelity decision: do BuildFlow count-datapoints ingest into the same store? (see g2)
-35. HOW_TO_USE + AGENTS.md conventions: observer-effect rule, snapshot flags
+~~34. Mixed-fidelity decision: do BuildFlow count-datapoints ingest into the same store? (see g2)~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture".
+~~35. HOW_TO_USE + AGENTS.md conventions: observer-effect rule, snapshot flags~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture".
 36. Baseline-history backfill importer (read-only, from committed .art-dupl-baseline.json revisions)
 37. Threshold/mode standard recorded per datapoint (self-describing curves)
 
@@ -172,14 +172,14 @@ and skill references, NOT from reading its source.
 ~~39. Time-axis/sparkline component (first in repo)~~ decided 2026-11-24 — proposal Phase-2 rendering concern, rides the open decision row "Decide the duplication-trends dashboard architecture" (TODO_LIST); no standalone dispatch.
 40. Fleet heatmap + per-project rows + cohort-churn table
 41. Family-age metric (oldest surviving GroupID)
-42. TTL/SSE refresh wiring via enrichmentEngine[T]
+~~42. TTL/SSE refresh wiring via enrichmentEngine[T]~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture".
 
 **Later / upstream:**
 43. Phase 3 daemon trigger: async analyzer lane (timeout, min-interval, budget) exec'ing snapshot
 44. BuildFlow digest-column upstream option (v13 pattern, ~1KB group-id list) if E ceiling matters
 45. `buildflow history` exposing finding counts in RunSummary (upstream)
-46. Phase 4 hub graduation watch (tag + series API)
-47. JSONL→compliance.Record adapter only if Phase 4 happens
+~~46. Phase 4 hub graduation watch (tag + series API)~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture".
+~~47. JSONL→compliance.Record adapter only if Phase 4 happens~~ duplicate 2026-12-17: TODO_LIST row "Decide the duplication-trends dashboard architecture".
 
 **Docs/hygiene:**
 48. Index the proposal (research README row or proposals/README)

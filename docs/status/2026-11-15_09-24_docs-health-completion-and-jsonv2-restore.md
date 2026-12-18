@@ -76,17 +76,17 @@ Everything carried in the 08:18 report §c plus the 07:39 report's P0/P1 items t
 **P2 — carried release/infra work (owner-gated where marked)**
 16. Release the markup-identity + check-json work (release note must say "re-run `art-dupl baseline`" for CacheVersion 9) — owner-gated.
 17. Decide threshold + test-inclusion in the analyzer policy — owner question.
-18. dprint 211-file drift decision (Q2 of the 07:39 report).
+~~18. dprint 211-file drift decision (Q2 of the 07:39 report).~~ decided 2026-12-17: dprint stays the formatter of the BuildFlow lane for this repo's markdown and config (`dprint.json` at the repo root); the drift is gone, `buildflow -s dprint-format` reported no unformatted file on 2026-12-17.
 19. cue-vet: align `ci.yml` `runs-on` schema; add `concurrency:` to `release.yml`.
 20. Drop the patch component from `go-version` in `.github/workflows/arch-lint.yml`.
 21. shellcheck SC2034: remove/export `CGONOTE` in `scripts/check-boundary.sh`.
 22. bandit lane: exclude INFO chatter (TODO row).
-23. pytest lane: point at real tests or skip (collects 0 items).
+~~23. pytest lane: point at real tests or skip (collects 0 items).~~ adopted 2026-12-17: TODO_LIST row "BuildFlow preflight and history findings from the 2026-12-16 sessions" (part 3: the lane collects no Python tests).
 24. sqlite resume-DB policy: single-instance doc or busy_timeout upstream.
 25. `nix flake check --all-systems` (aarch64 lanes unchecked on this host).
 26. One full quiet-machine `buildflow --build-mode=full` run to confirm the test-race/nix-build chronic reds are dead post-restore.
 27. Rebuild + reinstall the BuildFlow binary (binary 1d474a0 vs HEAD 57e1f83 was flagged in the 07:39 run).
-28. `/mnt/buildcache/npm` "no space left on device" (recreate or repoint).
+~~28. `/mnt/buildcache/npm` "no space left on device" (recreate or repoint).~~ resolved 2026-12-17: the cache volume has 53 GB free (220 GB, 75 percent used) and the directory exists.
 
 **P3 — carried product work**
 29. go-paperless v0.4.3 tag + release (#20, memo exists).
@@ -104,9 +104,9 @@ Everything carried in the 08:18 report §c plus the 07:39 report's P0/P1 items t
 41. Same-function clone tag (ROADMAP row, routed today).
 42. `unknown` category → AST-type fallback (ROADMAP row, routed today).
 43. empty-snapshot guard C: extend `check-docs-freshness.sh` (TODO row).
-44. `--type-aware-load-timeout` flag (ROADMAP-class idea; parked).
+~~44. `--type-aware-load-timeout` flag (ROADMAP-class idea; parked).~~ not-do 2026-12-17: the load is cancellable with Ctrl+C (since 2026-10-24) and plan A8 and A28 attack the wait itself; ROADMAP.md names no such flag.
 45. Real-signal SIGINT spawn test for the type-load phase (parked since 2026-10-24; unit-level ctx test exists).
-46. `restore-from.sh` playbook script (parked twice; per-file restore discipline is documented in AGENTS #16).
+~~46. `restore-from.sh` playbook script (parked twice; per-file restore discipline is documented in AGENTS #16).~~ not-do 2026-12-17: restore sources must be chosen per file (AGENTS.md, recurrence #16), so a script would automate the one step that needs judgment; the `.buildflow.yml` skip makes restores rare.
 47. Monthly self-scan cadence: next `scripts/self-scan.sh` window (ledger last entry 2026-10-11; AGENTS tracks the schedule).
 48. File-size-check policy (82 findings, worst 1,269 lines — owner call).
 49. Dockerfile: adopt multi-stage or delete (unused).

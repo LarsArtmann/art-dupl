@@ -102,7 +102,7 @@
 **ROADMAP-grade (direction, not slices):**
 26. Re-audit go-finding per module train (core/toolsdk/analysis/pipeline tag independently).
 27. Re-open any NOT-ADOPTED verdict only on its report's RECONSIDER-WHEN trigger (already documented; keep it that way).
-28. Fleet-level: propose a consumer-side "config-policy intent" surface in toolsdk (the linter-autoconfigure-sdk flip trigger) — discussion issue first.
+~~28. Fleet-level: propose a consumer-side "config-policy intent" surface in toolsdk (the linter-autoconfigure-sdk flip trigger) — discussion issue first.~~ duplicate 2026-12-17: upstream issue LarsArtmann/linter-autoconfigure-sdk#4 carries the per-repo carve-out this asks for.
 29. Fleet-level: propagate "DetectV2 + FilesScanned" as the fleet-standard coverage pattern (go-linter-sdk's CoverageReporter vs toolsdk DetectV2 overlap — one should win upstream).
 30. Split-brain reduction: pick ONE canonical home for verdicts (dashboard) and make README/AGENTS rows point, not restate.
 31. Generalize the mixed-pin lesson: check every go-finding consumer repo (go-compliance, BuildFlow) for core/toolsdk version skew.
@@ -111,7 +111,7 @@
 34. Pin proxy fetchability: `go mod download github.com/larsartmann/go-finding@v1.16.0` in CI (proves the tag, not just the local git).
 35. Check `exhaustruct_v5` at `.golangci.yml:358` — confirm it's an intended settings key (guard says OK) and document why it differs from the banned enable-list name.
 36. Add "mixed-pin" and "stamp defect" as glossary rows in `docs/DOMAIN_LANGUAGE.md` (they're now recurring vocabulary).
-37. Dashboard: add a band column (very high/high/moderate/unrealized) to the verdict table for rubric consistency.
+~~37. Dashboard: add a band column (very high/high/moderate/unrealized) to the verdict table for rubric consistency.~~ done 2026-12-17 (verified): `docs/review/libs/index.html` has a Band column and the band scale note.
 38. Dashboard: record group provenance (A/B/C) per row — the footer names groups, rows don't.
 39. Screenshot the two README indexes if they ever grow dashboard-shaped content (today they're plain tables — fine).
 40. Run the monthly docs-health pass (next due 2026-12-14; this run's G8/T07b strikes already ride its grammar).
@@ -119,7 +119,7 @@
 42. Consider archiving ritual for `docs/review/` snapshots once they age (mirror `docs/status/archived/` only if the corpus grows past a screen).
 43. Add the fleet-run brief template + sweep script to the library-deep-dive skill's fleet-runbook section (cross-project improvement, skill authoring).
 44. Teach the sweep about `<submodule>/`-qualified tags in multi-module repos (analysis/v1.15.1 style refs in prose aren't citations, but near-misses could false-positive).
-45. Sweep false-positive audit: run it over unrelated existing docs (docs/status) once to measure noise before gating it in CI.
+~~45. Sweep false-positive audit: run it over unrelated existing docs (docs/status) once to measure noise before gating it in CI.~~ duplicate 2026-12-17: TODO_LIST row "Linter Pareto re-review" (plan A27b), where the audit trial's noise is measured before any lane.
 46. Evaluate `BoolFromContext` semantics vs the load-bearing `emit-suppressed-accepted` default (false) — one more test that the swap keeps the default byte-identical.
 47. Check whether `printer/finding` `Options.Threshold` should ride `SetRunProperty` in the SDK lane too (T20c detail).
 48. BuildFlow-side: assert the provider's `toolsdk/v1.16.0` options surface stays declarative-only (no value checks) when adopting T20d (D1 contract).

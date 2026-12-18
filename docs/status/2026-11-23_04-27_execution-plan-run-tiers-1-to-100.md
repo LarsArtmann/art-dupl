@@ -82,24 +82,24 @@ Non-self-caused incidents absorbed (foreign sessions, handled per collision doct
 2. Run `nix flake check` (M55) — with the new `citation-sweep` check included.
 3. Prepare the release slice: CHANGELOG entry for DetectV2/Relativize/run-properties/accessor-swap/bump (M37).
 4. Cut the art-dupl release (go-release skill flow: verify, tag, assets) (M37/task 14).
-5. Push fork so the tag/pseudo-version is fetchable (prereq for 6–8).
-6. `go get github.com/LarsArtmann/art-dupl@<new>` in ~/projects/BuildFlow (M22/task 9) — raises its go-finding core to v1.16.0, killing the main-module skew.
-7. Bump BuildFlow's nested `domain/tool` module go-finding pin (v1.15.0 → v1.16.0) (M42 fix).
-8. Lane-soak in BuildFlow: default `filesScanned` ≠ 0 on a non-empty scan; render check (M22 exit condition).
-9. Verify BuildFlow's findings table actually renders the new column (screen-shot or unit render check).
-10. go-compliance: locate the REAL dupl-gate pin (root go.mod has none — it's indirect; find which module pins art-dupl) (M38 correction).
-11. Record the fleet-review checkout pins as an inventory row (M38/task 14).
-12. Close go-finding#53 with "shipped in v1.16.0" (the issue is OPEN but its feature shipped — 30-second own-repo hygiene spotted during T8 gates).
-13. Stamp go-finding CHANGELOG [1.16.0] (fix the defect I filed as #54 — it's Lars's own repo; the issue asks for it, the fix is one heading).
-14. Tag go-finding v1.16.1 or fold into the next train so consumers get a CHANGELOG-accurate release.
-15. Re-run art-dupl self-scan `-t 5` after the release to confirm the provider change didn't disturb the clone-free invariant (AGENTS.md cadence rule).
+   ~~5. Push fork so the tag/pseudo-version is fetchable (prereq for 6–8).~~ done 2026-11-24: pushed; v0.10.0 is fetchable from the module proxy (the CI Fetchability job is green).
+5. `go get github.com/LarsArtmann/art-dupl@<new>` in ~/projects/BuildFlow (M22/task 9) — raises its go-finding core to v1.16.0, killing the main-module skew.
+6. Bump BuildFlow's nested `domain/tool` module go-finding pin (v1.15.0 → v1.16.0) (M42 fix).
+7. Lane-soak in BuildFlow: default `filesScanned` ≠ 0 on a non-empty scan; render check (M22 exit condition).
+8. Verify BuildFlow's findings table actually renders the new column (screen-shot or unit render check).
+9. go-compliance: locate the REAL dupl-gate pin (root go.mod has none — it's indirect; find which module pins art-dupl) (M38 correction).
+10. Record the fleet-review checkout pins as an inventory row (M38/task 14).
+11. Close go-finding#53 with "shipped in v1.16.0" (the issue is OPEN but its feature shipped — 30-second own-repo hygiene spotted during T8 gates).
+12. Stamp go-finding CHANGELOG [1.16.0] (fix the defect I filed as #54 — it's Lars's own repo; the issue asks for it, the fix is one heading).
+13. Tag go-finding v1.16.1 or fold into the next train so consumers get a CHANGELOG-accurate release.
+14. Re-run art-dupl self-scan `-t 5` after the release to confirm the provider change didn't disturb the clone-free invariant (AGENTS.md cadence rule).
 
 **T6/T19/T20 sweep-corpus hardening:**
 16. Content-anchor rollout: add `~token` to the remaining ~10 high-stakes citations in go-finding.md / toolsdk.md (M56).
 17. Anchor the BuildFlow-side citations (sdk_registry.go:108, DetectorV2FromFinding) once the pin bump lands — they will drift then (M56 + T9).
 18. Consider `docs/review/libs/DECISIONS.md` to un-bloat T20 (improvement #5).
 19. Sweep `--json` output mode so CI failures are machine-parseable (unplanned but natural next step).
-20. Flake lane for the audit trial (`linter-autoconfigure-sdk audit` in CI with the false-positive whitelist documented) (M36 follow-up).
+~~20. Flake lane for the audit trial (`linter-autoconfigure-sdk audit` in CI with the false-positive whitelist documented) (M36 follow-up).~~ duplicate 2026-12-17: TODO_LIST row "Linter Pareto re-review" (plan A27b).
 21. File the linter-autoconfigure-sdk issue: audit's linter-name DB is stale (`exhaustruct_v5` + `exhaustruct` both flagged unknown, both real in 2.15.0 — binary-verified) (M36 evidence).
 22. M52: re-date the `analysis/` N/A verdict errata in go-linter-sdk.md (plan task 22).
 ~~23. M51: review-corpus archive-ritual decision + reopen-rule verify + README-screenshot guard note (plan task 22).~~ done 2026-11-24 — executed as T22 in the 2026-11-24 07-26 session: archive-policy section landed in docs/review/README.md, reopen rule verified live (go-compliance.md + go-dag-app.md RECONSIDER-WHEN), analysis/ N/A verdict re-dated with dated errata, README screenshot regenerated with freshness guard (SHA-256 stamp + flake wiring). Evidence: docs/status/2026-11-24_07-26_red-ci-rootcause-fixes-v0100-prep.md §a T22.
@@ -119,7 +119,7 @@ Non-self-caused incidents absorbed (foreign sessions, handled per collision doct
 33. FEATURES.md: add Coverage Evidence + run properties to the SDK section (the new capabilities aren't in the feature inventory yet — only in DOMAIN_LANGUAGE).
 34. HOW_TO_USE.md: provider/SDK section should mention DetectV2 + relativized output for embedders (nothing user-facing documents it yet).
 35. README.md sales page: the BuildFlow integration blurb can now claim coverage evidence ("filesScanned is real") — one-line update.
-36. AGENTS.md: fold the g1 note into the header parenthetical once the owner answers (M34 completion).
+~~36. AGENTS.md: fold the g1 note into the header parenthetical once the owner answers (M34 completion).~~ duplicate 2026-12-17: TODO_LIST row "Answer decision-sheet g1/g2/g3/binfmt"; the note itself left AGENTS.md with the 2026-12-17 diet (260 lines).
 37. ROADMAP.md: the "Relativize IDs" item (if present from the go-finding deep-dive) can be struck as shipped.
 38. TODO_LIST: G9 (windows GOEXPERIMENT split) re-verification is untouched this session — still open from the plan's source status report.
 39. docs/review/README.md: add the two filed issues (#54, linter-autoconfigure-sdk#4) as cross-repo coordination rows.
@@ -135,7 +135,7 @@ Non-self-caused incidents absorbed (foreign sessions, handled per collision doct
 47. bdd/discordsync-style combined-output test for the provider: assert stderr stays clean when FilesScanned flows (machine-format hygiene, mirrors the 2026-09-29 incident class).
 48. pkg/artdupl SDK: expose FilesScanned to direct SDK consumers (FindClonesStreamResult currently carries groups only) — the coverage channel is provider-only today (T20-adjacent idea, needs a design glance).
 49. Dashboard: add the SHIPPED badges (T20 items a–d) so the dashboard stops advertising missed opportunities that no longer exist (T17 completion + errata policy).
-50. Owner questions below (g) — the only items this session cannot do itself.
+~~50. Owner questions below (g) — the only items this session cannot do itself.~~ duplicate 2026-12-17: the (g) items of this report carry them.
 
 ---
 
@@ -145,7 +145,7 @@ Non-self-caused incidents absorbed (foreign sessions, handled per collision doct
    > **DONE 2026-11-24: v0.10.0 released from `fork`** (branch precedent held: tag on the CI-green commit `c5af5529`). Verified: proxy `.info` pins c5af5529, `go list -m` resolves, pkg.go.dev serves v0.10.0, GH Release published with 51 assets (tarballs/zip/deb/apk/rpm + sigs/SBOMs/checksums). One blemish: the release workflow itself went RED on the `nix` pipe — it targets `LarsArtmann/nur-packages`, a repo that does not exist (404), and GoReleaser v2.20 hard-fails the default-branch probe under `skip_upload: auto`. Assets were already uploaded ("release published" precedes the pipe); config fixed forward (`skip_upload: true` + notes template no longer advertises the 404 repo); the tag was NOT moved (proxy pins the original content — moving a published tag poisons go.sum). The buildflow/go-compliance pin bumps ride the release: go-compliance ci.yml bumped to `@v0.10.0` (pushed `2495ad1`, gate locally green with the SHIPPED binary); BuildFlow deferred — an active foreign session was mid-edit there (go_upgrade_failure_cache.go mtime 08:51).
 2. ~~**go-finding#54 self-service:** the stamp defect is in YOUR repo and the fix is one CHANGELOG heading. Want me to just fix it (stamp [1.16.0], open fresh [Unreleased], close #53 and #54 with evidence), or do you treat go-finding's CHANGELOG as another session's lease right now?~~
    > **DONE 2026-11-23 (quick wins, same fleet-lib-review session):** CHANGELOG stamped `[1.16.0] - 2026-11-22` + fresh `[Unreleased]` (commit `55b6469` pushed to origin/master); #53 closed with shipped-in-v1.16.0 consumer evidence; #54 closed with the stamp as the fix evidence.
-3. **The audit tool contradiction (M36):** `linter-autoconfigure-sdk audit` flags BOTH `exhaustruct_v5` AND `exhaustruct` as unknown, but golangci-lint 2.15.0 ships both identifiers (binary-verified). Before I file it upstream as a stale-DB bug: is the audit's linter corpus known-stale by design (e.g., frozen snapshot waiting on a data refresh), or should I file it as a defect with my binary evidence?
+   > ~~3. **The audit tool contradiction (M36):** `linter-autoconfigure-sdk audit` flags BOTH `exhaustruct_v5` AND `exhaustruct` as unknown, but golangci-lint 2.15.0 ships both identifiers (binary-verified). Before I file it upstream as a stale-DB bug: is the audit's linter corpus known-stale by design (e.g., frozen snapshot waiting on a data refresh), or should I file it as a defect with my binary evidence?~~ resolved 2026-11-23: no contradiction; the audit tool enumerates default-enabled linters, so "unknown" means "not default-enabled" (AGENTS.md, lint config bullet), nothing filed.
    > **RESOLVED 2026-11-23 (later same-day session): NOT a defect — premise retracted, nothing filed.** Source-level verification (verify-before-filing gate) collapsed the stale-DB theory: the audit has NO static linter corpus — `audit/defaults.go:31` enumerates live via `golangci-lint linters --no-config --json` and keeps only the default-enabled "standard" group (+`typecheck` pseudo), explicitly so a pinned list can't rot (defaults.go:27-29). "Unknown linter" therefore means "not default-enabled", not "doesn't exist": both exhaustruct identifiers are non-default, so flagging them is CORRECT under the tool's dead-config contract — and for art-dupl's config specifically the `exhaustruct_v5` exclusion genuinely IS dead config (the linter is banned and not enabled anywhere). The binary proof (both identifiers exist) answered a question the audit never asks. AGENTS.md's exhaustruct_v5 bullet now carries the contract note.
 
 ---

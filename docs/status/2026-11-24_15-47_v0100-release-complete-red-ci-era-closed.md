@@ -77,41 +77,41 @@
 13. **Watch next fork push for windows stability** — one green windows run is not a trend; confirm the lane holds for 2-3 pushes before declaring the era closed.
 14. **Close daemon-hardening Q1 formally** (go-auto-upgrade skip landed; the pre-commit hook layer's `core.hooksPath` disconnection from recurrence #12 is STILL unfixed — owner P1 from 2026-11-23: restore `core.hooksPath=.githooks` and triage the 3 pre-existing findings classes).
 15. **Remove `/tmp/artdupl-v0100-bin`** (16 MB scratch — my own install-or-trash discipline).
-16. **Bump TODO_LIST `Last Updated` stamp** to 2026-11-24 (missed in the harvest).
-17. **go-finding**: next release picks up the stamped CHANGELOG (master @ `55b6469`); consider whether core/toolsdk v1.16.1 or v1.17.0.
-18. **Watch linter-autoconfigure-sdk#4** (fleet intent issue: per-repo carve-outs so the auto-configurer can stay ON).
-19. **Keep `internal/pipelineconfig` + jsonv2gate green through the next dependency sweep** (the #19-#21 destroyer pattern: check `.buildflow.yml` exists after every daemon commit burst).
-20. **TESTING.md: propagate the path-shadow/slash test-contract lessons** (resolved-path comparisons, platform executable names, workflow-scoped polling) — 07-26 §f#46 carry.
-21. **go-finding dprint exit-14 pre-commit bug** (empty staged set fails any commit) — fix upstream devShell hook or document (07-26 §f#40 carry).
-22. **citation-sweep full fleet re-run** post-release (ship-gate re-affirmation, 07-26 §f#42 carry).
-23. **`.art-dupl-t3-accepted.json` (BuildFlow foreign lease)** — confirm untouched when in BuildFlow next.
-24. **Homebrew tap token decision** — brews/scoops `skip_upload: true` means NO tap updates happen at all; provision a token or accept manual install paths (owner).
-25. **Windows GOEXPERIMENT GC-crash class** upstream follow-up (windows Test lane runs without it; binary-identical runs flip — the scoping note in AGENTS.md ages).
-26. **docs-health cadence**: next full pass due 2026-12-14 (battery + harvest + archive).
-27. **check-rows leveling** over the 160 wave-archived files (carry).
-28. **~29 undated legacy reports** archive decision (carry).
-29. **dprint decision Q2** (carry).
-30. **Branch protection required-checks pickup** (TODO_LIST #18 — job display names recipe exists, never applied).
-31. **go-paperless v0.4.3 release** (#20 — memo exists, never executed).
-32. **Windows exe-start confirm** (#4 carry).
-33. **gogenfilter v3.6.1 sweep** — 9 consumers with pre-existing red baselines (TODO_LIST row, per-repo checklist exists).
-34. **ROADMAP items**: Lighthouse CI wiring, golden-corpus recall harness, same-function tag, unknown-category fallback (carry).
-35. **Duplication-trends dashboard proposal** (`docs/proposals/2026-11-24_duplication-trends-dashboard.html`, minted by a foreign session today): Phase 1 `art-dupl snapshot` subcommand — owner Q1/Q2/Q3 inside.
-36. **AGENTS.md "Nine GitHub workflows" prose** — re-count after #2 resolves (may be fewer active than documented).
-37. **Self-scan cadence**: next monthly `scripts/self-scan.sh` due ~2026-12-22 (last: 2026-11-23).
-38. **Sweep `/tmp` for other sessions' art-dupl scratch binaries** (the existing TODO row — extend with today's finding that AGENTS themselves create them).
-39. **Multi-copy installs sweep across machines/repos** (carry).
-40. **buildflow state-DB retention decision** (carry: VACUUM reclaims nothing, 1.1 GB live data).
-41. **Document-or-decide the test flake check sandbox-exclusion list** (carry).
-42. **Confirm `--baseline-version-must-match` advisory for consumers** (07-26 §f#41 carry — docs polish).
-43. **Confirm CI Fetchability lane survives proxy hiccups** (07-26 §f#44 carry — note-only).
-44. **Verify review-dashboard screenshot stamp survives** any future dashboard edit (guard enforces; watch for false skips).
-45. **Re-read TODO_LIST fully at next session start** (docs-health rule: re-derive, don't trust).
-46. **Consider `pkg.go.dev`/website docs version references** — does the website mention a version anywhere stale post-0.10.0?
-47. **Next go-finding release train**: re-run the libs corpus verdicts (M53 policy) if core/toolssdk bump.
-48. **AGENTS.md g1 session-tooling note** — refresh when owner answers the subagent-policy question.
-49. **Annotate the 07-26 report's §f items 1-30** against this session's outcome (only 31-50 were re-checked today; the first 30 rows were never re-verified against what actually happened).
-50. **Celebrate + archive**: when the next tag runs GREEN end-to-end (workflow included), archive the red-CI era reports (07-26 + this one) per the docs-health ritual.
+    ~~16. **Bump TODO_LIST `Last Updated` stamp** to 2026-11-24 (missed in the harvest).~~ done 2026-11-24: the stamp moved with the later harvests (2026-12-17 at the time of this verdict).
+16. **go-finding**: next release picks up the stamped CHANGELOG (master @ `55b6469`); consider whether core/toolsdk v1.16.1 or v1.17.0.
+17. **Watch linter-autoconfigure-sdk#4** (fleet intent issue: per-repo carve-outs so the auto-configurer can stay ON).
+18. **Keep `internal/pipelineconfig` + jsonv2gate green through the next dependency sweep** (the #19-#21 destroyer pattern: check `.buildflow.yml` exists after every daemon commit burst).
+19. **TESTING.md: propagate the path-shadow/slash test-contract lessons** (resolved-path comparisons, platform executable names, workflow-scoped polling) — 07-26 §f#46 carry.
+20. **go-finding dprint exit-14 pre-commit bug** (empty staged set fails any commit) — fix upstream devShell hook or document (07-26 §f#40 carry).
+21. **citation-sweep full fleet re-run** post-release (ship-gate re-affirmation, 07-26 §f#42 carry).
+22. **`.art-dupl-t3-accepted.json` (BuildFlow foreign lease)** — confirm untouched when in BuildFlow next.
+23. **Homebrew tap token decision** — brews/scoops `skip_upload: true` means NO tap updates happen at all; provision a token or accept manual install paths (owner).
+24. **Windows GOEXPERIMENT GC-crash class** upstream follow-up (windows Test lane runs without it; binary-identical runs flip — the scoping note in AGENTS.md ages).
+25. **docs-health cadence**: next full pass due 2026-12-14 (battery + harvest + archive).
+26. **check-rows leveling** over the 160 wave-archived files (carry).
+27. **~29 undated legacy reports** archive decision (carry).
+    ~~29. **dprint decision Q2** (carry).~~ decided 2026-12-17: dprint stays the formatter of the BuildFlow lane for this repo's markdown and config (`dprint.json` at the repo root); the drift is gone, `buildflow -s dprint-format` reported no unformatted file on 2026-12-17.
+28. **Branch protection required-checks pickup** (TODO_LIST #18 — job display names recipe exists, never applied).
+29. **go-paperless v0.4.3 release** (#20 — memo exists, never executed).
+30. **Windows exe-start confirm** (#4 carry).
+31. **gogenfilter v3.6.1 sweep** — 9 consumers with pre-existing red baselines (TODO_LIST row, per-repo checklist exists).
+32. **ROADMAP items**: Lighthouse CI wiring, golden-corpus recall harness, same-function tag, unknown-category fallback (carry).
+33. **Duplication-trends dashboard proposal** (`docs/proposals/2026-11-24_duplication-trends-dashboard.html`, minted by a foreign session today): Phase 1 `art-dupl snapshot` subcommand — owner Q1/Q2/Q3 inside.
+34. **AGENTS.md "Nine GitHub workflows" prose** — re-count after #2 resolves (may be fewer active than documented).
+35. **Self-scan cadence**: next monthly `scripts/self-scan.sh` due ~2026-12-22 (last: 2026-11-23).
+36. **Sweep `/tmp` for other sessions' art-dupl scratch binaries** (the existing TODO row — extend with today's finding that AGENTS themselves create them).
+37. **Multi-copy installs sweep across machines/repos** (carry).
+38. **buildflow state-DB retention decision** (carry: VACUUM reclaims nothing, 1.1 GB live data).
+39. **Document-or-decide the test flake check sandbox-exclusion list** (carry).
+    ~~42. **Confirm `--baseline-version-must-match` advisory for consumers** (07-26 §f#41 carry — docs polish).~~ done 2026-12-17 (verified): HOW_TO_USE.md documents the flag and its stderr notice (four mentions).
+40. **Confirm CI Fetchability lane survives proxy hiccups** (07-26 §f#44 carry — note-only).
+41. **Verify review-dashboard screenshot stamp survives** any future dashboard edit (guard enforces; watch for false skips).
+42. **Re-read TODO_LIST fully at next session start** (docs-health rule: re-derive, don't trust).
+43. **Consider `pkg.go.dev`/website docs version references** — does the website mention a version anywhere stale post-0.10.0?
+44. **Next go-finding release train**: re-run the libs corpus verdicts (M53 policy) if core/toolssdk bump.
+45. **AGENTS.md g1 session-tooling note** — refresh when owner answers the subagent-policy question.
+46. **Annotate the 07-26 report's §f items 1-30** against this session's outcome (only 31-50 were re-checked today; the first 30 rows were never re-verified against what actually happened).
+47. **Celebrate + archive**: when the next tag runs GREEN end-to-end (workflow included), archive the red-CI era reports (07-26 + this one) per the docs-health ritual.
 
 ## g) QUESTIONS FOR THE OWNER (3, not self-answerable)
 

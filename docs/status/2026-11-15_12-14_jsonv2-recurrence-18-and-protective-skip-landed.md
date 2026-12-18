@@ -77,7 +77,7 @@ Final state at 12:14: docs-gates 5/5 PASS, full fresh suite green (34 pkgs, `-co
 14. Extend the formatter-stability proof to the full wave's ~26 files (the bounded proof covered today's edits only).
 15. bandit lane: exclude INFO chatter (72 warnings are mostly profile banners).
 16. pytest lane: point at `scripts/` tests or skip the lane (collects 0 items today).
-17. io-history-ratchet: confirm next run returns to median (19-vs-5 was the wave's edit storm).
+~~17. io-history-ratchet: confirm next run returns to median (19-vs-5 was the wave's edit storm).~~ not-do 2026-12-17: the spike was that session's edit storm by its own account; the ratchet is BuildFlow's own preflight and reports on every run, so there is nothing left to confirm here.
 18. `nix flake check --all-systems`: aarch64 lanes unchecked on this host (nix warning).
 19. go-mod-parity lane: resolve "committed diff vs origin/master" (push/merge cadence — owner).
 20. shellcheck/lint sweep of `scripts/*.sh` beyond check-boundary (same SC20xx class may exist elsewhere).
@@ -105,7 +105,7 @@ Final state at 12:14: docs-gates 5/5 PASS, full fresh suite green (34 pkgs, `-co
 38. Sweep gogenfilter consumers to v3.6.1 (9 repos).
 39. T07b: go-finding coverage-evidence channel (upstream prototype first).
 40. `emit-suppressed-accepted` default-flip decision (owner answer tracked).
-41. M24: v1.0 ZERO-FP/FN readiness audit (parked behind the v1.0 cut).
+~~41. M24: v1.0 ZERO-FP/FN readiness audit (parked behind the v1.0 cut).~~ adopted 2026-12-17: ROADMAP.md, "Quality and Intelligence" (v1.0 readiness audit, zero known false positives and false negatives).
 42. Same-function clone tag (ROADMAP row, routed 2026-11-15).
 43. Unknown-category `ast-type` fallback (ROADMAP row added 2026-11-15: "`unknown` category → ast-type fallback").
 44. DescribeTable skill recipe decision (P2#25, TODO row).
