@@ -105,7 +105,8 @@ scan of the tree:
 
 `--json-out` renders exactly what `--json` alone would for the same matches,
 suppression settings, and `--sort` order (same `clone_groups[].hash` set, same
-`anchor_id` values the HTML report deep-links to). It creates missing parent
+`anchor_id` values the HTML report deep-links to). The analysis runs once;
+only the print phase is paid twice, once per target. It creates missing parent
 directories, mirroring `--html-out`. It cannot be combined with modes that
 never render clone groups (`--all`, `--dump-tokens`, `--list-patterns`,
 `--recommend-threshold`, `--diff-report`), and it refuses a path that collides
