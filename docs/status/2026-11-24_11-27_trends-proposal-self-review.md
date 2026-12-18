@@ -191,7 +191,7 @@ corrections were absorbed mid-session (AND/OR semantics; BuildFlow as a sixth re
 
 ## g) Questions I cannot answer myself
 
-~~1. **Deployment topology (decides E's shape):** Do BuildFlow pipelines (pre-commit hook, pma~~ verified 2026-12-18 in part: BuildFlow pipelines run on the developer machine (hostname `evo-x2`, where a full run was live on 2026-12-18); `overview.home.lan` resolves to 192.168.1.150, and this machine's own addresses were not readable with the allowed tools, so the topology stays unproven. The export-or-store choice is TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c).
+~~1. **Deployment topology (decides E's shape):** Do BuildFlow pipelines (pre-commit hook, pma~~ verified 2026-12-18: BuildFlow pipelines run on the developer machine (hostname `evo-x2`, where a full run was live on 2026-12-18); `overview.home.lan` resolves to 192.168.1.150, which is an address of this same machine (read from its routing table on 2026-12-18), so pipelines and the overview service share a host; whether the service user may read the state database is a permission question, not a topology one. The export-or-store choice is TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c).
    auto-commits, watch) actually run on the same host as the overview service (overview.home.lan),
    i.e., can a reader there reach `~/.local/state/buildflow/buildflow.db` directly, or does E need
    an evidence-file export (timer runbook pattern) to cross machines? I cannot determine where
