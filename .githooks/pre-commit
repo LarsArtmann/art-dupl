@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# art-dupl pre-commit gate: the jsonv2 recurrence blocker, the go-line pin and
-# the disabled-linters guard.
+# art-dupl pre-commit gate: the jsonv2 recurrence blocker, the go-line pin, the
+# pipeline config and the disabled-linters guard.
 #
 # How it is wired (decided 2026-12-17, plan A5): this repository sets
 # `core.hooksPath=.githooks` LOCALLY, so git runs this file and no longer runs
@@ -22,7 +22,7 @@
 # in --check mode. `scripts/check-boundary.sh` and CI remain the full quality
 # gates.
 #
-# Three checks, all fail-closed once they run:
+# Four checks, all fail-closed once they run:
 # 1. jsonv2gate. Recurrences #1-#21 are all the same class (a daemon or
 #    foreign edit re-migrates internal/jsonutil, config/config_migrate.go,
 #    pkg/enum or baseline to direct encoding/json/v2 imports, which breaks
@@ -36,6 +36,13 @@
 #    when the cmd test suite runs, which was 16 days after the last flip.
 # 3. The disabled-linters guard in --check mode, so a re-added exhaustruct or
 #    tagliatelle entry cannot be committed.
+# 4. The pipeline config (2026-12-18, plan A26a). `.buildflow.yml` was deleted
+#    twice by an actor that was never identified (2026-11-15 and 2026-11-23),
+#    and each deletion let go-auto-upgrade re-poison the JSON files.
+#    internal/pipelineconfig fails when the file is missing or has lost a skip
+#    step. It reads the WORKTREE, so it stops a manual commit made while the
+#    file is gone; the auto-commit daemon's path bypasses git hooks and is
+#    covered by the suite gate and scripts/session-start.sh.
 #
 # Fail-open only when the go binary is missing (keeps the daemon from bricking
 # on a bare environment); the pin and linter checks need nothing but sed and
@@ -45,11 +52,11 @@ set -e
 
 export GOWORK=off
 
-echo "[pre-commit] jsonv2gate: v1-only JSON invariant (recurrences #1-#21)..."
+echo "[pre-commit] jsonv2gate: v1-only JSON invariant (recurrences #1-#21); pipeline config: .buildflow.yml present with both skip steps"
 if command -v go >/dev/null 2>&1; then
-	go test -count=1 ./internal/jsonv2gate/
+	go test -count=1 ./internal/jsonv2gate/ ./internal/pipelineconfig/
 else
-	echo "[pre-commit] WARNING: go not in PATH, jsonv2gate SKIPPED" >&2
+	echo "[pre-commit] WARNING: go not in PATH, jsonv2gate and pipelineconfig SKIPPED" >&2
 fi
 
 echo "[pre-commit] go-line pin: go.mod and .golangci.yml name the same three-part Go version"
