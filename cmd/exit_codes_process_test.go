@@ -1,12 +1,20 @@
 package cmd
 
 import (
+	"context"
 	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"testing"
+	"time"
 )
+
+// testBinaryBuildTimeout bounds the build behind the process-level tests.
+// Without a bound, a build that starves on an overloaded host runs into the
+// package timeout, which aborts every remaining test of the package; with
+// it, only the test that needed the binary fails, and the cause is named.
+const testBinaryBuildTimeout = 5 * time.Minute
 
 // buildTestBinary builds the art-dupl binary to a temp directory and returns its path.
 // The -o name carries an explicit .exe suffix: cmd/go writes the EXACT -o name (no
@@ -20,12 +28,19 @@ func buildTestBinary(t *testing.T) string {
 
 	binaryPath := filepath.Join(t.TempDir(), "art-dupl-test.exe")
 
-	buildCmd := exec.CommandContext(t.Context(), "go", "build", "-o", binaryPath, "./art-dupl")
+	ctx, cancel := context.WithTimeout(t.Context(), testBinaryBuildTimeout)
+	defer cancel()
+
+	buildCmd := exec.CommandContext(ctx, "go", "build", "-o", binaryPath, "./art-dupl")
 
 	buildCmd.Env = append(os.Environ(), "GOEXPERIMENT=jsonv2")
 
 	output, err := buildCmd.CombinedOutput()
 	if err != nil {
+		if ctx.Err() != nil {
+			t.Fatalf("Building the test binary did not finish within %v (host too slow or overloaded): %v\n%s", testBinaryBuildTimeout, err, output)
+		}
+
 		t.Fatalf("Failed to build binary: %v\n%s", err, output)
 	}
 
