@@ -78,63 +78,63 @@ Non-self-caused incidents absorbed (foreign sessions, handled per collision doct
 
 **Pareto tier — release-unblocking chain (do first):**
 
-1. Run `scripts/check-boundary.sh --full` (M54) — the session's own close-out debt.
-2. Run `nix flake check` (M55) — with the new `citation-sweep` check included.
-3. Prepare the release slice: CHANGELOG entry for DetectV2/Relativize/run-properties/accessor-swap/bump (M37).
-4. Cut the art-dupl release (go-release skill flow: verify, tag, assets) (M37/task 14).
+~~1. Run `scripts/check-boundary.sh --full` (M54) — the session's own close-out debt.~~ done 2026-12-18: `scripts/check-boundary.sh --full` green (35 packages, the race suite included).
+~~2. Run `nix flake check` (M55) — with the new `citation-sweep` check included.~~ done 2026-12-18: `nix flake check` exits 0 on `dcb65e5a`, the `citation-sweep` check included.
+~~3. Prepare the release slice: CHANGELOG entry for DetectV2/Relativize/run-properties/accessor-swap/bump (M37).~~ done 2026-12-18 (verified): the CHANGELOG's Unreleased section carries `DetectV2` with `FilesScanned`, `gofinding.Relativize`, the run properties and the accessor swap.
+~~4. Cut the art-dupl release (go-release skill flow: verify, tag, assets) (M37/task 14).~~ adopted 2026-12-18: TODO_LIST row "Release v0.11.0" (plan A3).
    ~~5. Push fork so the tag/pseudo-version is fetchable (prereq for 6–8).~~ done 2026-11-24: pushed; v0.10.0 is fetchable from the module proxy (the CI Fetchability job is green).
-5. `go get github.com/LarsArtmann/art-dupl@<new>` in ~/projects/BuildFlow (M22/task 9) — raises its go-finding core to v1.16.0, killing the main-module skew.
-6. Bump BuildFlow's nested `domain/tool` module go-finding pin (v1.15.0 → v1.16.0) (M42 fix).
-7. Lane-soak in BuildFlow: default `filesScanned` ≠ 0 on a non-empty scan; render check (M22 exit condition).
-8. Verify BuildFlow's findings table actually renders the new column (screen-shot or unit render check).
-9. go-compliance: locate the REAL dupl-gate pin (root go.mod has none — it's indirect; find which module pins art-dupl) (M38 correction).
-10. Record the fleet-review checkout pins as an inventory row (M38/task 14).
-11. Close go-finding#53 with "shipped in v1.16.0" (the issue is OPEN but its feature shipped — 30-second own-repo hygiene spotted during T8 gates).
-12. Stamp go-finding CHANGELOG [1.16.0] (fix the defect I filed as #54 — it's Lars's own repo; the issue asks for it, the fix is one heading).
-13. Tag go-finding v1.16.1 or fold into the next train so consumers get a CHANGELOG-accurate release.
-14. Re-run art-dupl self-scan `-t 5` after the release to confirm the provider change didn't disturb the clone-free invariant (AGENTS.md cadence rule).
+~~5. `go get github.com/LarsArtmann/art-dupl@<new>` in ~/projects/BuildFlow (M22/task 9) — raises its go-finding core to v1.16.0, killing the main-module skew.~~ adopted 2026-12-18: TODO_LIST row "BuildFlow dupl-gate bump to v0.11.0 + gogenfilter consumer sweep to v3.8.0" (plan A23a: the BuildFlow bump raises its go-finding core to v1.16.0).
+~~6. Bump BuildFlow's nested `domain/tool` module go-finding pin (v1.15.0 → v1.16.0) (M42 fix).~~ adopted 2026-12-18: TODO_LIST row "BuildFlow dupl-gate bump to v0.11.0 + gogenfilter consumer sweep to v3.8.0" (plan A23a: BuildFlow's nested `domain/tool` module).
+~~7. Lane-soak in BuildFlow: default `filesScanned` ≠ 0 on a non-empty scan; render check (M22 exit condition).~~ adopted 2026-12-18: TODO_LIST row "BuildFlow consumes art-dupl FilesScanned (T07b last mile)".
+~~8. Verify BuildFlow's findings table actually renders the new column (screen-shot or unit render check).~~ adopted 2026-12-18: TODO_LIST row "BuildFlow consumes art-dupl FilesScanned (T07b last mile)" (the findings-table column).
+~~9. go-compliance: locate the REAL dupl-gate pin (root go.mod has none — it's indirect; find which module pins art-dupl) (M38 correction).~~ adopted 2026-12-18: TODO_LIST row "BuildFlow dupl-gate bump to v0.11.0 + gogenfilter consumer sweep to v3.8.0" (plan A23a: find the module that pins art-dupl in go-compliance).
+~~10. Record the fleet-review checkout pins as an inventory row (M38/task 14).~~ adopted 2026-12-18: TODO_LIST row "ADR-0029 rollout checks + re-review of the five NOT-ADOPTED libraries" (plan A27a; the 2026-11-22 run's consumer pins are in AGENTS.md).
+~~11. Close go-finding#53 with "shipped in v1.16.0" (the issue is OPEN but its feature shipped — 30-second own-repo hygiene spotted during T8 gates).~~ done 2026-11-23: go-finding#53 is closed upstream.
+~~12. Stamp go-finding CHANGELOG [1.16.0] (fix the defect I filed as #54 — it's Lars's own repo; the issue asks for it, the fix is one heading).~~ adopted 2026-12-18: TODO_LIST row "go-finding: stamp the v1.16.0 CHANGELOG section (issue #54) and cut the next train" (owner-gated, cross-repo).
+~~13. Tag go-finding v1.16.1 or fold into the next train so consumers get a CHANGELOG-accurate release.~~ adopted 2026-12-18: TODO_LIST row "go-finding: stamp the v1.16.0 CHANGELOG section (issue #54) and cut the next train" (owner-gated, cross-repo).
+~~14. Re-run art-dupl self-scan `-t 5` after the release to confirm the provider change didn't disturb the clone-free invariant (AGENTS.md cadence rule).~~ verified 2026-12-18: the CI Self-Analysis job runs `-t 5` on every push and is green on `dcb65e5a` (CI run 50249103890).
 
 **T6/T19/T20 sweep-corpus hardening:**
-16. Content-anchor rollout: add `~token` to the remaining ~10 high-stakes citations in go-finding.md / toolsdk.md (M56).
-17. Anchor the BuildFlow-side citations (sdk_registry.go:108, DetectorV2FromFinding) once the pin bump lands — they will drift then (M56 + T9).
-18. Consider `docs/review/libs/DECISIONS.md` to un-bloat T20 (improvement #5).
-19. Sweep `--json` output mode so CI failures are machine-parseable (unplanned but natural next step).
+~~16. Content-anchor rollout: add `~token` to the remaining ~10 high-stakes citations in go-finding.md / toolsdk.md (M56).~~ not-do 2026-12-18: not built; the sweep verifies that each cited path resolves and that basenames are unambiguous, and a line-content anchor would break on every edit above the cited line.
+~~17. Anchor the BuildFlow-side citations (sdk_registry.go:108, DetectorV2FromFinding) once the pin bump lands — they will drift then (M56 + T9).~~ adopted 2026-12-18: TODO_LIST row "BuildFlow dupl-gate bump to v0.11.0 + gogenfilter consumer sweep to v3.8.0" (plan A23a: anchor the BuildFlow-side citations when the pin bump lands).
+~~18. Consider `docs/review/libs/DECISIONS.md` to un-bloat T20 (improvement #5).~~ not-do 2026-12-18: T20 is closed and struck; its decisions live in the closed TODO row and the dashboard, so a separate decisions file would be a third copy.
+~~19. Sweep `--json` output mode so CI failures are machine-parseable (unplanned but natural next step).~~ not-do 2026-12-18: nothing reads the sweep's output; the flake check needs an exit code and a readable list.
 ~~20. Flake lane for the audit trial (`linter-autoconfigure-sdk audit` in CI with the false-positive whitelist documented) (M36 follow-up).~~ duplicate 2026-12-18: TODO_LIST row "Linter Pareto re-review" (plan A27b).
-21. File the linter-autoconfigure-sdk issue: audit's linter-name DB is stale (`exhaustruct_v5` + `exhaustruct` both flagged unknown, both real in 2.15.0 — binary-verified) (M36 evidence).
-22. M52: re-date the `analysis/` N/A verdict errata in go-linter-sdk.md (plan task 22).
+~~21. File the linter-autoconfigure-sdk issue: audit's linter-name DB is stale (`exhaustruct_v5` + `exhaustruct` both flagged unknown, both real in 2.15.0 — binary-verified) (M36 evidence).~~ not-do 2026-11-23: the stale-database theory was retracted (the audit enumerates default-enabled linters live from the binary), so there was nothing to file (AGENTS.md, lint config).
+~~22. M52: re-date the `analysis/` N/A verdict errata in go-linter-sdk.md (plan task 22).~~ done 2026-11-23: the dated N/A verdict is in the go-finding deep-dive ledger (`docs/research/2026-10-05_go-finding-deep-dive.html`, section 06); `go-linter-sdk.md` holds no such verdict.
 ~~23. M51: review-corpus archive-ritual decision + reopen-rule verify + README-screenshot guard note (plan task 22).~~ done 2026-11-24 — executed as T22 in the 2026-11-24 07-26 session: archive-policy section landed in docs/review/README.md, reopen rule verified live (go-compliance.md + go-dag-app.md RECONSIDER-WHEN), analysis/ N/A verdict re-dated with dated errata, README screenshot regenerated with freshness guard (SHA-256 stamp + flake wiring). Evidence: docs/status/2026-11-24_07-26_red-ci-rootcause-fixes-v0100-prep.md §a T22.
-24. M43: derive docs/review/README.md version cells from report headers (script or manual + note) (task 18).
-25. M39–M41: dashboard polish — link contrast, band column, per-row group provenance, READMEs point to dashboard as canonical (task 17).
-26. M44: add the proxy-fetchability CI lane (`go mod download …@v1.16.0` step) (task 16).
-27. M49: fleet-runbook addendum to library-deep-dive SKILL.md (brief template + sweep-gate pattern + "sequential dispatch" lesson) (task 23).
+~~24. M43: derive docs/review/README.md version cells from report headers (script or manual + note) (task 18).~~ done 2026-11-23: the `sync-review-index --check` drift gate derives the index from the report headers.
+~~25. M39–M41: dashboard polish — link contrast, band column, per-row group provenance, READMEs point to dashboard as canonical (task 17).~~ done 2026-11-23: link contrast, band column, per-row provenance and the canonical-home pointers are in place (`docs/review/libs/index.html`, AGENTS.md).
+~~26. M44: add the proxy-fetchability CI lane (`go mod download …@v1.16.0` step) (task 16).~~ done 2026-11-23: the CI Fetchability job downloads the pinned go-finding versions from the module proxy.
+~~27. M49: fleet-runbook addendum to library-deep-dive SKILL.md (brief template + sweep-gate pattern + "sequential dispatch" lesson) (task 23).~~ adopted 2026-12-18: TODO_LIST row "Library-deep-dive skill: fleet-run brief template and sweep script".
 
 **Verification debt / invariants:**
-28. Full race suite `-count=1 -race ./...` as a standalone confirmation (belt-and-suspenders alongside boundary --full) (M54).
-29. Provider benchmark re-run (crawl-overhead bench) post-Relativize — Relativize adds a copy+ID regen on the provider path; confirm the ~2.2ms/200-files budget still holds (plan M54-adjacent, alloc-gate discipline).
-30. Re-verify `TestEmitSuppressedAcceptedOption` byte-parity on the RELATIVIZED wire (suppression paths + relativization interaction has no dedicated test yet).
-31. Add a DetectV2 golden (currently only Detect has one) so v2 wire output is pinned like v1's.
-32. Consider `RunDetect`-lane test in pkg/provider: prove go-finding's dispatcher picks v2 (contract-level, not just type assertion).
+~~28. Full race suite `-count=1 -race ./...` as a standalone confirmation (belt-and-suspenders alongside boundary --full) (M54).~~ done 2026-12-18: the race suite ran fresh in the full gate and in the flake `race` check (both green on 2026-12-18).
+~~29. Provider benchmark re-run (crawl-overhead bench) post-Relativize — Relativize adds a copy+ID regen on the provider path; confirm the ~2.2ms/200-files budget still holds (plan M54-adjacent, alloc-gate discipline).~~ verified 2026-12-18 in part: `BenchmarkCollectSourceFiles` runs at 1.05 ms per op (2244 iterations; the 2026-09-29 note recorded about 2.2 ms), but it measures the crawl, not `Detect`, where `Relativize` runs; a Detect-level benchmark is TODO_LIST row "Benchmark baseline regen after the dependency refresh" (plan A27d).
+~~30. Re-verify `TestEmitSuppressedAcceptedOption` byte-parity on the RELATIVIZED wire (suppression paths + relativization interaction has no dedicated test yet).~~ adopted 2026-12-18: TODO_LIST row "Provider test gaps: suppression on the relativized wire, a DetectV2 golden, a dispatcher-level RunDetect test, a clean-stderr combined-output spec".
+~~31. Add a DetectV2 golden (currently only Detect has one) so v2 wire output is pinned like v1's.~~ adopted 2026-12-18: TODO_LIST row "Provider test gaps: suppression on the relativized wire, a DetectV2 golden, a dispatcher-level RunDetect test, a clean-stderr combined-output spec".
+~~32. Consider `RunDetect`-lane test in pkg/provider: prove go-finding's dispatcher picks v2 (contract-level, not just type assertion).~~ adopted 2026-12-18: TODO_LIST row "Provider test gaps: suppression on the relativized wire, a DetectV2 golden, a dispatcher-level RunDetect test, a clean-stderr combined-output spec".
 
 **Docs / language:**
-33. FEATURES.md: add Coverage Evidence + run properties to the SDK section (the new capabilities aren't in the feature inventory yet — only in DOMAIN_LANGUAGE).
-34. HOW_TO_USE.md: provider/SDK section should mention DetectV2 + relativized output for embedders (nothing user-facing documents it yet).
-35. README.md sales page: the BuildFlow integration blurb can now claim coverage evidence ("filesScanned is real") — one-line update.
+~~33. FEATURES.md: add Coverage Evidence + run properties to the SDK section (the new capabilities aren't in the feature inventory yet — only in DOMAIN_LANGUAGE).~~ done 2026-12-18 in part: FEATURES.md names the coverage evidence; the run properties are not in the inventory yet, which is TODO_LIST row "FEATURES.md job-fitness pass".
+~~34. HOW_TO_USE.md: provider/SDK section should mention DetectV2 + relativized output for embedders (nothing user-facing documents it yet).~~ done 2026-12-18: HOW_TO_USE.md's SDK section names the coverage evidence, the run properties and the directory-relative finding IDs.
+~~35. README.md sales page: the BuildFlow integration blurb can now claim coverage evidence ("filesScanned is real") — one-line update.~~ done 2026-12-18: README.md's provider section names the coverage evidence, the run properties and the directory-relative finding IDs.
 ~~36. AGENTS.md: fold the g1 note into the header parenthetical once the owner answers (M34 completion).~~ duplicate 2026-12-18: TODO_LIST row "Answer decision-sheet g1/g2/g3/binfmt"; the note itself left AGENTS.md with the 2026-12-17 diet (260 lines).
-37. ROADMAP.md: the "Relativize IDs" item (if present from the go-finding deep-dive) can be struck as shipped.
-38. TODO_LIST: G9 (windows GOEXPERIMENT split) re-verification is untouched this session — still open from the plan's source status report.
-39. docs/review/README.md: add the two filed issues (#54, linter-autoconfigure-sdk#4) as cross-repo coordination rows.
-40. Status report §f item 12 of the PREVIOUS status report (2026-11-23_01-21) — reconcile: its "3 owner questions" are now partially answered by ACTIONS (g2 answered by bumping; g3 answered by the foreign session's canary+restore; g1 still open) — annotate that report's §g.
+~~37. ROADMAP.md: the "Relativize IDs" item (if present from the go-finding deep-dive) can be struck as shipped.~~ verified 2026-12-18: ROADMAP.md carries no Relativize item, so there is nothing to strike.
+~~38. TODO_LIST: G9 (windows GOEXPERIMENT split) re-verification is untouched this session — still open from the plan's source status report.~~ adopted 2026-12-18: TODO_LIST row "G9 - Windows Test lane: retire the historical GOEXPERIMENT env split" (plan A24).
+~~39. docs/review/README.md: add the two filed issues (#54, linter-autoconfigure-sdk#4) as cross-repo coordination rows.~~ not-do 2026-12-18: `docs/review/README.md` is a derived index (`sync-review-index --check`); both issues are recorded in AGENTS.md (go-finding#54 and linter-autoconfigure-sdk#4).
+~~40. Status report §f item 12 of the PREVIOUS status report (2026-11-23_01-21) — reconcile: its "3 owner questions" are now partially answered by ACTIONS (g2 answered by bumping; g3 answered by the foreign session's canary+restore; g1 still open) — annotate that report's §g.~~ done 2026-12-18: item 12 of the `2026-11-23_01-21` report carries its verdict.
 
 **Fleet hygiene (spotted in passing):**
-41. BuildFlow main go.mod: `go.yaml.in/yaml/v3` and other transitive bumps from the v1.16.0 raise — run BuildFlow's own gate suite after the bump (9).
-42. Check go-compliance/hub/go.mod for go-finding skew (the one go.mod I didn't open) (M42 completion).
-43. The four live `crush -y` sessions: agree a lease protocol (who owns which repo per train) before the next cross-repo task (improvement #1).
-44. `.golangci.yml`: the `exhaustruct_v5` exclusion entry could be REMOVED as dead-for-this-repo (the linter is never enabled here) — or kept as rename-proofing; decide and note (M45 completion).
-45. `scripts/citation-sweep.py`: add the 2 corpus READMEs' anchor rollout once index-drift derivation (24) exists — anchors in a DERIVED file are self-defeating; document the boundary.
-46. Consider folding `--self-test` into the daemon's pre-commit hook (the jsonv2gate pattern) so a broken sweep can never be committed (T6 hardening).
-47. bdd/discordsync-style combined-output test for the provider: assert stderr stays clean when FilesScanned flows (machine-format hygiene, mirrors the 2026-09-29 incident class).
-48. pkg/artdupl SDK: expose FilesScanned to direct SDK consumers (FindClonesStreamResult currently carries groups only) — the coverage channel is provider-only today (T20-adjacent idea, needs a design glance).
-49. Dashboard: add the SHIPPED badges (T20 items a–d) so the dashboard stops advertising missed opportunities that no longer exist (T17 completion + errata policy).
+~~41. BuildFlow main go.mod: `go.yaml.in/yaml/v3` and other transitive bumps from the v1.16.0 raise — run BuildFlow's own gate suite after the bump (9).~~ adopted 2026-12-18: TODO_LIST row "BuildFlow dupl-gate bump to v0.11.0 + gogenfilter consumer sweep to v3.8.0" (plan A23a: BuildFlow's own gate suite after the bump).
+~~42. Check go-compliance/hub/go.mod for go-finding skew (the one go.mod I didn't open) (M42 completion).~~ adopted 2026-12-18: TODO_LIST row "BuildFlow dupl-gate bump to v0.11.0 + gogenfilter consumer sweep to v3.8.0" (plan A23a: the go-finding pin in go-compliance's `hub/go.mod`).
+~~43. The four live `crush -y` sessions: agree a lease protocol (who owns which repo per train) before the next cross-repo task (improvement #1).~~ not-do 2026-12-18: no lease protocol is written; the session-start script's live-BuildFlow check and the `git log` authorship rule (AGENTS.md, Git workflow) are the working safeguards, and parallel sessions stay the owner's call.
+~~44. `.golangci.yml`: the `exhaustruct_v5` exclusion entry could be REMOVED as dead-for-this-repo (the linter is never enabled here) — or kept as rename-proofing; decide and note (M45 completion).~~ decided 2026-11-23: kept as rename-proofing; the note is in AGENTS.md (lint config, `exhaustruct_v5` naming).
+~~45. `scripts/citation-sweep.py`: add the 2 corpus READMEs' anchor rollout once index-drift derivation (24) exists — anchors in a DERIVED file are self-defeating; document the boundary.~~ not-do 2026-12-18: not built; the sweep verifies that each cited path resolves and that basenames are unambiguous, and a line-content anchor would break on every edit above the cited line.
+~~46. Consider folding `--self-test` into the daemon's pre-commit hook (the jsonv2gate pattern) so a broken sweep can never be committed (T6 hardening).~~ not-do 2026-12-18: the `citation-sweep` flake check already runs the 23-probe self-test on every run; the pre-commit hook stays the three fast guards.
+~~47. bdd/discordsync-style combined-output test for the provider: assert stderr stays clean when FilesScanned flows (machine-format hygiene, mirrors the 2026-09-29 incident class).~~ adopted 2026-12-18: TODO_LIST row "Provider test gaps: suppression on the relativized wire, a DetectV2 golden, a dispatcher-level RunDetect test, a clean-stderr combined-output spec".
+~~48. pkg/artdupl SDK: expose FilesScanned to direct SDK consumers (FindClonesStreamResult currently carries groups only) — the coverage channel is provider-only today (T20-adjacent idea, needs a design glance).~~ adopted 2026-12-18: ROADMAP.md row "SDK coverage evidence for direct SDK consumers".
+~~49. Dashboard: add the SHIPPED badges (T20 items a–d) so the dashboard stops advertising missed opportunities that no longer exist (T17 completion + errata policy).~~ done 2026-11-23: the dashboard carries the SHIPPED badges for the T20 parts.
 ~~50. Owner questions below (g) — the only items this session cannot do itself.~~ duplicate 2026-12-18: the (g) items of this report carry them.
 
 ---
