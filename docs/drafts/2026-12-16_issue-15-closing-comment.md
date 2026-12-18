@@ -1,6 +1,6 @@
 Fixed on `fork`: `--json-out FILE` renders the JSON document from the same analysis as the primary format — the match stream is buffered once and replayed (`cmd/report_paths.go`), so crawl/detection never run twice.
 
-- Sidecar equals what `--json` alone emits for the same matches/suppression/sort: same `clone_groups[].hash` set and order, same `anchor_id`s the HTML report deep-links to, `files_analyzed` filled.
+- Sidecar equals what `--json` alone emits for the same matches/suppression/sort: same `clone_groups[].hash` set and order, the same `anchor_id` values the HTML report deep-links to, `files_analyzed` filled.
 - Creates missing parent directories, like `--html-out`.
 - Rejects with exit 2 the combinations that would silently drop the file (`--all`, `--dump-tokens`, `--list-patterns`, `--recommend-threshold`, `--diff-report`) and path collisions with `--html-out` / `art-dupl-report.html`.
 
