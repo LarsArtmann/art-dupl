@@ -85,7 +85,7 @@ Nine GitHub workflows; six are gates, three are automation (auto-tag, deploy-sit
 | CI → Nix Flake Check                            | the entire `checks` attrset                                                                    | (is the runner)    |
 | CI → Self-Analysis                              | art-dupl `-t 5` on itself (clone-free invariant)                                               | —                  |
 | Architecture Lint → Verify package boundaries   | `.go-arch-lint.yml` dependency boundaries                                                      | `arch-lint`        |
-| Clone Detection → Check for new clones          | baseline check vs `.art-dupl-baseline.json`                                                    | —                  |
+| Clone Detection → Check for new clones          | baseline check vs `.art-dupl-baseline.json` (inactive on `fork` since 2026-12-18 finding: its triggers name `main` and `master` only and it has no run there; TODO row "CI lane alignment + release-pipeline proof")                                                    | —                  |
 | Performance Tests → Performance Regression      | benchmarks vs `docs/benchmarks/` (benchstat)                                                   | `alloc-gate`       |
 | Lint Config Guard → Verify no forbidden linters | exhaustruct/tagliatelle stay banned                                                            | `disabled-linters` |
 
