@@ -59,62 +59,62 @@ Final state at 12:14: docs-gates 5/5 PASS, full fresh suite green (34 pkgs, `-co
 
 **P0 — this session's direct residues**
 
-1. Answer Q1 (§g): keep the `go-auto-upgrade` skip permanently / negotiate an upstream exclusion mechanism (e.g. file-level `//jsonv1:invariant` the rewriter honors) / migrate art-dupl to the v2 API. The skip makes this non-urgent for the first time in the class's history.
-2. Confirm the skip survives a full day of pipeline relaunches (four observed today; check jsonv2gate green at next session start — the session-start gate remains the canary).
-3. Root-cause the pre-commit hook bypass (`2a9291ba` + the #15-era pass-throughs): reproduce the daemon's exact git env, then decide the G5 daemon-gate deployment.
-4. Add a jsonv2gate step inside the BuildFlow pipeline (defense layer independent of hooks AND of per-repo skips).
-5. Annotate this report's §f after execution (keys via emit-keys immediately before each batch — the #d-2 discipline).
-6. Update the docs-health cadence ledger entry (AGENTS.md "Docs-health cadence") to note the 2026-11-15 continuation wave + #18.
+~~1. Answer Q1 (§g): keep the `go-auto-upgrade` skip permanently / negotiate an upstream exclusion mechanism (e.g. file-level `//jsonv1:invariant` the rewriter honors) / migrate art-dupl to the v2 API. The skip makes this non-urgent for the first time in the class's history.~~ decided 2026-12-18 (decision Q4): the repo-side skip stays and the `internal/pipelineconfig` gate makes it a continuously enforced invariant; no upstream exclusion is pursued.
+~~2. Confirm the skip survives a full day of pipeline relaunches (four observed today; check jsonv2gate green at next session start — the session-start gate remains the canary).~~ done 2026-12-18: the jsonv2gate is green at session start (`scripts/session-start.sh` at `dcb65e5a`) after a month of pipeline relaunches, and `internal/pipelineconfig` guards the skip.
+~~3. Root-cause the pre-commit hook bypass (`2a9291ba` + the #15-era pass-throughs): reproduce the daemon's exact git env, then decide the G5 daemon-gate deployment.~~ resolved 2026-12-18: the bypass was an unset `core.hooksPath`, so the tracked hook never ran; plan A5 restored it on 2026-12-17 and proved the hook in a scratch clone (decision Q1).
+~~4. Add a jsonv2gate step inside the BuildFlow pipeline (defense layer independent of hooks AND of per-repo skips).~~ decided 2026-12-18 (decision Q4): not added; the invariant is held by four layers that already fail loudly (the tracked pre-commit hook, `scripts/session-start.sh`, the test suite in the CI Test lane, and the `internal/pipelineconfig` gate).
+~~5. Annotate this report's §f after execution (keys via emit-keys immediately before each batch — the #d-2 discipline).~~ done 2026-12-18: every §f item of this report carries an inline verdict (keys from `--emit-keys`, `--verify` before each apply).
+~~6. Update the docs-health cadence ledger entry (AGENTS.md "Docs-health cadence") to note the 2026-11-15 continuation wave + #18.~~ done 2026-12-18: the AGENTS.md cadence line names the 2026-11-15 passes and the 2026-12-18 drain; the recurrence ledger (#18) is `docs/history/jsonv2-recurrence-ledger.md` (plan A12).
 
 **P1 — verification + quick fixes**
-7. One quiet-machine `buildflow --build-mode=full` run to confirm the test-race/nix-build chronic reds were poisoned-intermediate artifacts and are dead post-skip (5-consecutive-failure loop should break).
-8. Rebuild + reinstall the BuildFlow binary (1d474a0 vs upstream HEAD; BuildFlow#81 PATH precedence check).
-9. Fix `/mnt/buildcache/npm` "no space left on device" (recreate or repoint; EnvGuard only rescues dead dirs, not full ones).
-10. Verify `.buildflow.yml` unknown-key warnings stay silent with the new skip (comment-plus-entry change; observed green in today's runs, but watch one more log).
-11. cue-policy fleet schema evolution for matrix `runs-on` (owner-gated; evidence parked in the 07-39 report #10 verdict).
-12. Drop the CI `runs-on` matrix to the fleet allowlist ONLY IF Q-fleet decides windows/macos coverage moves elsewhere (owner call; would lose the documented windows-no-GOEXPERIMENT lane).
-13. dprint decision (Q2): one `buildflow format` commit (211 files) or dprint-off/point-at-treefmt.
-14. Extend the formatter-stability proof to the full wave's ~26 files (the bounded proof covered today's edits only).
-15. bandit lane: exclude INFO chatter (72 warnings are mostly profile banners).
-16. pytest lane: point at `scripts/` tests or skip the lane (collects 0 items today).
+~~7. One quiet-machine `buildflow --build-mode=full` run to confirm the test-race/nix-build chronic reds were poisoned-intermediate artifacts and are dead post-skip (5-consecutive-failure loop should break).~~ duplicate 2026-12-18: TODO_LIST row "BuildFlow preflight and history findings from the 2026-12-16 sessions" (part 2 triages the failed runs of the same lanes).
+~~8. Rebuild + reinstall the BuildFlow binary (1d474a0 vs upstream HEAD; BuildFlow#81 PATH precedence check).~~ adopted 2026-12-18: TODO_LIST row "BuildFlow preflight and history findings from the 2026-12-16 sessions" (part 4: the installed binary is `0e03d480-dirty`, the BuildFlow checkout is at `563c7e430`).
+~~9. Fix `/mnt/buildcache/npm` "no space left on device" (recreate or repoint; EnvGuard only rescues dead dirs, not full ones).~~ resolved 2026-12-18: `/mnt/buildcache/npm` exists and the volume has 35 GB free (220 GB, 84 percent used).
+~~10. Verify `.buildflow.yml` unknown-key warnings stay silent with the new skip (comment-plus-entry change; observed green in today's runs, but watch one more log).~~ verified 2026-12-18: `buildflow --dry-run` prints no unknown-key warning for `.buildflow.yml`; both skips are read ("skipped via skip_steps config").
+~~11. cue-policy fleet schema evolution for matrix `runs-on` (owner-gated; evidence parked in the 07-39 report #10 verdict).~~ adopted 2026-12-18: TODO_LIST row "Pre-commit findings triage for BuildFlow's hook" (the cue-vet finding waits on that fleet schema change).
+~~12. Drop the CI `runs-on` matrix to the fleet allowlist ONLY IF Q-fleet decides windows/macos coverage moves elsewhere (owner call; would lose the documented windows-no-GOEXPERIMENT lane).~~ decided 2026-12-18: keep the three-OS matrix; the windows lane without GOEXPERIMENT is a documented, load-bearing lane (AGENTS.md, CI architecture), so no fleet allowlist replaces it.
+~~13. dprint decision (Q2): one `buildflow format` commit (211 files) or dprint-off/point-at-treefmt.~~ decided 2026-12-18: dprint stays the formatter of this repo's Markdown and config (`dprint.json` at the repo root) and the drift is gone (`dprint check` clean on every file touched since); the BuildFlow lane itself is detect-only and exits 0 on a real diff, which is TODO_LIST row "BuildFlow preflight and history findings from the 2026-12-16 sessions", part 5.
+~~14. Extend the formatter-stability proof to the full wave's ~26 files (the bounded proof covered today's edits only).~~ adopted 2026-12-18: TODO_LIST row "docs-health check-rows leveling pass over the 160 wave-archived files" (plan A21b; its scope is widened to the files of the 2026-11-15 wave).
+~~15. bandit lane: exclude INFO chatter (72 warnings are mostly profile banners).~~ adopted 2026-12-18: TODO_LIST row "bandit lane: exclude INFO chatter".
+~~16. pytest lane: point at `scripts/` tests or skip the lane (collects 0 items today).~~ duplicate 2026-12-18: TODO_LIST row "BuildFlow preflight and history findings from the 2026-12-16 sessions" (part 3: the lane collects no Python tests).
 ~~17. io-history-ratchet: confirm next run returns to median (19-vs-5 was the wave's edit storm).~~ not-do 2026-12-18: the spike was that session's edit storm by its own account; the ratchet is BuildFlow's own preflight and reports on every run, so there is nothing left to confirm here.
-18. `nix flake check --all-systems`: aarch64 lanes unchecked on this host (nix warning).
-19. go-mod-parity lane: resolve "committed diff vs origin/master" (push/merge cadence — owner).
-20. shellcheck/lint sweep of `scripts/*.sh` beyond check-boundary (same SC20xx class may exist elsewhere).
+~~18. `nix flake check --all-systems`: aarch64 lanes unchecked on this host (nix warning).~~ adopted 2026-12-18: TODO_LIST row "CI lane alignment + release-pipeline proof" (one `nix flake check --all-systems` pass; the aarch64 derivations are unchecked).
+~~19. go-mod-parity lane: resolve "committed diff vs origin/master" (push/merge cadence — owner).~~ resolved 2026-12-18 (verified): `buildflow --dry-run` reports no go-mod-parity complaint (preflight 38 ok, 5 warn, none about parity).
+~~20. shellcheck/lint sweep of `scripts/*.sh` beyond check-boundary (same SC20xx class may exist elsewhere).~~ verified 2026-12-18: `shellcheck -S warning` over all 18 `scripts/*.sh` and the pre-commit hook reports nothing.
 
 **P2 — docs-health next wave (cadence due 2026-12-14)**
-21. Archive the ~29 undated legacy status reports (subagent-extraction recipe worked twice).
-22. Decide `2026-10-05_pass-verdicts/` fate (companion to #21).
-23. check-rows leveling pass over the ~160 pass-3-wave archived files.
-24. AGENTS.md size reduction (~375 → ≤220; the buildflow finding persists).
-25. Run `docs-gates purge` only when pre-flight stops refusing (today: UNSAFE, 65 items would flip to DRIFT).
-26. Upstream the annotator fixes (per-cell strikes, ambiguous-key warning, `--verify` post-image).
-27. Harvest any new status report's §f after daemon commits (standing rule).
+~~21. Archive the ~29 undated legacy status reports (subagent-extraction recipe worked twice).~~ adopted 2026-12-18: TODO_LIST row "Archive the ~29 undated legacy reports + decide `2026-10-05_pass-verdicts/` fate" (plan A14b).
+~~22. Decide `2026-10-05_pass-verdicts/` fate (companion to #21).~~ adopted 2026-12-18: TODO_LIST row "Archive the ~29 undated legacy reports + decide `2026-10-05_pass-verdicts/` fate" (plan A14b).
+~~23. check-rows leveling pass over the ~160 pass-3-wave archived files.~~ adopted 2026-12-18: TODO_LIST row "docs-health check-rows leveling pass over the 160 wave-archived files" (plan A21b).
+~~24. AGENTS.md size reduction (~375 → ≤220; the buildflow finding persists).~~ done 2026-12-17 in part: plan A12 brought AGENTS.md from 544 to 260 lines; the 40 lines over BuildFlow's limit of 220 are TODO_LIST row "AGENTS.md byte diet, second wave (owner call)".
+~~25. Run `docs-gates purge` only when pre-flight stops refusing (today: UNSAFE, 65 items would flip to DRIFT).~~ verified 2026-12-18: `docs-gates cadence .` reports 0 struck DONE rows in TODO_LIST.md (threshold 20) and PURGE-HEALTHY, so there is nothing to purge.
+~~26. Upstream the annotator fixes (per-cell strikes, ambiguous-key warning, `--verify` post-image).~~ adopted 2026-12-18: TODO_LIST row "docs-health annotator upstream fixes" (plan A21c).
+~~27. Harvest any new status report's §f after daemon commits (standing rule).~~ verified 2026-12-18: no live report has an unharvested §f item (`audit-all` reads 0 in live reports); the standing rule is the monthly docs-health cadence in AGENTS.md.
 
 **P3 — carried product/release work (owner-gated where marked)**
-28. Release the markup-identity + check-json work (release note must say "re-run `art-dupl baseline`" for CacheVersion 9) — owner-gated (Q3).
-29. Decide threshold + test-inclusion in the analyzer policy (owner question).
-30. Branch protection + failure notifications (TODO #18).
-31. Windows exe-start fix: one green windows-lane `TestExitCodes_Process` confirmation (#4).
-32. go-paperless v0.4.3 tag + release (#20).
-33. G8: release go-finding `pipeline` Unreleased upstream.
-34. G9: retire the windows-lane GOEXPERIMENT env split after one clean verification.
-35. G11 (optional, upstream): toolsdk per-value validation hook.
-36. D3 (post-soak): jscpd-vs-art-dupl lane-overlap measurement.
-37. Fleet rollout of the core-lane pattern to other BuildFlow consumers.
-38. Sweep gogenfilter consumers to v3.6.1 (9 repos).
-39. T07b: go-finding coverage-evidence channel (upstream prototype first).
-40. `emit-suppressed-accepted` default-flip decision (owner answer tracked).
+~~28. Release the markup-identity + check-json work (release note must say "re-run `art-dupl baseline`" for CacheVersion 9) — owner-gated (Q3).~~ done 2026-11-24: v0.10.0 shipped the markup-identity and check-json work and its CHANGELOG section tells users to re-run `art-dupl baseline`.
+~~29. Decide threshold + test-inclusion in the analyzer policy (owner question).~~ decided 2026-12-18 (decision Q3): yes in v0.12 with a migration note; carried as TODO_LIST row "Fold `--threshold` and test-inclusion into the analyzer policy (v0.12)".
+~~30. Branch protection + failure notifications (TODO #18).~~ adopted 2026-12-18: TODO_LIST row "Branch protection with required checks + failure notifications" (plan A25, decision Q11).
+~~31. Windows exe-start fix: one green windows-lane `TestExitCodes_Process` confirmation (#4).~~ adopted 2026-12-18: TODO_LIST row "Windows exe-start fix: confirm on windows CI" (plan A24).
+~~32. go-paperless v0.4.3 tag + release (#20).~~ adopted 2026-12-18: TODO_LIST row "go-paperless v0.4.3: tag and release" (that repo's tags stop at v0.4.2 on 2026-12-18).
+~~33. G8: release go-finding `pipeline` Unreleased upstream.~~ done 2026-11-23: TODO_LIST row "G8 - go-finding upstream: release the pipeline Unreleased section" is closed; `pipeline/v1.14.0` was tagged 2026-10-11 with that content.
+~~34. G9: retire the windows-lane GOEXPERIMENT env split after one clean verification.~~ adopted 2026-12-18: TODO_LIST row "G9 - Windows Test lane: retire the historical GOEXPERIMENT env split" (plan A24).
+~~35. G11 (optional, upstream): toolsdk per-value validation hook.~~ adopted 2026-12-18: TODO_LIST row "G11 - toolsdk upstream (optional): per-value validation hook".
+~~36. D3 (post-soak): jscpd-vs-art-dupl lane-overlap measurement.~~ adopted 2026-12-18: TODO_LIST row "Lane-overlap measurement (D3, post-soak)".
+~~37. Fleet rollout of the core-lane pattern to other BuildFlow consumers.~~ adopted 2026-12-18: TODO_LIST row "Fleet rollout of the core-lane pattern".
+~~38. Sweep gogenfilter consumers to v3.6.1 (9 repos).~~ duplicate 2026-12-18: TODO_LIST row "BuildFlow dupl-gate bump to v0.11.0 + gogenfilter consumer sweep to v3.8.0" (plan A23a) and TODO_LIST row "Sweep gogenfilter consumers to v3.6.1"; the sweep target is v3.8.0 since plan A2.
+~~39. T07b: go-finding coverage-evidence channel (upstream prototype first).~~ done 2026-11-23 in part: go-finding core v1.16.0 carries `DetectV2` and `FilesScanned` (plan T20); the last mile is TODO_LIST row "BuildFlow consumes art-dupl FilesScanned (T07b last mile)".
+~~40. `emit-suppressed-accepted` default-flip decision (owner answer tracked).~~ decided 2026-12-18 (decision Q16): stays `false`; revisit when a consumer asks.
 ~~41. M24: v1.0 ZERO-FP/FN readiness audit (parked behind the v1.0 cut).~~ adopted 2026-12-18: ROADMAP.md, "Quality and Intelligence" (v1.0 readiness audit, zero known false positives and false negatives).
-42. Same-function clone tag (ROADMAP row, routed 2026-11-15).
-43. Unknown-category `ast-type` fallback (ROADMAP row added 2026-11-15: "`unknown` category → ast-type fallback").
-44. DescribeTable skill recipe decision (P2#25, TODO row).
-45. Decision-sheet answers (g1/g2/g3/binfmt — TODO rows carry them).
-46. sqlite resume-DB policy: single-instance doc or busy_timeout upstream.
-47. Monthly self-scan: re-run only if detection code changes (it did not — restores are content-identical).
-48. Re-check alloc budgets after the next real dependency bump (today's check was post-churn, pre-feature).
-49. Consider documenting the skip + session-start-gate pattern as the fleet recipe for invariant-vs-rewriter conflicts (crush-config lesson is the cross-project form; a BuildFlow docs page would be the tool-side form).
-50. If Q1 lands as "upstream exclusion mechanism": design + file the go-auto-upgrade annotation proposal (verify-before-filing applies — prototype against BuildFlow's repair tool first).
+~~42. Same-function clone tag (ROADMAP row, routed 2026-11-15).~~ adopted 2026-12-18: ROADMAP.md row "Same-function clone tag".
+~~43. Unknown-category `ast-type` fallback (ROADMAP row added 2026-11-15: "`unknown` category → ast-type fallback").~~ adopted 2026-12-18: ROADMAP.md row "`unknown` category to AST-type fallback".
+~~44. DescribeTable skill recipe decision (P2#25, TODO row).~~ adopted 2026-12-18: TODO_LIST row "DescribeTable skill recipe (owner-gated, docs-health P2 #25)".
+~~45. Decision-sheet answers (g1/g2/g3/binfmt — TODO rows carry them).~~ adopted 2026-12-18: TODO_LIST row "Answer decision-sheet g1/g2/g3/binfmt".
+~~46. sqlite resume-DB policy: single-instance doc or busy_timeout upstream.~~ adopted 2026-12-18: TODO_LIST row "sqlite resume-DB policy".
+~~47. Monthly self-scan: re-run only if detection code changes (it did not — restores are content-identical).~~ done 2026-12-17: plan A13 ran the monthly self-scan (the ledger section `## 2026-12-17`); next due 2027-01-17.
+~~48. Re-check alloc budgets after the next real dependency bump (today's check was post-churn, pre-feature).~~ verified 2026-12-18: the flake's `alloc-gate` check re-checks the budgets on every run (`nix flake check` exit 0 on `dcb65e5a`); after the dependency refresh (plan A15) the regen is TODO_LIST row "Benchmark baseline regen after the dependency refresh".
+~~49. Consider documenting the skip + session-start-gate pattern as the fleet recipe for invariant-vs-rewriter conflicts (crush-config lesson is the cross-project form; a BuildFlow docs page would be the tool-side form).~~ decided 2026-12-18 (decision Q4): no fleet recipe page; the repo keeps its skip and its gate, and the cross-project lesson is in the crush-config lessons.
+~~50. If Q1 lands as "upstream exclusion mechanism": design + file the go-auto-upgrade annotation proposal (verify-before-filing applies — prototype against BuildFlow's repair tool first).~~ decided 2026-12-18 (decision Q4): not-do; Q1 landed as the repo-side skip, so this proposal's condition never occurred.
 
 ## g) Questions I Cannot Answer Myself
 

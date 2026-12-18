@@ -55,62 +55,62 @@ Everything carried in the 08:18 report §c plus the 07:39 report's P0/P1 items t
 
 **P0 — this session's direct residues**
 
-1. Answer Q1 (go-auto-upgrade: skip / upstream exclusion / migrate) — the tree is green NOW but the next `buildflow --fix` re-poisons; every day of delay is a future restore.
-2. Add `go-auto-upgrade` to `.buildflow.yml` `skip_steps` per the Q1 answer (precedent: the `golangci-lint-auto-configure` skip).
-3. Prove formatter-stability of this wave's ~120 per-cell strikes: run one dprint/treefmt pass over the 14 newly archived files + 12 status reports, then `check-rows` them again (the skipped canon leg).
-4. Answer Q2 items from the 08-18 report: decision-sheet g1/g2/g3/binfmt (TODO rows now carry them) — unblocks M17's GO-AWAY gate and the decision-sheet's own archival.
-5. Decide the DescribeTable skill recipe (P2 #25, TODO row) — closes the last open row of the t50 feedback ledger.
-6. Root-cause the pre-commit hook bypass (`2a9291ba` + #15 are two pass-throughs; reproduce the daemon's exact git env; then the G5 daemon-gate deployment decision can be re-priced).
-7. Add a jsonv2gate step inside the BuildFlow pipeline (defense layer independent of hooks).
+~~1. Answer Q1 (go-auto-upgrade: skip / upstream exclusion / migrate) — the tree is green NOW but the next `buildflow --fix` re-poisons; every day of delay is a future restore.~~ decided 2026-12-18 (decision Q4): the repo-side skip stays and the `internal/pipelineconfig` gate makes it a continuously enforced invariant; no upstream exclusion is pursued.
+~~2. Add `go-auto-upgrade` to `.buildflow.yml` `skip_steps` per the Q1 answer (precedent: the `golangci-lint-auto-configure` skip).~~ done 2026-11-15: the skip is in `.buildflow.yml`, and `internal/pipelineconfig` fails the suite when it goes missing (since 2026-11-23).
+~~3. Prove formatter-stability of this wave's ~120 per-cell strikes: run one dprint/treefmt pass over the 14 newly archived files + 12 status reports, then `check-rows` them again (the skipped canon leg).~~ adopted 2026-12-18: TODO_LIST row "docs-health check-rows leveling pass over the 160 wave-archived files" (plan A21b; its scope is widened to the twelve files of the 2026-11-15 wave).
+~~4. Answer Q2 items from the 08-18 report: decision-sheet g1/g2/g3/binfmt (TODO rows now carry them) — unblocks M17's GO-AWAY gate and the decision-sheet's own archival.~~ adopted 2026-12-18: TODO_LIST row "Answer decision-sheet g1/g2/g3/binfmt".
+~~5. Decide the DescribeTable skill recipe (P2 #25, TODO row) — closes the last open row of the t50 feedback ledger.~~ adopted 2026-12-18: TODO_LIST row "DescribeTable skill recipe (owner-gated, docs-health P2 #25)".
+~~6. Root-cause the pre-commit hook bypass (`2a9291ba` + #15 are two pass-throughs; reproduce the daemon's exact git env; then the G5 daemon-gate deployment decision can be re-priced).~~ resolved 2026-12-18: the bypass was an unset `core.hooksPath`, so the tracked hook never ran; plan A5 restored it on 2026-12-17 and proved the hook in a scratch clone (decision Q1).
+~~7. Add a jsonv2gate step inside the BuildFlow pipeline (defense layer independent of hooks).~~ decided 2026-12-18 (decision Q4): not added; the invariant is held by four layers that already fail loudly (the tracked pre-commit hook, `scripts/session-start.sh`, the test suite in the CI Test lane, and the `internal/pipelineconfig` gate).
 
 **P1 — docs-health next wave**
-8. Archive the ~29 undated legacy status reports (the subagent-extraction recipe worked well twice now).
-9. check-rows leveling pass over the 160 pass-3-wave archived files.
-10. Decide `2026-10-05_pass-verdicts/` fate (companion to #8).
-11. AGENTS.md size reduction (~375 → ≤220; buildflow finding persists).
-12. Run `docs-gates purge` when the struck-TODO threshold trips (PURGE-HEALTHY today; this wave added ~12 struck rows).
-13. Upstream the annotator fixes (per-cell table strikes + ambiguous-key warning + `--verify` post-image) — TODO row.
-14. Cross-project lesson by commit to crush-config `references/lessons.md`: "file-rewriting repair tools beat commit hooks; exclude per-repo and pgrep for live pipelines before forensics" (the 07:39 report's §f#44, still unrecorded).
-15. Add a citation-sweep step to the archive ritual (grep for moved paths before `git mv`).
+~~8. Archive the ~29 undated legacy status reports (the subagent-extraction recipe worked well twice now).~~ adopted 2026-12-18: TODO_LIST row "Archive the ~29 undated legacy reports + decide `2026-10-05_pass-verdicts/` fate" (plan A14b).
+~~9. check-rows leveling pass over the 160 pass-3-wave archived files.~~ adopted 2026-12-18: TODO_LIST row "docs-health check-rows leveling pass over the 160 wave-archived files" (plan A21b).
+~~10. Decide `2026-10-05_pass-verdicts/` fate (companion to #8).~~ adopted 2026-12-18: TODO_LIST row "Archive the ~29 undated legacy reports + decide `2026-10-05_pass-verdicts/` fate" (plan A14b).
+~~11. AGENTS.md size reduction (~375 → ≤220; buildflow finding persists).~~ done 2026-12-17 in part: plan A12 brought AGENTS.md from 544 to 260 lines; the 40 lines over BuildFlow's limit of 220 are TODO_LIST row "AGENTS.md byte diet, second wave (owner call)".
+~~12. Run `docs-gates purge` when the struck-TODO threshold trips (PURGE-HEALTHY today; this wave added ~12 struck rows).~~ verified 2026-12-18: `docs-gates cadence .` reports 0 struck DONE rows in TODO_LIST.md (threshold 20) and PURGE-HEALTHY, so there is nothing to purge.
+~~13. Upstream the annotator fixes (per-cell table strikes + ambiguous-key warning + `--verify` post-image) — TODO row.~~ adopted 2026-12-18: TODO_LIST row "docs-health annotator upstream fixes" (plan A21c).
+~~14. Cross-project lesson by commit to crush-config `references/lessons.md`: "file-rewriting repair tools beat commit hooks; exclude per-repo and pgrep for live pipelines before forensics" (the 07:39 report's §f#44, still unrecorded).~~ done 2026-12-18 (verified): the lesson is in the crush-config `references/lessons.md` ("a commit-time hook judges commits; a file-rewriting repair tool rewrites the worktree continuously and no commit gate sees it").
+~~15. Add a citation-sweep step to the archive ritual (grep for moved paths before `git mv`).~~ done 2026-11-15: `docs/status/archived/README.md` carries "Citation sweep before every move"; the 2026-12-18 wave followed it (three reference sites updated with the move).
 
 **P2 — carried release/infra work (owner-gated where marked)**
-16. Release the markup-identity + check-json work (release note must say "re-run `art-dupl baseline`" for CacheVersion 9) — owner-gated.
-17. Decide threshold + test-inclusion in the analyzer policy — owner question.
+~~16. Release the markup-identity + check-json work (release note must say "re-run `art-dupl baseline`" for CacheVersion 9) — owner-gated.~~ done 2026-11-24: v0.10.0 shipped the markup-identity and check-json work and its CHANGELOG section tells users to re-run `art-dupl baseline`.
+~~17. Decide threshold + test-inclusion in the analyzer policy — owner question.~~ decided 2026-12-18 (decision Q3): yes in v0.12 with a migration note; carried as TODO_LIST row "Fold `--threshold` and test-inclusion into the analyzer policy (v0.12)".
 ~~18. dprint 211-file drift decision (Q2 of the 07:39 report).~~ decided 2026-12-18: dprint stays the formatter of the BuildFlow lane for this repo's markdown and config (`dprint.json` at the repo root); the drift is gone, `buildflow -s dprint-format` reported no unformatted file on 2026-12-18.
-19. cue-vet: align `ci.yml` `runs-on` schema; add `concurrency:` to `release.yml`.
-20. Drop the patch component from `go-version` in `.github/workflows/arch-lint.yml`.
-21. shellcheck SC2034: remove/export `CGONOTE` in `scripts/check-boundary.sh`.
-22. bandit lane: exclude INFO chatter (TODO row).
+~~19. cue-vet: align `ci.yml` `runs-on` schema; add `concurrency:` to `release.yml`.~~ adopted 2026-12-18: TODO_LIST row "Pre-commit findings triage for BuildFlow's hook" (the one cue-vet finding; the `release.yml` concurrency half landed on 2026-11-15).
+~~20. Drop the patch component from `go-version` in `.github/workflows/arch-lint.yml`.~~ decided 2026-12-18: not-do, as the same item in the `2026-11-15_07-39` report: the patch pin is load-bearing (AGENTS.md, go toolchain pin).
+~~21. shellcheck SC2034: remove/export `CGONOTE` in `scripts/check-boundary.sh`.~~ done 2026-11-15: the dead `CGONOTE` line is gone from `scripts/check-boundary.sh` (verdict of the same item in the `2026-11-15_07-39` report).
+~~22. bandit lane: exclude INFO chatter (TODO row).~~ adopted 2026-12-18: TODO_LIST row "bandit lane: exclude INFO chatter".
 ~~23. pytest lane: point at real tests or skip (collects 0 items).~~ adopted 2026-12-18: TODO_LIST row "BuildFlow preflight and history findings from the 2026-12-16 sessions" (part 3: the lane collects no Python tests).
-24. sqlite resume-DB policy: single-instance doc or busy_timeout upstream.
-25. `nix flake check --all-systems` (aarch64 lanes unchecked on this host).
-26. One full quiet-machine `buildflow --build-mode=full` run to confirm the test-race/nix-build chronic reds are dead post-restore.
-27. Rebuild + reinstall the BuildFlow binary (binary 1d474a0 vs HEAD 57e1f83 was flagged in the 07:39 run).
+~~24. sqlite resume-DB policy: single-instance doc or busy_timeout upstream.~~ adopted 2026-12-18: TODO_LIST row "sqlite resume-DB policy".
+~~25. `nix flake check --all-systems` (aarch64 lanes unchecked on this host).~~ adopted 2026-12-18: TODO_LIST row "CI lane alignment + release-pipeline proof" (one `nix flake check --all-systems` pass; the aarch64 derivations are unchecked).
+~~26. One full quiet-machine `buildflow --build-mode=full` run to confirm the test-race/nix-build chronic reds are dead post-restore.~~ duplicate 2026-12-18: TODO_LIST row "BuildFlow preflight and history findings from the 2026-12-16 sessions" (part 2 triages the failed runs of the same lanes).
+~~27. Rebuild + reinstall the BuildFlow binary (binary 1d474a0 vs HEAD 57e1f83 was flagged in the 07:39 run).~~ adopted 2026-12-18: TODO_LIST row "BuildFlow preflight and history findings from the 2026-12-16 sessions" (part 4: the installed binary is `0e03d480-dirty`, the BuildFlow checkout is at `563c7e430`).
 ~~28. `/mnt/buildcache/npm` "no space left on device" (recreate or repoint).~~ resolved 2026-12-18: the cache volume has 53 GB free (220 GB, 75 percent used) and the directory exists.
 
 **P3 — carried product work**
-29. go-paperless v0.4.3 tag + release (#20, memo exists).
-30. Branch protection + failure notifications (#18).
-31. Windows exe-start fix: one green windows-lane `TestExitCodes_Process` confirmation (#4).
-32. G8: release go-finding `pipeline` Unreleased upstream.
-33. G9: retire the windows-lane GOEXPERIMENT env split after one clean verification.
-34. G11 (optional, upstream): toolsdk per-value validation hook.
-35. D3 (post-soak): jscpd-vs-art-dupl lane-overlap measurement.
-36. Fleet rollout of the core-lane pattern to other BuildFlow consumers.
-37. Sweep gogenfilter consumers to v3.6.1 (9 repos).
-38. T07b: go-finding coverage-evidence channel (upstream prototype first).
-39. `emit-suppressed-accepted` default-flip decision (owner answer tracked).
-40. M24: v1.0 ZERO-FP/FN readiness audit (parked behind the v1.0 cut, verdict recorded today).
-41. Same-function clone tag (ROADMAP row, routed today).
-42. `unknown` category → AST-type fallback (ROADMAP row, routed today).
-43. empty-snapshot guard C: extend `check-docs-freshness.sh` (TODO row).
+~~29. go-paperless v0.4.3 tag + release (#20, memo exists).~~ adopted 2026-12-18: TODO_LIST row "go-paperless v0.4.3: tag and release" (that repo's tags stop at v0.4.2 on 2026-12-18).
+~~30. Branch protection + failure notifications (#18).~~ adopted 2026-12-18: TODO_LIST row "Branch protection with required checks + failure notifications" (plan A25, decision Q11).
+~~31. Windows exe-start fix: one green windows-lane `TestExitCodes_Process` confirmation (#4).~~ adopted 2026-12-18: TODO_LIST row "Windows exe-start fix: confirm on windows CI" (plan A24).
+~~32. G8: release go-finding `pipeline` Unreleased upstream.~~ done 2026-11-23: TODO_LIST row "G8 - go-finding upstream: release the pipeline Unreleased section" is closed; `pipeline/v1.14.0` was tagged 2026-10-11 with that content.
+~~33. G9: retire the windows-lane GOEXPERIMENT env split after one clean verification.~~ adopted 2026-12-18: TODO_LIST row "G9 - Windows Test lane: retire the historical GOEXPERIMENT env split" (plan A24).
+~~34. G11 (optional, upstream): toolsdk per-value validation hook.~~ adopted 2026-12-18: TODO_LIST row "G11 - toolsdk upstream (optional): per-value validation hook".
+~~35. D3 (post-soak): jscpd-vs-art-dupl lane-overlap measurement.~~ adopted 2026-12-18: TODO_LIST row "Lane-overlap measurement (D3, post-soak)".
+~~36. Fleet rollout of the core-lane pattern to other BuildFlow consumers.~~ adopted 2026-12-18: TODO_LIST row "Fleet rollout of the core-lane pattern".
+~~37. Sweep gogenfilter consumers to v3.6.1 (9 repos).~~ duplicate 2026-12-18: TODO_LIST row "BuildFlow dupl-gate bump to v0.11.0 + gogenfilter consumer sweep to v3.8.0" (plan A23a) and TODO_LIST row "Sweep gogenfilter consumers to v3.6.1"; the sweep target is v3.8.0 since plan A2.
+~~38. T07b: go-finding coverage-evidence channel (upstream prototype first).~~ done 2026-11-23 in part: go-finding core v1.16.0 carries `DetectV2` and `FilesScanned` (plan T20); the last mile is TODO_LIST row "BuildFlow consumes art-dupl FilesScanned (T07b last mile)".
+~~39. `emit-suppressed-accepted` default-flip decision (owner answer tracked).~~ decided 2026-12-18 (decision Q16): stays `false`; revisit when a consumer asks.
+~~40. M24: v1.0 ZERO-FP/FN readiness audit (parked behind the v1.0 cut, verdict recorded today).~~ adopted 2026-12-18: ROADMAP.md, "Quality and Intelligence" (v1.0 readiness audit, zero known false positives and false negatives).
+~~41. Same-function clone tag (ROADMAP row, routed today).~~ adopted 2026-12-18: ROADMAP.md row "Same-function clone tag".
+~~42. `unknown` category → AST-type fallback (ROADMAP row, routed today).~~ adopted 2026-12-18: ROADMAP.md row "`unknown` category to AST-type fallback".
+~~43. empty-snapshot guard C: extend `check-docs-freshness.sh` (TODO row).~~ adopted 2026-12-18: TODO_LIST row "empty-snapshot guard C".
 ~~44. `--type-aware-load-timeout` flag (ROADMAP-class idea; parked).~~ not-do 2026-12-18: the load is cancellable with Ctrl+C (since 2026-10-24) and plan A8 and A28 attack the wait itself; ROADMAP.md names no such flag.
-45. Real-signal SIGINT spawn test for the type-load phase (parked since 2026-10-24; unit-level ctx test exists).
+~~45. Real-signal SIGINT spawn test for the type-load phase (parked since 2026-10-24; unit-level ctx test exists).~~ adopted 2026-12-18: TODO_LIST row "Module type-load concurrency behind a flag" (plan A8 owns cancellation; it carries one real-signal test: spawn the binary on a large tree with `--type-aware`, send SIGINT during the type load, expect exit 130).
 ~~46. `restore-from.sh` playbook script (parked twice; per-file restore discipline is documented in AGENTS #16).~~ not-do 2026-12-18: restore sources must be chosen per file (AGENTS.md, recurrence #16), so a script would automate the one step that needs judgment; the `.buildflow.yml` skip makes restores rare.
-47. Monthly self-scan cadence: next `scripts/self-scan.sh` window (ledger last entry 2026-10-11; AGENTS tracks the schedule).
-48. File-size-check policy (82 findings, worst 1,269 lines — owner call).
-49. Dockerfile: adopt multi-stage or delete (unused).
-50. Fix the non-UTF-8 bytes in whichever status report crashes byte-exact tooling (found today via UnicodeDecodeError in the ledger pass).
+~~47. Monthly self-scan cadence: next `scripts/self-scan.sh` window (ledger last entry 2026-10-11; AGENTS tracks the schedule).~~ done 2026-12-17: plan A13 ran the monthly self-scan (the ledger section `## 2026-12-17`); next due 2027-01-17.
+~~48. File-size-check policy (82 findings, worst 1,269 lines — owner call).~~ adopted 2026-12-18: TODO_LIST row "file-size-check policy" (decision Q6, plan A19b).
+~~49. Dockerfile: adopt multi-stage or delete (unused).~~ decided 2026-12-18: not-do, as the same item in the `2026-11-15_07-39` report: the Dockerfile is a minimal distroless image that copies the GoReleaser-built binary.
+~~50. Fix the non-UTF-8 bytes in whichever status report crashes byte-exact tooling (found today via UnicodeDecodeError in the ledger pass).~~ done 2026-12-18 (verified): no file under `docs/status/`, live or archived, fails a UTF-8 decode (scan on 2026-12-18).
 
 ## g) Questions I Cannot Answer Myself
 
