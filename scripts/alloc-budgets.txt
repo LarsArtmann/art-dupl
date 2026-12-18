@@ -1,6 +1,9 @@
 # Allocation budgets for the guarded suffixtree + syntax benchmarks (allocs/op).
 # Enforced by scripts/check-alloc-regression.sh (+1 headroom on the MIN of 3
 # draws — see the script header for why min-of-3).
+# 2026-12-18: BenchmarkMemoryUsage 4824→4823 with xxh3 v1.2.1 (dependency
+# refresh): six draws gave five 4823 and one 4824, so the min-of-3 floor
+# moved down by one.
 # 2026-09-19: seq/tokens_10000 re-anchored at the band FLOOR 30742. Same-
 # machine same-toolchain runs drew 30742-30745, so the 2026-09-18 note below
 # was a MISATTRIBUTION: it is run-to-run allocation noise (goroutine/runtime-
@@ -40,7 +43,7 @@ BenchmarkFindDuplOver/threshold_50	1539
 BenchmarkFindDuplOver/threshold_200	1518
 BenchmarkMemoryUsageFewTokens	23
 BenchmarkMemoryUsageManyTokens	44
-BenchmarkMemoryUsage	4824
+BenchmarkMemoryUsage	4823
 BenchmarkFindDuplOverParallel/seq/tokens_1000	3071
 BenchmarkFindDuplOverParallel/par2/tokens_1000	3126
 BenchmarkFindDuplOverParallel/par4/tokens_1000	3126
