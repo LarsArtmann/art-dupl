@@ -1,6 +1,6 @@
 # How to Use art-dupl - A Practical Guide
 
-**Last Updated:** 2026-12-17 (Stage Timing section with the measured Kubernetes example; `--json-out` on `check` and `stats`; `--timing` module rows)
+**Last Updated:** 2026-12-18 (provider section names the coverage evidence, run properties and relative IDs; Stage Timing section with the measured Kubernetes example; `--json-out` on `check` and `stats`; `--timing` module rows)
 
 This guide provides practical examples and workflows for using **art-dupl** effectively in real-world scenarios.
 
@@ -1289,4 +1289,9 @@ Two programmatic integration channels exist beyond the CLI:
    this to run art-dupl as its core Go+templ duplication detector
    (jscpd stays as the non-Go backup lane). Fixed contract: semantic mode,
    threshold 5 statements; honors `.gitignore`; skips vendor/generated/
-   dot-directories; classification metadata is CLI-only (ADR-0025).
+   dot-directories; classification metadata is CLI-only (ADR-0025). A
+   `DetectV2` call also returns coverage evidence (`FilesScanned`, so a
+   consumer can tell an empty crawl from an empty result), the report carries
+   the run properties `art-dupl/threshold` and `art-dupl/detection-method`,
+   and finding IDs are relative to the scanned directory (the same clone has
+   the same ID on any machine).

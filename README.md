@@ -1,6 +1,6 @@
 # art-dupl
 
-**Last Updated:** 2026-12-17 (output-format table lists `--json-out` and `--html-out`; on 2026-11-23 the claims were re-derived via the count gate, code-derived numbers not a binary run: actionability pattern totals now 43 incl. signature-fragment, node-type counts, output formats, transition layout; `go test ./cmd/ -run Docs` green)
+**Last Updated:** 2026-12-18 (provider section names the coverage evidence, run properties and relative IDs; output-format table lists `--json-out` and `--html-out`; on 2026-11-23 the claims were re-derived via the count gate, code-derived numbers not a binary run: actionability pattern totals now 43 incl. signature-fragment, node-type counts, output formats, transition layout; `go test ./cmd/ -run Docs` green)
 
 [![CI](https://github.com/LarsArtmann/art-dupl/actions/workflows/ci.yml/badge.svg)](https://github.com/LarsArtmann/art-dupl/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-e8a020.svg)](LICENSE)
@@ -212,6 +212,10 @@ deterministic `GroupID` per clone group. `ErrNoDuplicatesFound` from the SDK
 maps to an empty finding list - a clean repo is success, not an error.
 Classification metadata (actionability, clone type) is intentionally
 CLI-only - see [ADR-0025](docs/adr/0025-sdk-findings-classification-free.md).
+A `DetectV2` call also returns coverage evidence (the number of files scanned,
+so an empty crawl can be told from an empty result), the report records the
+threshold and the detection mode once per run, and every finding ID is relative
+to the scanned directory, so the same clone has the same ID on any machine.
 Consumer #1 is [BuildFlow](https://github.com/larsartmann/BuildFlow), where
 art-dupl is the core Go+templ duplication detector and jscpd covers the
 other languages.
