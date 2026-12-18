@@ -52,62 +52,62 @@
 
 ## f) NEXT (ranked, ~50)
 
-1. Await CI 45339887142; read windows lane + diag output (gitignore root cause).
+~~1. Await CI 45339887142; read windows lane + diag output (gitignore root cause).~~ done 2026-11-24: the windows lane's diagnostic output named the NUL-byte probe in the gitignore directory check as the root cause; fixed for v0.10.0 (AGENTS.md, crawl pruning).
    ~~2. Fix the windows gitignore class at root cause (suspects: Rel/short-path or Match semantics; diag decides).~~ done 2026-11-24: the NUL-byte probe in the gitignore directory pruning was the root cause; fixed and pinned on the windows CI lane in the v0.10.0 fix chain.
-2. Pin the fix with a windows-correct test (keep TestIsIgnoredDir green cross-platform).
-3. Delete `internal/gitignore/diag_windows_test.go`.
+~~2. Pin the fix with a windows-correct test (keep TestIsIgnoredDir green cross-platform).~~ done 2026-11-24: `TestCrawlPrunesGitignoredDirs` builds its expectations with `filepath.ToSlash(filepath.Join(...))` and is green on every lane.
+~~3. Delete `internal/gitignore/diag_windows_test.go`.~~ done 2026-11-24: `internal/gitignore/diag_windows_test.go` was deleted with the fix (absent on 2026-12-18).
    ~~5. `go test -count=1 ./internal/gitignore/ ./cmd/` + boundary fast; daemon commit; push.~~ done 2026-11-24: landed with the v0.10.0 fix chain.
-4. CI green all lanes (incl. new Fetchability job + lint at v2.15.0).
-5. Read foreign report `726ece11` for overlap; resolve collisions.
-6. Re-verify CHANGELOG/tree state is still the release set (foreign sessions may add commits — re-derive).
-7. `bash scripts/pre-release-check.sh --version v0.10.0 --race --lint` again on final HEAD.
-8. Re-run `nix flake check` on final HEAD (flake now also gates the reformatted scripts from 9bf17036).
-9. Tag `v0.10.0` (annotated, message from CHANGELOG section) on the CI-green commit — tag the EXACT commit, not whatever HEAD is by then.
-10. `git push origin fork` + `git push origin v0.10.0`.
-11. Watch release.yml (GoReleaser: binaries, GHCR image, cosign v2.5.2-pinned signing, SBOM, Homebrew tap) — must go green.
-12. Verify GitHub Release notes (chore-filtered) + version-derivation asserted 0.10.0 in the build.
-13. Proxy propagation: `go list -m -versions github.com/LarsArtmann/art-dupl` / proxy `.info` fetch.
-14. Clean-dir `go get github.com/LarsArtmann/art-dupl@v0.10.0` (the definitive consumer test).
+~~4. CI green all lanes (incl. new Fetchability job + lint at v2.15.0).~~ done 2026-11-24, re-verified 2026-12-18: CI run 50249103890 is green on `dcb65e5a`, the Fetchability job and the v2.15.0 lint pin included.
+~~5. Read foreign report `726ece11` for overlap; resolve collisions.~~ done 2026-11-24: commit `726ece11` added the `2026-11-24_06-44` report; both reports are annotated and no collision is left open.
+~~6. Re-verify CHANGELOG/tree state is still the release set (foreign sessions may add commits — re-derive).~~ done 2026-11-24 (the v0.10.0 release chain; successor report `2026-11-24_15-47`).
+~~7. `bash scripts/pre-release-check.sh --version v0.10.0 --race --lint` again on final HEAD.~~ done 2026-11-24 (the v0.10.0 release chain; successor report `2026-11-24_15-47`; `scripts/pre-release-check.sh` step 12 now polls per workflow).
+~~8. Re-run `nix flake check` on final HEAD (flake now also gates the reformatted scripts from 9bf17036).~~ done 2026-11-24 (the v0.10.0 release chain; successor report `2026-11-24_15-47`; run again on 2026-12-18 with exit 0 on `dcb65e5a`).
+~~9. Tag `v0.10.0` (annotated, message from CHANGELOG section) on the CI-green commit — tag the EXACT commit, not whatever HEAD is by then.~~ done 2026-11-24 (the v0.10.0 release chain; successor report `2026-11-24_15-47`: annotated tag `v0.10.0` on `c5af5529`).
+~~10. `git push origin fork` + `git push origin v0.10.0`.~~ done 2026-11-24 (the v0.10.0 release chain; successor report `2026-11-24_15-47`: branch and tag pushed).
+~~11. Watch release.yml (GoReleaser: binaries, GHCR image, cosign v2.5.2-pinned signing, SBOM, Homebrew tap) — must go green.~~ resolved 2026-11-24 with one known red: binaries, SBOMs, signatures and the GitHub Release landed (51 assets); the workflow ends red on the goreleaser nix pipe only, fixed forward with `skip_upload: true` (TODO_LIST row "Flip the goreleaser nix pipe to `skip_upload: auto` when `LarsArtmann/nur-packages` exists").
+~~12. Verify GitHub Release notes (chore-filtered) + version-derivation asserted 0.10.0 in the build.~~ done 2026-11-24 (the v0.10.0 release chain; successor report `2026-11-24_15-47`).
+~~13. Proxy propagation: `go list -m -versions github.com/LarsArtmann/art-dupl` / proxy `.info` fetch.~~ done 2026-11-24 (the v0.10.0 release chain; successor report `2026-11-24_15-47`: proxy and pkg.go.dev verified).
+~~14. Clean-dir `go get github.com/LarsArtmann/art-dupl@v0.10.0` (the definitive consumer test).~~ done 2026-11-24 (the v0.10.0 release chain; successor report `2026-11-24_15-47`; the CI Fetchability job proves the module download on every push since).
     ~~17. pkg.go.dev fetch trigger.~~ done 2026-11-24: v0.10.0 is on the module proxy (the CI Fetchability job is green).
-15. BuildFlow: `git status` lease-check → `go get github.com/LarsArtmann/art-dupl@v0.10.0` (raises go-finding core to v1.16.0, fixing the main skew).
+~~15. BuildFlow: `git status` lease-check → `go get github.com/LarsArtmann/art-dupl@v0.10.0` (raises go-finding core to v1.16.0, fixing the main skew).~~ adopted 2026-12-18: TODO_LIST row "BuildFlow dupl-gate bump to v0.11.0 + gogenfilter consumer sweep to v3.8.0" (plan A23a: the bump goes straight to the next release).
     ~~19. BuildFlow: bump nested `domain/tool` module pins (art-dupl + go-finding).~~ duplicate 2026-11-24 — tracked by the open TODO_LIST row "BuildFlow consumes art-dupl FilesScanned (T07b last mile)" (row carries the nested `domain/tool` module pins bump + the foreign-session lease note); all tokens of this item went DF-generic after the 11-24 TODO growth, so the matcher can no longer see the row.
-16. BuildFlow lane-soak: provider DetectV2 auto-selects (sdk_registry.go type assertion), `filesScanned != 0` in `internal/render/findings_table.go` output.
-17. go-compliance: ci.yml dupl-gate pin → `go install .../cmd/art-dupl@v0.10.0`.
-18. go-compliance: re-run the dry-run gate with the TAGGED binary (worktree ≠ tag content).
-19. Strike TODO_LIST rows: "BuildFlow consumes FilesScanned (last mile)" + "Cut next release" after soak evidence.
-20. Harvest this session into TODO_LIST: sync-review-index gate, screenshot guard, fetchability lane, red-CI lessons.
-21. Annotate 04-27 report §g Q1/Q2 as answered-by-execution; Q3 already resolved inline.
-22. Update AGENTS.md: CI table Fetchability row (first live run), lint bullet (v2.13.2 export-data rot), crawl-pruning bullet (windows fix + root cause), path-shadow bullet (realpath'd candidates test contract).
-23. AGENTS.md session-tooling note (g1): update with this session's subagent facts.
-24. Record the "rare pushes hide red lanes" lesson + Phase-0 `gh run list` addition in the go-release skill (fleet improvement, SKILLS repo — leased, check first).
-25. Verify the dprint-reformatted scripts (9bf17036) still pass their gates: `citation-sweep --self-test` + flake check (dup of 10's scope — fold).
-26. Post-release status snapshot in docs/status (this report's successor).
-27. Sweep fleet repos for golangci-lint-action `version:` pins < v2.15.0 (go-ecosystem-upgrade pattern).
-28. Sweep fleet repos for push-triggered CI lanes that haven't run since ~October (silent-red discovery generalization).
-29. go-finding: the CHANGELOG stamp rides master — next go-finding release should pick it up; note in go-finding TODO/ROADMAP if present.
-30. Watch linter-autoconfigure-sdk#4 (fleet intent issue) for owner response.
-31. Confirm `internal/pipelineconfig` + jsonv2gate invariants stay green through the release cycle (boundary runs cover; keep the discipline).
-32. If windows lane still red after the fix: STOP and re-diagnose with a new diag cycle rather than retry-spamming.
-33. After release: re-check `.art-dupl-t3-accepted.json` (BuildFlow foreign lease) untouched.
-34. Verify Homebrew tap update landed (release workflow step).
-35. Cross-check AGENTS.md "Nine GitHub workflows; six are gates" wording still accurate with the Fetchability job (table already updated; prose counts unchanged).
-36. Decide + record: go-finding pre-commit hook dprint exit-14 bug (empty staged set fails ANY no-format commit) — fix upstream in go-finding flake devShell hook or leave.
-37. Release-adjacent: consider `--baseline-version-must-match` advisory for consumers bumping binaries across CacheVersions (docs polish, low priority).
-38. Re-run `python3 scripts/citation-sweep.py` full sweep (with sibling roots) after release — ship gate re-affirmation.
-39. Keep the review-dashboard screenshot stamp in sync if any dashboard edit slips in during 1–30 (guard enforces).
-40. Confirm CI Fetchability lane survives proxy hiccups gracefully (retry semantics are implicit in runner; note-only).
-41. Re-read TODO_LIST fully at next session start (docs-health rules: re-derive, don't trust plan rows).
-42. Optional: propagate the "test fixtures must use platform executable names / resolved paths" lesson into TESTING.md.
-43. Optional: `docs/review/README.md` screenshot-guard mention already landed — verify the text matches the final skip semantics.
-44. Optional: annotate docs/planning/2026-11-23 execution plan rows T9/T14/T15/T16–T18/T22/T23 as done with pointers (plan is a snapshot; harvest rules say TODO_LIST is the living home — keep plan untouched per archive policy, or follow the fleet's plan-annotation convention).
-45. Post-release: verify art-dupl self-scan invariant on the release tree (CI Self-Analysis lane green).
-46. Close out: this report's §g questions answered or carried; next session starts from TODO_LIST per docs-health cadence.
+~~16. BuildFlow lane-soak: provider DetectV2 auto-selects (sdk_registry.go type assertion), `filesScanned != 0` in `internal/render/findings_table.go` output.~~ adopted 2026-12-18: TODO_LIST row "BuildFlow consumes art-dupl FilesScanned (T07b last mile)".
+~~17. go-compliance: ci.yml dupl-gate pin → `go install .../cmd/art-dupl@v0.10.0`.~~ adopted 2026-12-18: TODO_LIST row "BuildFlow dupl-gate bump to v0.11.0 + gogenfilter consumer sweep to v3.8.0" (plan A23a).
+~~18. go-compliance: re-run the dry-run gate with the TAGGED binary (worktree ≠ tag content).~~ adopted 2026-12-18: TODO_LIST row "BuildFlow dupl-gate bump to v0.11.0 + gogenfilter consumer sweep to v3.8.0" (plan A23a).
+~~19. Strike TODO_LIST rows: "BuildFlow consumes FilesScanned (last mile)" + "Cut next release" after soak evidence.~~ duplicate 2026-12-18: both rows stay open on evidence, the next release is TODO_LIST row "Release v0.11.0" (plan A3) and the last mile is TODO_LIST row "BuildFlow consumes art-dupl FilesScanned (T07b last mile)".
+~~20. Harvest this session into TODO_LIST: sync-review-index gate, screenshot guard, fetchability lane, red-CI lessons.~~ done 2026-11-24: harvested (the citation-sweep row is closed and the CI-gate verification discipline is in AGENTS.md).
+~~21. Annotate 04-27 report §g Q1/Q2 as answered-by-execution; Q3 already resolved inline.~~ done 2026-12-18: the question section of the `2026-11-23_04-27` report has no unstruck line left.
+~~22. Update AGENTS.md: CI table Fetchability row (first live run), lint bullet (v2.13.2 export-data rot), crawl-pruning bullet (windows fix + root cause), path-shadow bullet (realpath'd candidates test contract).~~ done 2026-11-24: AGENTS.md carries the Fetchability row, the lint-pin bullet, the crawl-pruning bullet and the path-shadow bullet.
+~~23. AGENTS.md session-tooling note (g1): update with this session's subagent facts.~~ done 2026-12-17: plan A12 recorded decision Q5 in AGENTS.md (session tooling note).
+~~24. Record the "rare pushes hide red lanes" lesson + Phase-0 `gh run list` addition in the go-release skill (fleet improvement, SKILLS repo — leased, check first).~~ done 2026-12-18 in part: the lesson is in the crush-config repo's cross-project lessons file (commit `049fd6a`); the go-release skill still polls unscoped, which is TODO_LIST row "go-release skill: scope the CI poll by workflow (`gh run list --workflow`)".
+~~25. Verify the dprint-reformatted scripts (9bf17036) still pass their gates: `citation-sweep --self-test` + flake check (dup of 10's scope — fold).~~ done 2026-12-18: the `citation-sweep` flake check with its 23-probe self-test is green on `dcb65e5a`.
+~~26. Post-release status snapshot in docs/status (this report's successor).~~ done 2026-11-24 (the v0.10.0 release chain; successor report `2026-11-24_15-47`).
+~~27. Sweep fleet repos for golangci-lint-action `version:` pins < v2.15.0 (go-ecosystem-upgrade pattern).~~ adopted 2026-12-18: TODO_LIST row "Fleet sweep: golangci-lint-action pins below v2.15.0 and push-triggered lanes that have not run since October".
+~~28. Sweep fleet repos for push-triggered CI lanes that haven't run since ~October (silent-red discovery generalization).~~ adopted 2026-12-18: TODO_LIST row "Fleet sweep: golangci-lint-action pins below v2.15.0 and push-triggered lanes that have not run since October".
+~~29. go-finding: the CHANGELOG stamp rides master — next go-finding release should pick it up; note in go-finding TODO/ROADMAP if present.~~ adopted 2026-12-18: TODO_LIST row "go-finding: stamp the v1.16.0 CHANGELOG section (issue #54) and cut the next train".
+~~30. Watch linter-autoconfigure-sdk#4 (fleet intent issue) for owner response.~~ adopted 2026-12-18: TODO_LIST row "Linter Pareto re-review" (plan A27b re-checks linter-autoconfigure-sdk#4; on 2026-12-18 it is open with no reply).
+~~31. Confirm `internal/pipelineconfig` + jsonv2gate invariants stay green through the release cycle (boundary runs cover; keep the discipline).~~ verified 2026-12-18: both invariants are green in the full gate and in `scripts/session-start.sh` on `dcb65e5a`.
+~~32. If windows lane still red after the fix: STOP and re-diagnose with a new diag cycle rather than retry-spamming.~~ not-do 2026-12-18: the condition never occurred; the windows lane has been green since the fix (CI run 50249103890, Test on windows-latest).
+~~33. After release: re-check `.art-dupl-t3-accepted.json` (BuildFlow foreign lease) untouched.~~ resolved 2026-12-18: `.art-dupl-t3-accepted.json` is neither tracked nor present, and git history names no commit for it.
+~~34. Verify Homebrew tap update landed (release workflow step).~~ resolved 2026-12-18: there is no tap step to land; the brews pipe is `skip_upload: true` by config (no tap token yet), so v0.10.0 was not published to Homebrew.
+~~35. Cross-check AGENTS.md "Nine GitHub workflows; six are gates" wording still accurate with the Fetchability job (table already updated; prose counts unchanged).~~ done 2026-12-18: corrected; `.github/workflows/` holds eight workflows, five of them gates, and AGENTS.md says so now.
+~~36. Decide + record: go-finding pre-commit hook dprint exit-14 bug (empty staged set fails ANY no-format commit) — fix upstream in go-finding flake devShell hook or leave.~~ adopted 2026-12-18: TODO_LIST row "go-finding: stamp the v1.16.0 CHANGELOG section (issue #54) and cut the next train" (the devShell hook's dprint exit 14 on an empty staged set).
+~~37. Release-adjacent: consider `--baseline-version-must-match` advisory for consumers bumping binaries across CacheVersions (docs polish, low priority).~~ decided 2026-12-18 (decision Q3): the flag becomes the default after v0.12, which makes an advisory unnecessary; HOW_TO_USE.md documents the mismatch notice.
+~~38. Re-run `python3 scripts/citation-sweep.py` full sweep (with sibling roots) after release — ship gate re-affirmation.~~ done 2026-12-18: the sweep ran on 2026-12-18 (9 reports, 0 stale) and rides the `citation-sweep` flake check.
+~~39. Keep the review-dashboard screenshot stamp in sync if any dashboard edit slips in during 1–30 (guard enforces).~~ verified 2026-12-18: no dashboard edit since; the screenshot freshness guard rides the green `citation-sweep` flake check.
+~~40. Confirm CI Fetchability lane survives proxy hiccups gracefully (retry semantics are implicit in runner; note-only).~~ not-do 2026-12-18: note-only by its own wording; the job runs on every push and has been green on every run since 2026-11-23.
+~~41. Re-read TODO_LIST fully at next session start (docs-health rules: re-derive, don't trust plan rows).~~ done 2026-12-17: plan A12 re-derived the list from the plan and the reports, and this drain re-read every open row on 2026-12-18.
+~~42. Optional: propagate the "test fixtures must use platform executable names / resolved paths" lesson into TESTING.md.~~ done 2026-12-18: TESTING.md gained the section Platform-Correct Expectations.
+~~43. Optional: `docs/review/README.md` screenshot-guard mention already landed — verify the text matches the final skip semantics.~~ verified 2026-12-18: `docs/review/README.md` describes the screenshot guard as a freshness gate (the dashboard's SHA-256 against the committed stamp).
+~~44. Optional: annotate docs/planning/2026-11-23 execution plan rows T9/T14/T15/T16–T18/T22/T23 as done with pointers (plan is a snapshot; harvest rules say TODO_LIST is the living home — keep plan untouched per archive policy, or follow the fleet's plan-annotation convention).~~ not-do 2026-12-18: the plan is a snapshot; its rows were harvested into TODO_LIST.md (plan A12 synced the list), which is the living home.
+~~45. Post-release: verify art-dupl self-scan invariant on the release tree (CI Self-Analysis lane green).~~ done 2026-11-24, re-verified 2026-12-18: the Self-Analysis job runs `-t 5` on every push and is green on `dcb65e5a`.
+~~46. Close out: this report's §g questions answered or carried; next session starts from TODO_LIST per docs-health cadence.~~ done 2026-12-18: every §f item and all three questions of this report carry a verdict.
 
 ## g) QUESTIONS FOR THE OWNER (3)
 
-1. **`*.html` tracking policy:** the review dashboard (canonical verdict home) is gitignored by the fleet-wide `*.html` rule, so flakes and CI can never gate it — the screenshot guard is local-only by construction. Keep HTML artifacts untracked (guard stays local-only), or force-track the corpus dashboards (`git add -f`) so CI gates what ships?
-2. **Windows gate strictness:** the windows lane has been red since 2026-10-24 (crawl-pruning) without anyone noticing — windows users got silently dead gitignore pruning for a month. After this fix: is windows REQUIRED-green for tagging (my current, strictest reading of go-release 4.4), or is windows best-effort (retry-permitted for the known GC-crash class, real failures triaged within 24h) so releases don't block on a lane nobody watches?
-3. **Release scope now includes CI-repair commits** (lint-pin bump, cross-platform test fixes, windows gitignore fix once green) beyond what the 04-27 report's review set described. Cut v0.10.0 as planned once green (my default under the standing directive), or pause for your review of the accumulated diff set first?
+~~1. **`*.html` tracking policy:** the review dashboard (canonical verdict home) is gitignored by the fleet-wide `*.html` rule, so flakes and CI can never gate it — the screenshot guard is local-only by construction. Keep HTML artifacts untracked (guard stays local-only), or force-track the corpus dashboards (`git add -f`) so CI gates what ships?~~ decided 2026-12-18 by recommendation (standing order, plan A4 style): keep HTML artifacts untracked; the tracked per-library reports and the derived `docs/review/README.md` are what ships, the dashboard is a local render of them, and the `citation-sweep` flake check is written for its absence. The owner was not present; revisit on the owner's word.
+~~2. **Windows gate strictness:** the windows lane has been red since 2026-10-24 (crawl-pruning) without anyone noticing — windows users got silently dead gitignore pruning for a month. After this fix: is windows REQUIRED-green for tagging (my current, strictest reading of go-release 4.4), or is windows best-effort (retry-permitted for the known GC-crash class, real failures triaged within 24h) so releases don't block on a lane nobody watches?~~ decided 2026-12-18 by recommendation: windows is required-green for tagging; the one exception is the documented GC-crash class (AGENTS.md, Go toolchain), where a crash dump in an otherwise healthy lane is re-run once, and every real failure blocks the release. Decision Q11 makes the lane a required check.
+~~3. **Release scope now includes CI-repair commits** (lint-pin bump, cross-platform test fixes, windows gitignore fix once green) beyond what the 04-27 report's review set described. Cut v0.10.0 as planned once green (my default under the standing directive), or pause for your review of the accumulated diff set first?~~ decided 2026-11-24 by the release itself: v0.10.0 shipped with the CI-repair commits; its CHANGELOG section gained the missing windows entry on 2026-12-18.
 
 ---
 
