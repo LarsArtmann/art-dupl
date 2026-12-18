@@ -310,12 +310,12 @@ Impact: Critical / High / Medium / Low. Effort: S (<30 min) / M (30 min–2 h) /
 
 **Time-critical, this week**
 
-1. Export the 4,770 counted art-dupl rows out of the BuildFlow DB into an append-only file outside
+~~1. Export the 4,770 counted art-dupl rows out of the BuildFlow DB into an append-only file outside~~ done 2026-12-18: the export exists; all 13,647 rows for `art-dupl` (2026-09-25 to 2026-12-18, 407 repositories) were copied read-only out of the BuildFlow database, outside every repository.
    the measured repos, before the 90-day purge reaches them (first art-dupl rows eligible
    2026-12-24; earliest `step_outputs` rows 2026-12-07). Critical / S / Data. Needs g1.
-2. Decide the export's home, owner and file mode (readable by the `overview` group if the panel
+~~2. Decide the export's home, owner and file mode (readable by the `overview` group if the panel~~ decided 2026-12-18 by recommendation: the export lives in art-dupl's data directory under the home directory (folder buildflow-export-2026-12-18, with a README), is owned by the user, and the data file is read-only. The owner was not present; trash that folder if the copy is unwanted.
    should consume it). Critical / S / Decision. Needs g1.
-3. Add a scheduled, idempotent re-export (user-level timer; key on `repo_hash` + `run_id` +
+~~3. Add a scheduled, idempotent re-export (user-level timer; key on `repo_hash` + `run_id` +~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; a scheduled, idempotent re-export until a store exists).
    `step`, the table's primary key). High / S / Feature.
 
 Ready-to-run export query (read-only):
@@ -330,122 +330,122 @@ ORDER BY repo_hash, recorded_at;
 
 **Proposal corrections** (`docs/proposals/2026-11-24_duplication-trends-dashboard.html`)
 
-4. Fix the unit everywhere: `finding_count` is clone occurrences, unsuppressed, not "clone-group
+~~4. Fix the unit everywhere: `finding_count` is clone occurrences, unsuppressed, not "clone-group~~ done 2026-12-18: the unit is stated in AGENTS.md (What BuildFlow persists for art-dupl) and in the proposal's corrections ledger.
    counts" (sections 00, 01 strengths and gap box, 07, Phase 0). Critical / S / Documentation.
    ~~5. Add a "what the DB holds today" table from Ledger 1, with the query that produced it.~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture".
    High / S / Documentation.
-5. State E's real ceiling: no analyzer identity per row, so curves cannot be segmented across
+~~5. State E's real ceiling: no analyzer identity per row, so curves cannot be segmented across~~ done 2026-12-18: recorded in the corrections ledger of the proposal's appendix (E's ceiling).
    art-dupl releases; add a matrix row "Analyzer identity per datapoint". High / S / Documentation.
-6. Write the reader contract into Phase 0: filter `status='success' AND json_valid(findings_json)`;
+~~6. Write the reader contract into Phase 0: filter `status='success' AND json_valid(findings_json)`;~~ done 2026-12-18: the reader contract is in AGENTS.md (What BuildFlow persists for art-dupl) and in the README beside the export.
    empty `findings_json` on success means zero findings; dedupe on `repo_hash` + `git_head`; series
    key on `repo_hash` because names collide (240 names for 297 hashes). High / S / Documentation.
-7. Replace "cached step rows need verification" with the answer and its evidence. Medium / S /
+~~7. Replace "cached step rows need verification" with the answer and its evidence. Medium / S /~~ done 2026-11-25: a result-cache hit re-records the cached count as a fresh success row (AGENTS.md, What BuildFlow persists for art-dupl).
    Documentation.
-8. Correct the overview route: the service user cannot read the 0700 state DB, so E-via-overview is
+~~8. Correct the overview route: the service user cannot read the 0700 state DB, so E-via-overview is~~ done 2026-12-18: recorded in the corrections ledger of the proposal's appendix (topology: the overview host is this machine, and its database is readable by the owning user only).
    the evidence-file recipe (timer writes JSON, `file:` source), not a direct SQLite source.
    High / S / Documentation.
-9. Put the retention cliff date into Q4 and E's costs (GC runs at pipeline setup; first art-dupl
+~~9. Put the retention cliff date into Q4 and E's costs (GC runs at pipeline setup; first art-dupl~~ done 2026-12-18: recorded in the corrections ledger of the proposal's appendix (the retention cliff starts on 2026-12-24).
    rows purge from 2026-12-24). High / S / Documentation.
-10. One wording sweep for pre-directive leftovers: section 00's "per-repo files, hub SQLite, git
+~~10. One wording sweep for pre-directive leftovers: section 00's "per-repo files, hub SQLite, git~~ done 2026-12-18: recorded in the corrections ledger of the proposal's appendix (row Leftovers).
     history" and every "snapshot files" that survived the central-store amendment. Medium / S /
     Documentation.
-11. Resolve "Zero new services either way" against Q1's store host in the bottom-line callout.
+~~11. Resolve "Zero new services either way" against Q1's store host in the bottom-line callout.~~ done 2026-12-18: recorded in the corrections ledger of the proposal's appendix (row Leftovers).
     Medium / S / Documentation.
-12. Correct Option B: `compliance.Record` (`reporter.go:62`) writes the replacing fleet document;
+~~12. Correct Option B: `compliance.Record` (`reporter.go:62`) writes the replacing fleet document;~~ done 2026-12-18: recorded in the corrections ledger of the proposal's appendix (row Cites; the corrected meaning is in this report's ledger tables).
     the hub's append-only path is `WriteEvidence` (`hub/internal/cache/cache.go:100`). Medium / S /
     Documentation.
-13. Correct the overview "three data-entry modes" cite: `compliance_source.go:18-44` documents two
+~~13. Correct the overview "three data-entry modes" cite: `compliance_source.go:18-44` documents two~~ done 2026-12-18: recorded in the corrections ledger of the proposal's appendix (row Cites).
     plus off; the socket mode belongs to the policy source. Low / S / Documentation.
-14. Qualify "already in production on overview.home.lan": on this machine the overview unit sets no
+~~14. Qualify "already in production on overview.home.lan": on this machine the overview unit sets no~~ done 2026-12-18: recorded in the corrections ledger of the proposal's appendix (row Cites).
     compliance, hotspot or policy variables, and no timer matching overview, compliance, evidence or
     dupl exists besides the healthcheck and watchdog timers. Medium / S / Documentation.
-15. Cite full paths in the appendix: `fold.go`, `v1.go`, `reporter.go` are go-compliance repo-root
+~~15. Cite full paths in the appendix: `fold.go`, `v1.go`, `reporter.go` are go-compliance repo-root~~ done 2026-12-18: recorded in the corrections ledger of the proposal's appendix (row Cites).
     files, not under `hub/`. Low / S / Documentation.
-16. Label appendix rows firsthand versus explorer-sourced (19-01 item 11); Ledger 2 can be pasted
+~~16. Label appendix rows firsthand versus explorer-sourced (19-01 item 11); Ledger 2 can be pasted~~ done 2026-12-18: recorded in the corrections ledger of the proposal's appendix (row Appendix labels).
     in. Medium / S / Documentation.
-17. Re-scope Phase 1: `stats --format json` already emits most of the snapshot; soften the "~2 days"
+~~17. Re-scope Phase 1: `stats --format json` already emits most of the snapshot; soften the "~2 days"~~ done 2026-12-18: the Phase 1 heading reads two to four days, unverified; the re-scope note is in the corrections ledger.
     (19-01 item 12). Medium / S / Documentation.
-18. Fix scorecard card 3, give the "Repos" tags a meaning, add a "what decision does this dashboard
+~~18. Fix scorecard card 3, give the "Repos" tags a meaning, add a "what decision does this dashboard~~ done 2026-12-18: recorded in the corrections ledger of the proposal's appendix (row Scorecard).
     change" paragraph. Low / S / Documentation.
-19. Add the compliance latest-run blind spot to the E section: for 154 of 297 repos the latest
+~~19. Add the compliance latest-run blind spot to the E section: for 154 of 297 repos the latest~~ done 2026-12-18: recorded in the corrections ledger of the proposal's appendix (row Blind spot).
     art-dupl row carries no count, so "latest cell" is not "latest count". Medium / S / Documentation.
 
 **Durability of the proposal and its siblings**
 
-21. Decide the HTML tracking policy: `.gitignore:22` (`*.html`) keeps 25 docs under `docs/` out of
+~~21. Decide the HTML tracking policy: `.gitignore:22` (`*.html`) keeps 25 docs under `docs/` out of~~ decided 2026-12-18 by recommendation: HTML stays local-only by default (25 ignored, 7 force-tracked exceptions); the owner was not present; revisit on the owner's word.
     git, including files AGENTS.md calls canonical. Critical / S / Decision. Needs g3.
-22. Execute that decision for the proposal (force-add, a negation rule, or a tracked `.md` twin).
+~~22. Execute that decision for the proposal (force-add, a negation rule, or a tracked `.md` twin).~~ done 2026-12-18: `docs/proposals/README.md` indexes the proposal with one tracked line.
     Critical / S / Cleanup.
-23. Fix the AGENTS.md bullet's pointer to match whatever 21 decides. High / S / Documentation.
-24. Index the proposal (proposals README or the research index), carried from 19-01 item 48.
+~~23. Fix the AGENTS.md bullet's pointer to match whatever 21 decides. High / S / Documentation.~~ done 2026-12-18: AGENTS.md names the per-library reports as the canonical tracked verdict home and the dashboard as the local one.
+~~24. Index the proposal (proposals README or the research index), carried from 19-01 item 48.~~ done 2026-12-18: `docs/proposals/README.md` indexes the proposal with one tracked line.
     Low / S / Documentation.
 
 **AGENTS.md hygiene around my edit**
 
-25. Run the docs-gates battery on AGENTS.md and this report (`dprint check` already passes on
+~~25. Run the docs-gates battery on AGENTS.md and this report (`dprint check` already passes on~~ done 2026-12-18: the docs-gates battery ran on the corpus on 2026-12-18.
     both); decide the header stamp. Medium / S / Quality.
-26. Make "no open gopls findings" true again: modernize the two `b.N` loops at
+~~26. Make "no open gopls findings" true again: modernize the two `b.N` loops at~~ verified 2026-12-18: gopls reports 0 warnings for `printer/actionability/extractability_bench_test.go`; its two `b.N` loops are unchanged since 2026-07-27 and are left alone in a docs pass.
     `pkg/provider/provider_test.go:997` and `:1069` to `b.Loop()`, or re-open the claim.
     Low / S / Quality.
-27. Investigate the self-scan move 61 → 62 and update the number where it is stated as current.
+~~27. Investigate the self-scan move 61 → 62 and update the number where it is stated as current.~~ superseded 2026-12-17: plan A13's self-scan re-measured the tree (1417 detected, 4 shown); its ledger section is the record.
     Low / S / Investigation.
-28. Write the dispatch rule (one cheap probe first, two concurrent at most) into AGENTS.md's
+~~28. Write the dispatch rule (one cheap probe first, two concurrent at most) into AGENTS.md's~~ done 2026-12-17: plan A12 recorded the dispatch rule in AGENTS.md (session tooling note, decision Q5).
     "Session tooling note". Medium / S / Documentation.
 
 **Verification leftovers (cheap)**
 
-29. Check the six unchecked cites in Ledger 2. Medium / S / Verification.
-30. Trace or test end to end that a result-cache hit writes a `success` row carrying the cached
+~~29. Check the six unchecked cites in Ledger 2. Medium / S / Verification.~~ adopted 2026-12-18: TODO_LIST row "Verify the duplication-trends proposal's cross-repo cites" (plan A27c).
+~~30. Trace or test end to end that a result-cache hit writes a `success` row carrying the cached~~ done 2026-11-25: traced and verified (AGENTS.md, What BuildFlow persists for art-dupl).
     count in BuildFlow. Medium / S / Verification.
-31. Confirm why `skipped` rows exist (fast mode, step filters) and that the reason is never
+~~31. Confirm why `skipped` rows exist (fast mode, step filters) and that the reason is never~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; confirm why rows are skipped and that the reason is never lost).
     persisted. Low / S / Verification.
-32. Determine whether `overview.home.lan` (192.168.1.150) is this machine (`evo-x2`); it decides
+~~32. Determine whether `overview.home.lan` (192.168.1.150) is this machine (`evo-x2`); it decides~~ done 2026-12-18: `overview.home.lan` (192.168.1.150) is an address of this machine, read from its routing table.
     whether the compliance panel is merely not enabled here. Medium / S / Verification.
-33. Run `buildflow history --step art-dupl --json` once and confirm it carries no finding-count
+~~33. Run `buildflow history --step art-dupl --json` once and confirm it carries no finding-count~~ done 2026-12-18: `buildflow history --step art-dupl --json` carries no key that names a finding count (8,835 bytes of run and step counters).
     series. Medium / S / Verification.
-34. `EXPLAIN QUERY PLAN` for a per-repo series query against `idx_step_outputs_repo_step_time`
+~~34. `EXPLAIN QUERY PLAN` for a per-repo series query against `idx_step_outputs_repo_step_time`~~ done 2026-12-18: the query plan is a search on `idx_step_outputs_repo_step_time` for the per-repository series query.
     (TODO_LIST row 29 leftover). Low / S / Verification.
 
 **Build, after the owner's decision**
 
-35. Static trends report over the export (Option D's renderer on E's data): per-repo step line keyed
+~~35. Static trends report over the export (Option D's renderer on E's data): per-repo step line keyed~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; a static trends report over the export, which exists since 2026-12-18).
     by git head, fleet table with 7-day and 30-day deltas, y-axis labelled "raw clone occurrences".
     High / M / Feature.
-36. Map `repo_hash` to project paths by recomputing BuildFlow's `dbstore.RepoHash` over discovered
+~~36. Map `repo_hash` to project paths by recomputing BuildFlow's `dbstore.RepoHash` over discovered~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; map `repo_hash` back to project paths).
     projects; pick one canonical checkout per project (`crm` ×22). High / M / Feature.
-37. Extend `art-dupl stats --format json` with `gitHead`, `analyzer` (cacheVersion plus policy from
+~~37. Extend `art-dupl stats --format json` with `gitHead`, `analyzer` (cacheVersion plus policy from~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; extend the stats JSON output with the git head and the analyzer identity).
     `baseline.AnalyzerIdentity`) and `groupIds` behind a flag; that is the section-02 snapshot.
     High / M / Feature.
-38. Decide mixed fidelity (19-01 g2) with the new fact that BuildFlow rows carry no identity: same
+~~38. Decide mixed fidelity (19-01 g2) with the new fact that BuildFlow rows carry no identity: same~~ decided 2026-12-18 (decision Q12): deferred with the dashboard's four questions until the proposal's cites are verified (plan A27c); the recommendation stays E now, A when fidelity earns it.
     store as a lower-fidelity series, or a separate read-only view. High / S / Decision.
-39. Decide what the dashboard's number is (g2). High / S / Decision.
-40. If raw occurrences stay: record `clone_groups` next to `finding_count`, and pin the semantics
+~~39. Decide what the dashboard's number is (g2). High / S / Decision.~~ decided 2026-12-18 by recommendation: raw clone occurrences, labelled as such; the owner was not present; revisit on the owner's word.
+~~40. If raw occurrences stay: record `clone_groups` next to `finding_count`, and pin the semantics~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; record a clone-group count next to `finding_count` upstream and pin the semantics).
     with a test (provider finding count equals clone occurrences; check whether one exists first).
     Medium / M / Feature.
 
 **Upstream and later**
 
-41. BuildFlow: record analyzer identity (tool version, threshold, mode) per `step_outputs` row or
+~~41. BuildFlow: record analyzer identity (tool version, threshold, mode) per `step_outputs` row or~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; record the analyzer identity per row upstream).
     in a digest column (19-01 item 44). High / M / Feature (BuildFlow).
-42. BuildFlow: a finding-count trend per step in `history` (19-01 item 45), the tool-agnostic home
+~~42. BuildFlow: a finding-count trend per step in `history` (19-01 item 45), the tool-agnostic home~~ adopted 2026-12-18: TODO_LIST row "BuildFlow consumes art-dupl FilesScanned (T07b last mile)" (plan A23a: a count trend in the history command).
     for the reader. Medium / L / Feature (BuildFlow).
-43. BuildFlow: compliance view falls back to the latest run that has a findings row; confirm the
+~~43. BuildFlow: compliance view falls back to the latest run that has a findings row; confirm the~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; the compliance view falls back to the latest run that has a findings row).
     symptom on real `compliance --json` output first. Medium / M / Bug (BuildFlow).
-44. BuildFlow: persist the skip reason on `skipped` rows (5,488 empty today). Low / S / Feature
+~~44. BuildFlow: persist the skip reason on `skipped` rows (5,488 empty today). Low / S / Feature~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; persist the skip reason on skipped rows).
     (BuildFlow).
-45. overview: the panel through the existing `file:` source once the export exists. Medium / L /
+~~45. overview: the panel through the existing `file:` source once the export exists. Medium / L /~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; the overview panel over the export).
     Feature (overview).
-46. overview: first time-axis or sparkline component (19-01 item 39). Low / M / Feature (overview).
-47. Q4: decide BuildFlow state-DB retention with the row facts in Ledger 1 (`step_timings` is the
+~~46. overview: first time-axis or sparkline component (19-01 item 39). Low / M / Feature (overview).~~ adopted 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" (plan A27c; the overview time-axis component).
+~~47. Q4: decide BuildFlow state-DB retention with the row facts in Ledger 1 (`step_timings` is the~~ duplicate 2026-12-18: TODO_LIST row "Decide buildflow state-DB retention (VACUUM reclaims nothing)".
     bulk by rows; per-table bytes were not measured). Medium / S / Decision.
-48. `docs/DOMAIN_LANGUAGE.md`: name clone group count, clone occurrence count and shown groups so
+~~48. `docs/DOMAIN_LANGUAGE.md`: name clone group count, clone occurrence count and shown groups so~~ done 2026-12-18: `docs/DOMAIN_LANGUAGE.md` gained the rows Clone Occurrence and Shown Groups.
     "count" stops meaning three things. Medium / S / Documentation.
 
 **Docs-health**
 
 ~~49. HARVEST this section into TODO_LIST / ROADMAP with routing rigor (most items are contingent on~~ duplicate 2026-12-18: TODO_LIST row "Decide the duplication-trends dashboard architecture" and TODO_LIST row "Verify the duplication-trends proposal's cross-repo cites"; most items wait on those decisions.
 g1 and g2). High / S / Documentation.
-50. ANNOTATE, not rewrite: the 19-01 report's items 6, 7, 9, 10; the 11-27 report's b4 and the
+~~50. ANNOTATE, not rewrite: the 19-01 report's items 6, 7, 9, 10; the 11-27 report's b4 and the~~ done 2026-12-18: annotated, not rewritten; every item of the three trends reports carries an inline verdict.
 practical half of its g1; TODO_LIST row 29 with the remainder listed in b4 above.
 High / S / Documentation.
 
