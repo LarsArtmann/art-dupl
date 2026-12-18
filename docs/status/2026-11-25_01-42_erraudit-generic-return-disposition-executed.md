@@ -27,8 +27,8 @@ Nothing. All 10 active tasks completed; 2 parked-by-design items recorded for th
 
 ## c) NOT STARTED
 
-1. **Parked owner decision (a)**: teaching `generic_return` the duplerrors constructor set via erraudit's `extension` subsystem — cross-repo work in the erraudit repo, deliberately not started (owner-gated).
-2. **Parked owner decision (b)**: BuildFlow-side erraudit wiring — deliberately deferred; this repo's `.buildflow.yml` doesn't run erraudit, so there is nothing to configure today.
+~~1. **Parked owner decision (a)**: teaching `generic_return` the duplerrors constructor set via erraudit's `extension` subsystem — cross-repo work in the erraudit repo, deliberately not started (owner-gated).~~ decided 2026-12-17 (decision Q8): no extension recognizer; `--disable generic_return` is the end state.
+~~2. **Parked owner decision (b)**: BuildFlow-side erraudit wiring — deliberately deferred; this repo's `.buildflow.yml` doesn't run erraudit, so there is nothing to configure today.~~ adopted 2026-12-17: TODO_LIST row "erraudit owner decisions (parked 2026-11-24)" (part b).
 
 ## d) TOTALLY FUCKED UP
 
@@ -38,49 +38,49 @@ Nothing catastrophic. One honest execution surprise worth recording:
 
 ## e) WHAT WE SHOULD IMPROVE
 
-1. **Plans should classify error-wrapping styles by checker visibility.** The triage read 15 function bodies but never asked "which of these constructs can erraudit SEE?" — that one question would have predicted the 15→17 flip.
-2. **`errors.Join` is an uncoded seam in `capture.go`** (fn error + raw `io.Copy` errors from `CopyToBuffer` goroutines). Out of scope by plan, but it's the remaining uncoded path in the file we touched.
-3. **The 267→79 finding-count reconciliation is inferred, not proven** — TODO_LIST now says "different sweep (count is flag/version-dependent)" but I never bisected which flag/version produced 267. Cheap to verify, not done.
-4. **HTML plan artifacts could carry a "prediction vs actual" section** — the flip would read as a lesson instead of a correction to the footer.
-5. **Doc updates (AGENTS.md, TODO_LIST.md) sat uncommitted at close-out** — fine under the auto-commit daemon contract, but worth knowing the daemon's heuristic sometimes takes a sweep or two.
+~~1. **Plans should classify error-wrapping styles by checker visibility.** The triage read 15 function bodies but never asked "which of these constructs can erraudit SEE?" — that one question would have predicted the 15→17 flip.~~ verified 2026-12-17: lesson recorded here; no action beyond this report.
+~~2. **`errors.Join` is an uncoded seam in `capture.go`** (fn error + raw `io.Copy` errors from `CopyToBuffer` goroutines). Out of scope by plan, but it's the remaining uncoded path in the file we touched.~~ adopted 2026-12-17: TODO_LIST row "Error-handling follow-ups" (plan A22a).
+~~3. **The 267→79 finding-count reconciliation is inferred, not proven** — TODO_LIST now says "different sweep (count is flag/version-dependent)" but I never bisected which flag/version produced 267. Cheap to verify, not done.~~ not-do 2026-12-17: the historical count depends on flags and version and decides nothing; the strict command is recorded in AGENTS.md (`erraudit posture`).
+~~4. **HTML plan artifacts could carry a "prediction vs actual" section** — the flip would read as a lesson instead of a correction to the footer.~~ verified 2026-12-17: the plan carries a dated completion callout (snapshot policy); no action.
+~~5. **Doc updates (AGENTS.md, TODO_LIST.md) sat uncommitted at close-out** — fine under the auto-commit daemon contract, but worth knowing the daemon's heuristic sometimes takes a sweep or two.~~ verified 2026-12-17: the daemon committed them; known behavior.
 
 ## f) Up to 50 things we should get done next
 
 **erraudit / error-handling follow-ups**
 
-1. Owner decision: sponsor the erraudit `extension` recognizer for duplerrors constructors (parked row, TODO_LIST).
-2. Owner decision: BuildFlow-side erraudit wiring policy if the fleet adopts it as a gate step (parked row).
-3. Code the `errors.Join` seam in `capture.go` (wrap `CopyToBuffer` goroutine errors as IOError before joining).
-4. Verify which erraudit version/flags produced the historical "267 findings" (bisect against TODO_LIST history).
-5. Consider a tiny unit test asserting `CaptureStdoutStderr` pipe-failure errors are `IOError`-typed (wrap-path coverage; currently only the happy path is exercised).
-6. Sweep the repo for any other bare `fmt.Errorf` in production paths (same class as the two text.go sites) — erraudit's advisory list is a ready-made worklist.
+~~1. Owner decision: sponsor the erraudit `extension` recognizer for duplerrors constructors (parked row, TODO_LIST).~~ decided 2026-12-17 (decision Q8): no extension recognizer; `--disable generic_return` is the end state.
+~~2. Owner decision: BuildFlow-side erraudit wiring policy if the fleet adopts it as a gate step (parked row).~~ adopted 2026-12-17: TODO_LIST row "erraudit owner decisions (parked 2026-11-24)" (part b).
+~~3. Code the `errors.Join` seam in `capture.go` (wrap `CopyToBuffer` goroutine errors as IOError before joining).~~ adopted 2026-12-17: TODO_LIST row "Error-handling follow-ups" (plan A22a; decision Q8).
+~~4. Verify which erraudit version/flags produced the historical "267 findings" (bisect against TODO_LIST history).~~ not-do 2026-12-17: see (e) item 3.
+~~5. Consider a tiny unit test asserting `CaptureStdoutStderr` pipe-failure errors are `IOError`-typed (wrap-path coverage; currently only the happy path is exercised).~~ adopted 2026-12-17: TODO_LIST row "Error-handling follow-ups" (plan A22a).
+~~6. Sweep the repo for any other bare `fmt.Errorf` in production paths (same class as the two text.go sites) — erraudit's advisory list is a ready-made worklist.~~ adopted 2026-12-17: TODO_LIST row "Error-handling follow-ups" (plan A22a).
 
 **Standing repo hygiene (from TODO_LIST, untouched this session)**
-7. Upgrade fang v1 → v2 (`charm.land/fang/v2`).
-8. Add statix + govet lanes for `flake.nix`.
-9. `cmd/run_suppression.go` carve-out (suppression/output assembly out of the analysis command file).
-10. Sweep machines/repos for multi-copy art-dupl installs (PATH-shadow silent staleness).
-11. Install the corrected art-dupl binary into the nix system profile (owner-gated; PATH still resolves poisoned `0.9.0-8ce90a4`).
-12. Decide buildflow state-DB retention (1.1 GB live data, VACUUM reclaims nothing).
-13. Document-or-decide the test flake check sandbox-exclusion list.
-14. docs-health check-rows leveling pass over the 160 wave-archived files.
-15. Harden the docs-health batch tools (anchor-uniqueness abort, `--dry-run`, self-test fixture).
-16. docs-gates upstream + regime-formula decisions (owner-gated).
-17. docs-health annotator upstream fixes (per-cell row strikes, ambiguous-key warning).
-18. bandit lane: exclude INFO chatter.
-19. sqlite resume-DB policy (single-instance discipline or busy_timeout upstream).
-20. file-size-check policy decision (82 findings; worst `config/config_enum_test.go` 1,269 lines).
-21. Archive the ~29 undated legacy reports + decide `2026-10-05_pass-verdicts/` fate.
-22. empty-snapshot guard C in `scripts/check-docs-freshness.sh`.
-23. Duplication-trends dashboard proposal owner decisions (Q1-Q4) + cross-repo cite verification.
-24. Next monthly docs-health pass due **2026-12-14**.
-25. Next monthly self-scan (`scripts/self-scan.sh -t 1 --type-aware`, ledger judgments) — due by mid-December.
+~~7. Upgrade fang v1 → v2 (`charm.land/fang/v2`).~~ duplicate 2026-12-17: TODO_LIST row "Upgrade fang v1 → v2".
+~~8. Add statix + govet lanes for `flake.nix`.~~ duplicate 2026-12-17: TODO_LIST row "statix + govet lanes for `flake.nix`".
+~~9. `cmd/run_suppression.go` carve-out (suppression/output assembly out of the analysis command file).~~ duplicate 2026-12-17: TODO_LIST row "`cmd/run_suppression.go` carve-out".
+~~10. Sweep machines/repos for multi-copy art-dupl installs (PATH-shadow silent staleness).~~ duplicate 2026-12-17: TODO_LIST row "Sweep machines/repos for multi-copy art-dupl installs".
+~~11. Install the corrected art-dupl binary into the nix system profile (owner-gated; PATH still resolves poisoned `0.9.0-8ce90a4`).~~ duplicate 2026-12-17: TODO_LIST row "Install the corrected art-dupl binary into the nix system profile".
+~~12. Decide buildflow state-DB retention (1.1 GB live data, VACUUM reclaims nothing).~~ duplicate 2026-12-17: TODO_LIST row "Decide buildflow state-DB retention (VACUUM reclaims nothing)".
+~~13. Document-or-decide the test flake check sandbox-exclusion list.~~ duplicate 2026-12-17: TODO_LIST row "Document-or-decide the test flake check sandbox-exclusion list".
+~~14. docs-health check-rows leveling pass over the 160 wave-archived files.~~ duplicate 2026-12-17: TODO_LIST row "docs-health check-rows leveling pass over the 160 wave-archived files".
+~~15. Harden the docs-health batch tools (anchor-uniqueness abort, `--dry-run`, self-test fixture).~~ duplicate 2026-12-17: TODO_LIST row "Harden the docs-health batch tools".
+~~16. docs-gates upstream + regime-formula decisions (owner-gated).~~ duplicate 2026-12-17: TODO_LIST row "docs-gates upstream + regime-formula decisions (owner-gated)".
+~~17. docs-health annotator upstream fixes (per-cell row strikes, ambiguous-key warning).~~ duplicate 2026-12-17: TODO_LIST row "docs-health annotator upstream fixes".
+~~18. bandit lane: exclude INFO chatter.~~ duplicate 2026-12-17: TODO_LIST row "bandit lane: exclude INFO chatter".
+~~19. sqlite resume-DB policy (single-instance discipline or busy_timeout upstream).~~ duplicate 2026-12-17: TODO_LIST row "sqlite resume-DB policy".
+~~20. file-size-check policy decision (82 findings; worst `config/config_enum_test.go` 1,269 lines).~~ duplicate 2026-12-17: TODO_LIST row "file-size-check policy".
+~~21. Archive the ~29 undated legacy reports + decide `2026-10-05_pass-verdicts/` fate.~~ duplicate 2026-12-17: TODO_LIST row "Archive the ~29 undated legacy reports + decide `2026-10-05_pass-verdicts/` fate" (plan A21a).
+~~22. empty-snapshot guard C in `scripts/check-docs-freshness.sh`.~~ duplicate 2026-12-17: TODO_LIST row "empty-snapshot guard C".
+~~23. Duplication-trends dashboard proposal owner decisions (Q1-Q4) + cross-repo cite verification.~~ duplicate 2026-12-17: TODO_LIST rows "Decide the duplication-trends dashboard architecture" and "Verify the duplication-trends proposal's cross-repo cites".
+~~24. Next monthly docs-health pass due **2026-12-14**.~~ adopted 2026-12-17: TODO_LIST row "Docs-health drain" (plan A14); part 1 ran on 2026-12-17.
+~~25. Next monthly self-scan (`scripts/self-scan.sh -t 1 --type-aware`, ledger judgments) — due by mid-December.~~ done 2026-12-17: plan A13.
 
 ## g) Questions I cannot answer myself
 
-1. **erraudit `extension` sponsorship**: do you want an issue filed in the erraudit repo proposing a duplerrors-family (or generic custom-constructor) recognizer for `generic_return`, or is the `--disable generic_return` posture the end state for this fleet?
-2. **`capture.go` scope**: should the `errors.Join` seam (fn error + raw `io.Copy` goroutine errors) also be coded as IOError, or is test-helper error coding below the bar you care about?
-3. **AGENTS.md posture wording**: I recorded `--disable generic_return` as THE strict-audit command for this repo. If the fleet later standardizes a different invocation (e.g., BuildFlow step with its own config), should this repo's AGENTS.md defer to the fleet layer instead of owning the command?
+~~1. **erraudit `extension` sponsorship**: do you want an issue filed in the erraudit repo proposing a duplerrors-family (or generic custom-constructor) recognizer for `generic_return`, or is the `--disable generic_return` posture the end state for this fleet?~~ decided 2026-12-17 (decision Q8): no issue; `--disable generic_return` is the end state.
+~~2. **`capture.go` scope**: should the `errors.Join` seam (fn error + raw `io.Copy` goroutine errors) also be coded as IOError, or is test-helper error coding below the bar you care about?~~ decided 2026-12-17 (decision Q8): yes; TODO_LIST row "Error-handling follow-ups" (plan A22a).
+~~3. **AGENTS.md posture wording**: I recorded `--disable generic_return` as THE strict-audit command for this repo. If the fleet later standardizes a different invocation (e.g., BuildFlow step with its own config), should this repo's AGENTS.md defer to the fleet layer instead of owning the command?~~ decided 2026-12-17: this repo owns the strict command (AGENTS.md, `erraudit posture`) until a fleet step exists; TODO_LIST row "erraudit owner decisions (parked 2026-11-24)", part b, is the trigger to revisit.
 
 ---
 
