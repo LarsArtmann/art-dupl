@@ -56,22 +56,22 @@ Everything in the 07:39 report's §f P0–P2 that this docs pass didn't own: the
 
 1. Answer Q1 (go-auto-upgrade disposition: skip / upstream exclusion / migrate) — blocks #2 and the whole restore-churn end.
 2. When no pipeline is live: restore the 6 poisoned files (per-file sources `91419533` / `3cf34a23`), fresh `-count=1` jsonv2gate + suite, land the restore.
-3. Execute the 11 ANNOTATE verdicts from the planning-docs triage (per-item strikes with the subagent's file:line evidence), then archive them (`docs/planning/archived/`, `docs/reviews/archived/` — the reviews dir already has one).
-4. Archive the 5 ARCHIVE-READY docs: `analysis/2026-03-25_boolblind-analysis.md`, the two empty `2026-03-20` planning stubs, `planning/2026-09-28_21-57_SUPERB-docs-health-completion-plan.md`, `feedback/new/2026-07-26-go-output-t3-…`.
-5. **URGENT: supersede-banner `planning/2026-09-29_02-45_v0.8.0-release-park.md`** — it still invites executing a dead release sequence (v0.9.0 shipped instead).
-6. `docs/modularization/2026-06-20_PROPOSAL.html`: not-executed banner (single module, no `internal/engine`) or an adopt decision — its premises are partly overtaken by the toolsdk provider.
-7. Keep `planning/2026-09-28_23-59_empty-snapshot-prevention-proposal.md` LEAVE but route its two open items (daemon-side guard A is outside this repo; guard C extension of `check-docs-freshness.sh`) to TODO_LIST/ROADMAP.
+~~3. Execute the 11 ANNOTATE verdicts from the planning-docs triage (per-item strikes with the subagent's file:line evidence), then archive them (`docs/planning/archived/`, `docs/reviews/archived/` — the reviews dir already has one).~~ done 2026-11-15: commit `4c3e6b13` archived the annotated plans and reviews (12 renames).
+   ~~4. Archive the 5 ARCHIVE-READY docs: `analysis/2026-03-25_boolblind-analysis.md`, the two empty `2026-03-20` planning stubs, `planning/2026-09-28_21-57_SUPERB-docs-health-completion-plan.md`, `feedback/new/2026-07-26-go-output-t3-…`.~~ done 2026-11-15: commit `4c3e6b13` archived the completed plans, reviews and feedback (12 renames).
+~~4. **URGENT: supersede-banner `planning/2026-09-29_02-45_v0.8.0-release-park.md`** — it still invites executing a dead release sequence (v0.9.0 shipped instead).~~ done 2026-11-15: the release park is archived under `docs/planning/archived/` with its resolution banner (commit `4c3e6b13`).
+~~5. `docs/modularization/2026-06-20_PROPOSAL.html`: not-executed banner (single module, no `internal/engine`) or an adopt decision — its premises are partly overtaken by the toolsdk provider.~~ done 2026-11-15: the proposal is archived under `docs/modularization/archived/` (commit `4c3e6b13`).
+~~6. Keep `planning/2026-09-28_23-59_empty-snapshot-prevention-proposal.md` LEAVE but route its two open items (daemon-side guard A is outside this repo; guard C extension of `check-docs-freshness.sh`) to TODO_LIST/ROADMAP.~~ adopted 2026-12-17: TODO_LIST row "empty-snapshot guard C" carries guard C; the proposal stays where it is by design, and daemon-side guard A is outside this repo.
 
 **P1 — annotations with prepared evidence (from today's triage)**
-8. `planning/2026-09-24_18-04_artdupl-core-lane-buildflow-inversion.md`: add the executed-resolution header (A2/A3/B1/D1/D4/C3 verified done with evidence; BuildFlow-side rows routed to the BuildFlow repo's tracker), then archive.
-9. `planning/2026-07-27_10-31_ZERO-FP-FN-EXTRACTABILITY-ENGINE.md`: strike M24 (v1.0 readiness audit — no v1.0 exists; park behind the v1.0 gate) and M22 (superseded by the shipped threshold knob), then archive.
-10. `planning/2026-05-16_21-13_actionability-phase-2-plan.md`: verdict items 3.2 (HTML non-actionable badges) + 3.3 (plumbing annotation) — do or won't-do, then archive.
-11. `planning/2026-09-29_01-10_SUPERB-v2-…`: record the M05 outcome (v0.8.0 superseded by v0.9.0), then archive.
-12. `planning/2026-09-29_02-30_decision-sheet.md`: record the de-facto v0.8.0 outcome; g1/g3/binfmt need owner answers (→ §g Q2) before disposition.
-13. `reviews/2026-06-20_06-50_brutal-self-review.md`: strike/route the two bare rows (clone-type consolidation → ROADMAP row exists; Data→View rename needs an explicit won't-do or route), then archive.
-14. `reviews/2026-07-25_17-35_brutal-self-review.md`: strike or route the `withLock`/`diffStatTable` unit-test row, then archive.
-15. `feedback/new/2026-07-19-go-auto-upgrade-t50-…`: disposition the `unknown`-category fallback + TTY-aware HTML suggestions; the DescribeTable skill recipe is owner-pending (P2 #25) (→ §g Q2), then move to `feedback/done/`.
-16. `feedback/new/2026-07-19-httputil-t25-…`: fix the stale "post-v0.8.0" route note (the corpus work shipped under v0.9.x, 42 patterns), disposition the 5 residual suggestions, then move to `feedback/done/`.
+~~8. `planning/2026-09-24_18-04_artdupl-core-lane-buildflow-inversion.md`: add the executed-resolution header (A2/A3/B1/D1/D4/C3 verified done with evidence; BuildFlow-side rows routed to the BuildFlow repo's tracker), then archive.~~ done 2026-11-15: archived with its resolution header (commit `4c3e6b13`, `docs/planning/archived/`).
+~~9. `planning/2026-07-27_10-31_ZERO-FP-FN-EXTRACTABILITY-ENGINE.md`: strike M24 (v1.0 readiness audit — no v1.0 exists; park behind the v1.0 gate) and M22 (superseded by the shipped threshold knob), then archive.~~ done 2026-11-15: commit `4c3e6b13` archived the plan with its resolution banner; M22 is struck there and M24 is parked behind the v1.0 cut (now ROADMAP.md, "Quality and Intelligence").
+~~10. `planning/2026-05-16_21-13_actionability-phase-2-plan.md`: verdict items 3.2 (HTML non-actionable badges) + 3.3 (plumbing annotation) — do or won't-do, then archive.~~ done 2026-12-17 (verified): the archived plan's resolution banner settles items 3.2 and 3.3 as superseded by the pattern table (`docs/ACTIONABILITY_PATTERNS.md`), and the plan sits in `docs/planning/archived/` since `4c3e6b13`.
+~~11. `planning/2026-09-29_01-10_SUPERB-v2-…`: record the M05 outcome (v0.8.0 superseded by v0.9.0), then archive.~~ done 2026-11-15: archived with its resolution banner (commit `4c3e6b13`, `docs/planning/archived/`).
+~~12. `planning/2026-09-29_02-30_decision-sheet.md`: record the de-facto v0.8.0 outcome; g1/g3/binfmt need owner answers (→ §g Q2) before disposition.~~ adopted 2026-12-17: TODO_LIST row "Answer decision-sheet g1/g2/g3/binfmt"; the sheet stays live in `docs/planning/` until those answers land.
+~~13. `reviews/2026-06-20_06-50_brutal-self-review.md`: strike/route the two bare rows (clone-type consolidation → ROADMAP row exists; Data→View rename needs an explicit won't-do or route), then archive.~~ done 2026-11-15: archived with its rows struck (commit `4c3e6b13`, `docs/reviews/archived/`).
+~~14. `reviews/2026-07-25_17-35_brutal-self-review.md`: strike or route the `withLock`/`diffStatTable` unit-test row, then archive.~~ done 2026-11-15: archived with its rows struck (commit `4c3e6b13`, `docs/reviews/archived/`).
+~~15. `feedback/new/2026-07-19-go-auto-upgrade-t50-…`: disposition the `unknown`-category fallback + TTY-aware HTML suggestions; the DescribeTable skill recipe is owner-pending (P2 #25) (→ §g Q2), then move to `feedback/done/`.~~ done 2026-11-15: the file sits in `docs/feedback/done/` with its rows routed (the AST-type fallback to ROADMAP.md, the recipe to TODO_LIST row "DescribeTable skill recipe (owner-gated, docs-health P2 #25)").
+~~16. `feedback/new/2026-07-19-httputil-t25-…`: fix the stale "post-v0.8.0" route note (the corpus work shipped under v0.9.x, 42 patterns), disposition the 5 residual suggestions, then move to `feedback/done/`.~~ done 2026-11-15: the file sits in `docs/feedback/done/` with its residuals routed to ROADMAP.md (commit `4c3e6b13`).
 
 **P2 — jsonv2/pipeline cluster (carried, unchanged)**
 17. Root-cause the pre-commit hook bypass (`2a9291ba` is the second pass-through; reproduce the daemon's exact git env).
@@ -82,7 +82,7 @@ Everything in the 07:39 report's §f P0–P2 that this docs pass didn't own: the
 22. Drop the patch component from `go-version` in `.github/workflows/arch-lint.yml`.
 23. shellcheck SC2034: remove/export `CGONOTE` in `scripts/check-boundary.sh`.
 24. bandit lane: exclude INFO chatter.
-25. pytest lane: point at real tests or skip (collects 0 items).
+~~25. pytest lane: point at real tests or skip (collects 0 items).~~ adopted 2026-12-17: TODO_LIST row "BuildFlow preflight and history findings from the 2026-12-16 sessions" (part 3: the lane collects no Python tests).
 26. Decide sqlite resume-DB policy (single-instance doc or busy_timeout upstream).
 27. `nix flake check --all-systems` (aarch64 lanes unchecked on this host).
 
