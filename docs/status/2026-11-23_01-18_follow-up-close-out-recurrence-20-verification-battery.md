@@ -89,9 +89,9 @@ Binary reinstall (user action; PATH copy still resolves to the poisoned-commit b
 
 ## g) Questions for the owner (cannot be figured out from the repo)
 
-1. **Binary install**: will you run `go install ./cmd/art-dupl` yourself, or should the nix system-path copy be rebuilt/repointed — and if nix, is `nix build .#art-dupl && nix profile install` the flow you want? (The PATH copy is still the poisoned-commit build; agent-side `go install` is permission-blocked.)
-2. **The `.buildflow.yml` deleter**: do you recall what ran around 2026-11-15 12:37 (manual `buildflow --fix`? another agent session?), and did you ever deliberately delete `.buildflow.yml`? If not deliberate, I'll treat its deletion as a BuildFlow-step bug and file it upstream.
-3. **Webphone regime**: keep `~/projects/.corpus-pins/webphone@10327ed8` as a standing corpus pin, and is `-t 3` your intended working threshold (drives whether I build out the low-threshold validation profile)?
+~~1. **Binary install**: will you run `go install ./cmd/art-dupl` yourself, or should the nix system-path copy be rebuilt/repointed — and if nix, is `nix build .#art-dupl && nix profile install` the flow you want? (The PATH copy is still the poisoned-commit build; agent-side `go install` is permission-blocked.)~~ decided 2026-12-17 (decision Q10): the corrected binary replaces the stale system copy through the declarative system config right after v0.11.0.
+~~2. **The `.buildflow.yml` deleter**: do you recall what ran around 2026-11-15 12:37 (manual `buildflow --fix`? another agent session?), and did you ever deliberately delete `.buildflow.yml`? If not deliberate, I'll treat its deletion as a BuildFlow-step bug and file it upstream.~~ resolved 2026-12-18 in part: on the evidence it was not an owner decision (two daemon auto-commits carried the change and neither message lists the file); who makes it is TODO_LIST row "`.buildflow.yml` deleter forensics" (plan A26a, decision Q4).
+~~3. **Webphone regime**: keep `~/projects/.corpus-pins/webphone@10327ed8` as a standing corpus pin, and is `-t 3` your intended working threshold (drives whether I build out the low-threshold validation profile)?~~ decided 2026-12-18 by recommendation: keep the pin and keep the default threshold of 5 (`-t 3` is the precision-pass corpus setting; the question section of the `2026-11-23_00-15` report carries the full verdict). The owner was not present; revisit on the owner's word.
 
 ---
 

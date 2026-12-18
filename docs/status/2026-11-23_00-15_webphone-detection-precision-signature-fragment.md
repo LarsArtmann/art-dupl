@@ -89,9 +89,9 @@
 
 ## g) QUESTIONS FOR THE OWNER (cannot be answered from the repo)
 
-1. **Binary install**: `go install` is agent-blocked here — do you want to run `go install ./cmd/art-dupl` yourself, or should the nix system-path copy be rebuilt/repointed (and if nix, is `nix build .#art-dupl && nix profile install` the flow you want)?
-2. **Keep the webphone corpus pin?** `~/projects/.corpus-pins/webphone@10327ed8` is a worktree attached to your webphone repo (`.git/worktrees` metadata). Keep it as a standing corpus entry, or remove it?
-3. **Is `-t 3` your working threshold for webphone?** If yes, I'll treat the low-threshold regime as a first-class validated profile (corpus cadence + more fixtures); if it was a one-off probe, default-threshold validation stays the only cadence.
+~~1. **Binary install**: `go install` is agent-blocked here — do you want to run `go install ./cmd/art-dupl` yourself, or should the nix system-path copy be rebuilt/repointed (and if nix, is `nix build .#art-dupl && nix profile install` the flow you want)?~~ decided 2026-12-17 (decision Q10): the corrected binary replaces the stale system copy through the declarative system config right after v0.11.0.
+~~2. **Keep the webphone corpus pin?** `~/projects/.corpus-pins/webphone@10327ed8` is a worktree attached to your webphone repo (`.git/worktrees` metadata). Keep it as a standing corpus entry, or remove it?~~ decided 2026-12-18 by recommendation: keep it as a standing corpus entry (precision-pass comparisons need pinned worktrees, AGENTS.md process rule 4). The owner was not present; revisit on the owner's word.
+~~3. **Is `-t 3` your working threshold for webphone?** If yes, I'll treat the low-threshold regime as a first-class validated profile (corpus cadence + more fixtures); if it was a one-off probe, default-threshold validation stays the only cadence.~~ decided 2026-12-18 by recommendation: not a standing threshold; the default stays 5 and `-t 3` is the precision-pass corpus setting (TODO_LIST row "Precision-pass protocol follow-ups from the 2026-11-22 session"). The owner was not present; revisit on the owner's word.
 
 ## Verification state at close
 

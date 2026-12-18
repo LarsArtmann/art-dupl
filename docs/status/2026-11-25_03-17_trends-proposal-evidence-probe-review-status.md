@@ -451,18 +451,18 @@ High / S / Documentation.
 
 ## g) Questions I cannot answer myself
 
-1. **Do you approve the export, and where does it live?** The 4,770 counted rows leave BuildFlow's
+~~1. **Do you approve the export, and where does it live?** The 4,770 counted rows leave BuildFlow's~~ decided 2026-12-18 by recommendation: yes, once and outside every repo; the 13,647 rows for `art-dupl` (2026-09-25 to 2026-12-18, 407 repositories) were copied read-only into art-dupl's data directory under the home directory (folder buildflow-export-2026-12-18, with a README) before the purge starts on 2026-12-24; the store home stays deferred (decision Q12). The owner was not present; trash that folder if the copy is unwanted.
    90-day window from 2026-12-24 and no other copy exists. The proposal's Q1 (store placement) is
    still open, the fleet I/O rule points at a `system.New` host, and a plain append-only file
    deviates from that rule. I tried: sized the stream (78 counted rows a day) and drafted the query;
    I cannot pick a home, an owner or a file mode for you. Unblocks f1–f3, f35, f45.
-2. **What should the dashboard's number be?** Raw clone occurrences, which BuildFlow records today
+~~2. **What should the dashboard's number be?** Raw clone occurrences, which BuildFlow records today~~ decided 2026-12-18 by recommendation: raw clone occurrences, labelled as such; changing what the provider emits would move every consumer's counts, and detected versus shown stays a CLI concept (AGENTS.md, What BuildFlow persists for art-dupl). The owner was not present; revisit on the owner's word.
    (181 for art-dupl), with a label; or a number the CLI user recognizes (62 detected, 0 shown),
    which changes what the provider emits and therefore BuildFlow's finding counts for every
    consumer. I tried: established both numbers and where they diverge (`ToFindings`, no
    suppression in the provider path); the trade-off is product taste, not fact. Unblocks f4, f39,
    f40, f41.
-3. **Are HTML docs meant to be untracked?** `.gitignore:22` keeps 25 docs under `docs/` out of git,
+~~3. **Are HTML docs meant to be untracked?** `.gitignore:22` keeps 25 docs under `docs/` out of git,~~ decided 2026-12-18 by recommendation: yes, HTML stays local-only by default (25 ignored, 7 force-tracked exceptions); the committed pointers were fixed instead: AGENTS.md names the per-library reports as the canonical tracked verdict home and `docs/proposals/README.md` indexes the proposal. The owner was not present; revisit on the owner's word.
    among them the proposal and `docs/review/libs/index.html` that AGENTS.md calls canonical. Force-
    add those, add a negation rule for `docs/**/*.html`, or keep HTML local-only and fix the
    committed pointers? I tried: counted tracked (7) versus ignored (25) and confirmed the canonical

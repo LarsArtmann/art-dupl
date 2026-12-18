@@ -258,16 +258,16 @@ repos, website, or fleet-wide state.
 
 ## g) QUESTIONS I CANNOT FIGURE OUT MYSELF
 
-1. **The stale nix system binary**: at last observation `art-dupl` on PATH resolved to the
+~~1. **The stale nix system binary**: at last observation `art-dupl` on PATH resolved to the~~ decided 2026-12-17 (decision Q10): the corrected binary replaces the stale system copy through the declarative system config right after v0.11.0. The scratch binaries are gone (verified 2026-12-18).
    poisoned `0.9.0-8ce90a4` build and `go install` is permission-blocked for me. Do you want to
    install the fixed build yourself, or should I attempt `nix build .#art-dupl` + profile
    switch? And after a good install lands: `trash` the `/tmp/art-dupl-*` scratch binaries?
-2. **Concurrent-session policy**: the second session's commit `392d9222` packaged MY archive
+~~2. **Concurrent-session policy**: the second session's commit `392d9222` packaged MY archive~~ decided 2026-12-18 by recommendation: same-worktree concurrency stays tolerated, not endorsed: every session verifies its neighbours' claims with fresh gates, and sessions that will edit the same files use separate worktrees. The owner was not present; revisit on the owner's word.
    moves with ITS go-finding adoption in one commit (its message even names my work). Is
    multi-agent same-worktree concurrency intended fleet behavior (and passes should
    trust-but-verify neighbors' claims), or should concurrent sessions be forced onto separate
    worktrees so commits don't blend?
-3. **Buildflow state DB**: VACUUM reclaimed zero bytes — the 1.1 GB is live data. Is that state
+~~3. **Buildflow state DB**: VACUUM reclaimed zero bytes — the 1.1 GB is live data. Is that state~~ duplicate 2026-12-18: TODO_LIST row "Decide buildflow state-DB retention (VACUUM reclaims nothing)".
    deliberate provenance worth keeping forever, or do you want a retention policy (keep last N
    runs / age-based prune) filed as a BuildFlow upstream request?
 
