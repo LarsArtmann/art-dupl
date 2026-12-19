@@ -530,52 +530,62 @@ func TestTextPrinter_TreeFooter(t *testing.T) {
 		},
 	}
 
-	render := func(tree string, apply func(tp *TextPrinter)) string {
-		var buf bytes.Buffer
-
-		p := NewText(&buf, mockReadFile("package main\n"))
-		tp := p.(*TextPrinter)
-		tp.SetVersionFooter("dev-8ce4b2d")
-		tp.SetTree(tree)
-		apply(tp)
-
-		if err := tp.OutputText(15, config.SortBySize); err != nil {
-			t.Fatalf("OutputText() error: %v", err)
-		}
-
-		return buf.String()
-	}
-
-	suffixes := map[string]string{
-		"abc1234":       " [art-dupl dev-8ce4b2d, tree abc1234]",
-		"abc1234 dirty": " [art-dupl dev-8ce4b2d, tree abc1234 dirty]",
-		"":              " [art-dupl dev-8ce4b2d]",
+	trees := []struct {
+		name   string
+		tree   string
+		suffix string
+	}{
+		{name: "clean", tree: "abc1234", suffix: " [art-dupl dev-8ce4b2d, tree abc1234]"},
+		{name: "dirty", tree: "abc1234 dirty", suffix: " [art-dupl dev-8ce4b2d, tree abc1234 dirty]"},
+		{name: "unknown", tree: "", suffix: " [art-dupl dev-8ce4b2d]"},
 	}
 
 	for _, footer := range footers {
-		for tree, suffix := range suffixes {
-			t.Run(footer.name+"/"+tree, func(t *testing.T) {
+		for _, tree := range trees {
+			t.Run(footer.name+"/"+tree.name, func(t *testing.T) {
 				t.Parallel()
 
-				output := render(tree, footer.apply)
+				var buf bytes.Buffer
+
+				p := NewText(&buf, mockReadFile("package main\n"))
+				tp := p.(*TextPrinter)
+				tp.SetVersionFooter("dev-8ce4b2d")
+				tp.SetTree(tree.tree)
+				footer.apply(tp)
+
+				if err := tp.OutputText(15, config.SortBySize); err != nil {
+					t.Fatalf("OutputText() error: %v", err)
+				}
 
 				testutil.AssertStringContains(
 					t,
-					output,
-					footer.line+suffix,
+					buf.String(),
+					footer.line+tree.suffix,
 					"summary line must carry the version and the scanned tree",
 				)
 
-				if tree == "" {
-					testutil.AssertStringNotContains(t, output, "tree", "unknown tree must keep the footer unchanged")
+				if tree.tree == "" {
+					testutil.AssertStringNotContains(t, buf.String(), "tree", "unknown tree must keep the footer unchanged")
 				}
 			})
 		}
 	}
 
-	if output := render("abc1234", func(*TextPrinter) {}); !strings.Contains(output, "tree abc1234]") {
-		t.Errorf("tree without a version must not render a footer, got:\n%s", output)
-	}
+	t.Run("tree without a version", func(t *testing.T) {
+		t.Parallel()
+
+		var buf bytes.Buffer
+
+		tp := NewText(&buf, mockReadFile("package main\n")).(*TextPrinter)
+		tp.SetTree("abc1234")
+
+		if err := tp.OutputText(15, config.SortBySize); err != nil {
+			t.Fatalf("OutputText() error: %v", err)
+		}
+
+		testutil.AssertStringContains(t, buf.String(), "Found total 0 clone groups.\n", "summary line must stay unchanged")
+		testutil.AssertStringNotContains(t, buf.String(), "tree", "a tree without a version must not render a footer")
+	})
 }
 
 func TestTextPrinter_OutputText_Empty(t *testing.T) {
