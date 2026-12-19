@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "threshold": 15,
+  "recordedAt": "2026-12-19T07:15:28.261427679Z",
+  "entries": [],
+  "analyzer": {
+    "version": "dev",
+    "cacheVersion": 9,
+    "policy": "d973d75f6075aa52"
+  }
+}
