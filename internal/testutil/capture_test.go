@@ -180,7 +180,6 @@ func TestCaptureCombinedOutputConcatenatesStdoutThenStderr(t *testing.T) {
 
 		return nil
 	})
-
 	if err != nil {
 		t.Fatalf("err = %v, want nil", err)
 	}
