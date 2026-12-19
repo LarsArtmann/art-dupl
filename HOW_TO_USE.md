@@ -155,7 +155,7 @@ normally, overriding that default for a single run:
 #### Reading File Paths from stdin
 
 `--files` (`-f`) reads newline-delimited file paths from stdin instead of walking a
-	directory tree, so any path-selection tool composes cleanly:
+directory tree, so any path-selection tool composes cleanly:
 
 ```bash
 # Analyze test files only
