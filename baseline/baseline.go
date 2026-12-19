@@ -16,6 +16,10 @@
 //	    "version": "0.9.1",
 //	    "cacheVersion": 9,
 //	    "policy": "5f3c1e2a9b7d4c60"
+//	  },
+//	  "tree": {
+//	    "rev": "abc1234",
+//	    "dirty": false
 //	  }
 //	}
 //
@@ -27,6 +31,9 @@
 // hashing policy and cache version. A baseline without the block cannot be
 // verified; `check --baseline-version-must-match` refuses it, while the
 // default run warns and compares anyway.
+//
+// The optional "tree" block records which git tree the baseline was recorded
+// on (issue #19). It is provenance only: `check` never compares it.
 package baseline
 
 import (
@@ -106,6 +113,14 @@ func (a AnalyzerIdentity) CompatibleWith(recorded AnalyzerIdentity) bool {
 	return a.Policy == recorded.Policy && a.CacheVersion == recorded.CacheVersion
 }
 
+// TreeIdentity records which git tree a baseline was recorded on (issue #19):
+// the short HEAD revision and whether the working tree had uncommitted
+// changes. It is provenance for humans only — `check` never compares it.
+type TreeIdentity struct {
+	Rev   string `json:"rev"`
+	Dirty bool   `json:"dirty"`
+}
+
 // File is the on-disk baseline representation.
 type File struct {
 	Version    string    `json:"version"`
@@ -117,6 +132,11 @@ type File struct {
 	// baseline. Nil for baselines written before identity tracking existed,
 	// and those cannot be verified (see AnalyzerIdentity.CompatibleWith).
 	Analyzer *AnalyzerIdentity `json:"analyzer,omitempty"`
+
+	// Tree records the git tree the baseline was recorded on. Zero for
+	// baselines recorded outside a git repository or before tree provenance
+	// existed. It is provenance only and never affects comparison.
+	Tree TreeIdentity `json:"tree,omitzero"`
 
 	// hashes is a lookup index built by indexHashes for O(1) Has() calls.
 	hashes map[string]bool
@@ -139,6 +159,12 @@ func NewFile(threshold int) *File {
 func (bf *File) SetAnalyzer(identity AnalyzerIdentity) {
 	copied := identity
 	bf.Analyzer = &copied
+}
+
+// SetTree records the scanned tree's identity in the baseline, replacing any
+// previous value.
+func (bf *File) SetTree(identity TreeIdentity) {
+	bf.Tree = identity
 }
 
 // Add records a clone group in the baseline. Duplicate hashes are ignored.
