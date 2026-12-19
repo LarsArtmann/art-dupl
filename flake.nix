@@ -208,6 +208,7 @@
 
             test = config.packages.default.overrideAttrs (old: {
               name = "${old.pname}-test";
+              nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.git ];
               doCheck = true;
               checkPhase = ''
                 runHook preCheck
@@ -221,6 +222,7 @@
 
             race = config.packages.default.overrideAttrs (old: {
               name = "${old.pname}-race";
+              nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.git ];
               doCheck = true;
               checkPhase = ''
                 runHook preCheck
