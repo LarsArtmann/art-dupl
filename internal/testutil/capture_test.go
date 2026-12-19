@@ -70,6 +70,9 @@ var _ io.Reader = (*errReader)(nil)
 
 // injectStderrCopyFailure swaps the copyToBuffer seam so the second copy call
 // (stderr) fails with io.ErrClosedPipe while the stdout copy proceeds normally.
+// The stub signals done from a goroutine, matching CopyToBuffer's contract: an
+// inline send on the unbuffered channel would deadlock CaptureStdoutStderr
+// before it reaches its done-channel receive.
 func injectStderrCopyFailure(t *testing.T) {
 	t.Helper()
 
@@ -78,9 +81,6 @@ func injectStderrCopyFailure(t *testing.T) {
 
 	calls := 0
 
-	// CopyToBuffer signals done from a goroutine; the stub must do the same,
-	// or the unbuffered send would deadlock CaptureStdoutStderr before it
-	// reaches its done-channel receive.
 	copyToBuffer = func(dst io.Writer, src io.Reader, done chan<- error) {
 		calls++
 
