@@ -1139,8 +1139,16 @@ warning: baseline .art-dupl-baseline.json and the running analyzer are not compa
   fix     : re-record with `art-dupl baseline`, or pass --baseline-version-must-match to make this an error
 ```
 
-`--diff-report` prints the same warning for text output. `check --json` stays
-silent on stderr and instead carries the accounting machine-readably:
+`--diff-report` prints the same warning for text output.
+
+**Streams under `--json`.** The JSON document goes to stdout and nothing else
+does: progress and status lines (the parsing line, the file count, the result
+line) still go to stderr, so a pipe such as
+`art-dupl check . --json | jq .baseline.new` works without redirecting
+anything — capture stderr when those lines are unwanted in a log. The mismatch
+warning above is suppressed under `--json` (it appears only as accounting in
+the `baseline` block below), so re-record or compare identities in CI when
+that matters:
 
 ```json
 "baseline": {"in_baseline": 150, "new": 1, "suppressed": 0, "total": 151}
