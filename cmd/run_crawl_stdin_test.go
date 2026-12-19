@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -315,5 +316,66 @@ func TestStdinFeed_StderrSuppressedOnCancel(t *testing.T) {
 
 	if len(stderrData) > 0 {
 		t.Errorf("expected no stderr output on cancellation, got: %q", string(stderrData))
+	}
+}
+
+// TestStdinFeed_AppliesGitignoreFromPositionalRoot verifies that a piped path
+// covered by a rule of a positional path's .gitignore is dropped, as the
+// directory walk drops it: under --files the positional paths are the root the
+// ignore rules are discovered from. A nil matcher keeps every path.
+func TestStdinFeed_AppliesGitignoreFromPositionalRoot(t *testing.T) {
+	dir := t.TempDir()
+
+	if err := os.WriteFile(filepath.Join(dir, ".gitignore"), []byte("ignored.go\n"), 0o600); err != nil {
+		t.Fatalf("write .gitignore: %v", err)
+	}
+
+	kept := filepath.ToSlash(filepath.Join(dir, "kept.go"))
+	ignored := filepath.ToSlash(filepath.Join(dir, "ignored.go"))
+
+	for _, path := range []string{kept, ignored} {
+		if err := os.WriteFile(path, []byte("package p\n"), 0o600); err != nil {
+			t.Fatalf("write %s: %v", path, err)
+		}
+	}
+
+	matcher := LoadGitignore([]string{dir}, io.Discard)
+	if matcher == nil {
+		t.Fatal("LoadGitignore returned nil for a directory that holds a .gitignore")
+	}
+
+	cases := []struct {
+		name      string
+		gitignore *GitignoreMatcher
+		want      []string
+	}{
+		{
+			name:      "the rules of the positional path drop the ignored path",
+			gitignore: matcher,
+			want:      []string{kept},
+		},
+		{
+			name:      "without a matcher every path passes",
+			gitignore: nil,
+			want:      []string{ignored, kept},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			lines := ignored + "\n" + "./" + kept + "\n\n"
+			r := io.NopCloser(strings.NewReader(lines))
+
+			ch := feedFromStdin(t.Context(), r, nil, nil, generatorIncludes{}, "", tc.gitignore, io.Discard)
+
+			var got []string
+			for path := range ch {
+				got = append(got, path)
+			}
+
+			if !slices.Equal(got, tc.want) {
+				t.Fatalf("fed paths = %q, want %q", got, tc.want)
+			}
+		})
 	}
 }
