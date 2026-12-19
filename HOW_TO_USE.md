@@ -1112,7 +1112,8 @@ Baselines also record the analyzer identity that produced them (binary version,
 algorithm revision, and the hash-affecting detection settings). Add
 `--baseline-version-must-match` to refuse a comparison against a baseline
 recorded under different settings or a different algorithm revision — the case
-where a cross-binary run reports the whole tree as new:
+where a cross-binary run reports the whole tree as new; the refusal exits with
+code 2:
 
 ```bash
 art-dupl check . -t 15 --baseline-version-must-match
