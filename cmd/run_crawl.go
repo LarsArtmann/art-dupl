@@ -49,6 +49,8 @@ var exampleDirNames = map[string]bool{ //nolint:gochecknoglobals // static exclu
 // and sends matching paths on the returned channel. When ctx is cancelled, the
 // reader is closed to unblock the inherently blocking bufio.Scanner.Scan call.
 // The channel is closed when scanning completes (EOF or cancellation).
+// A non-nil gitignore matcher drops the paths its rules ignore, exactly as the
+// directory walk does; the caller builds it from the positional paths.
 func feedFromStdin(
 	ctx context.Context,
 	rc io.ReadCloser,
@@ -56,6 +58,7 @@ func feedFromStdin(
 	filterStats *FilterStats,
 	includes generatorIncludes,
 	only config.FileType,
+	gitignore *GitignoreMatcher,
 	stderr io.Writer,
 ) chan string {
 	fchan := make(chan string)
@@ -88,6 +91,10 @@ func feedFromStdin(
 
 			contentLines++
 			path := filepath.ToSlash(strings.TrimPrefix(f, "./"))
+
+			if gitignore.IsIgnored(path) {
+				continue
+			}
 
 			filterStats.recordPatternCandidate(path)
 
@@ -137,7 +144,7 @@ func filesFeedWithOptions(
 	stderr io.Writer,
 ) chan string {
 	if fromStdin {
-		return feedFromStdin(ctx, os.Stdin, filter, filterStats, includes, only, stderr)
+		return feedFromStdin(ctx, os.Stdin, filter, filterStats, includes, only, gitignore, stderr)
 	}
 
 	fileCheck := func(name string) bool {
