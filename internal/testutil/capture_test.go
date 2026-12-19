@@ -185,7 +185,7 @@ func TestCaptureCombinedOutputConcatenatesStdoutThenStderr(t *testing.T) {
 		t.Fatalf("err = %v, want nil", err)
 	}
 
-	want := "first stdout\nfirst stderr\nsecond stdout\n"
+	want := "first stdout\nsecond stdout\nfirst stderr\n"
 
 	if got := string(combined); got != want {
 		t.Errorf("combined = %q, want %q", got, want)
