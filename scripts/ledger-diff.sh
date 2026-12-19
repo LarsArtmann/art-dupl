@@ -63,7 +63,7 @@ while [ "$#" -gt 0 ]; do
 		shift
 		;;
 	-h | --help)
-		sed -n '2,/^set -euo pipefail$/p' "$0" | sed '$d' -e 's/^# \{0,1\}//'
+		sed -n '2,/^set -euo pipefail$/p' "$0" | sed -e '$d' -e 's/^# \{0,1\}//'
 		exit 0
 		;;
 	*)
@@ -307,6 +307,10 @@ EOF
 		bail "an empty record must not touch the ledger"
 	fi
 	passed "an empty record leaves the ledger untouched"
+
+	run --help
+	check "help is not a usage error" 0
+	holds "help prints the whole header, down to the last option" "--json FILE"
 
 	run --no-such-option
 	check "an unknown option is a usage error" 2
