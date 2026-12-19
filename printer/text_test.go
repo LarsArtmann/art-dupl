@@ -588,8 +588,19 @@ func TestTextPrinter_TreeFooter(t *testing.T) {
 			t.Fatalf("OutputText() error: %v", err)
 		}
 
-		testutil.AssertStringContains(t, buf.String(), "Found total 0 clone groups.\n", "summary line must stay unchanged")
-		testutil.AssertStringNotContains(t, buf.String(), "tree", "a tree without a version must not render a footer")
+		testutil.AssertStringContains(
+			t,
+			buf.String(),
+			"Found total 0 clone groups.\n",
+			"summary line must stay unchanged",
+		)
+
+		testutil.AssertStringNotContains(
+			t,
+			buf.String(),
+			"tree",
+			"a tree without a version must not render a footer",
+		)
 	})
 }
 
