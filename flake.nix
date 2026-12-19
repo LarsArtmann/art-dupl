@@ -316,6 +316,21 @@
                   touch $out
                 '';
 
+            # Nix linters for this file (2026-12-19, plan A20a): statix finds
+            # anti-patterns, deadnix finds unused bindings and arguments (the
+            # vet-style pass). Both read flake.nix only and need no toolchain.
+            # The first run of each found nothing, so these checks pin the
+            # clean state; each was proven to fail on a planted defect.
+            statix = pkgs.runCommand "art-dupl-statix" { nativeBuildInputs = [ pkgs.statix ]; } ''
+              statix check ${./flake.nix}
+              touch $out
+            '';
+
+            deadnix = pkgs.runCommand "art-dupl-deadnix" { nativeBuildInputs = [ pkgs.deadnix ]; } ''
+              deadnix --fail ${./flake.nix}
+              touch $out
+            '';
+
             # actionlint gate (2026-11-24, harvested from the 2026-09-23
             # self-review item 16): 9 hand-edited workflow files had zero
             # local validation; workflow YAML/shellcheck errors now fail the
