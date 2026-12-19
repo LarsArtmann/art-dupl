@@ -41,7 +41,7 @@ func TestStdinFeed_CancelUnblocksScanner(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
 
-	ch := feedFromStdin(ctx, r, nil, nil, generatorIncludes{}, "", io.Discard)
+	ch := feedFromStdin(ctx, r, nil, nil, generatorIncludes{}, "", nil, io.Discard)
 
 	cancel()
 
@@ -77,7 +77,7 @@ func TestStdinFeed_ReadsPaths(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
 
-	ch := feedFromStdin(ctx, r, nil, nil, generatorIncludes{}, "", io.Discard)
+	ch := feedFromStdin(ctx, r, nil, nil, generatorIncludes{}, "", nil, io.Discard)
 
 	var got []string
 	for p := range ch {
@@ -106,7 +106,7 @@ func TestStdinFeed_PartialReadThenCancel(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
 
-	ch := feedFromStdin(ctx, r, nil, nil, generatorIncludes{}, "", io.Discard)
+	ch := feedFromStdin(ctx, r, nil, nil, generatorIncludes{}, "", nil, io.Discard)
 
 	if _, err := w.WriteString("first.go\n"); err != nil {
 		t.Fatalf("WriteString error: %v", err)
@@ -165,7 +165,7 @@ func TestStdinFeed_TimeoutUnblocksScanner(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
 	t.Cleanup(cancel)
 
-	ch := feedFromStdin(ctx, r, nil, nil, generatorIncludes{}, "", io.Discard)
+	ch := feedFromStdin(ctx, r, nil, nil, generatorIncludes{}, "", nil, io.Discard)
 
 	select {
 	case _, ok := <-ch:
@@ -234,7 +234,7 @@ func TestStdinFeed_FiltersGeneratedCode(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
 
-	ch := feedFromStdin(ctx, r, fltr, stats, generatorIncludes{}, config.FileTypeGo, io.Discard)
+	ch := feedFromStdin(ctx, r, fltr, stats, generatorIncludes{}, config.FileTypeGo, nil, io.Discard)
 
 	var got []string
 	for p := range ch {
@@ -293,7 +293,7 @@ func TestStdinFeed_StderrSuppressedOnCancel(t *testing.T) {
 
 	ctx, cancel := context.WithCancel(context.Background())
 
-	ch := feedFromStdin(ctx, r, nil, nil, generatorIncludes{}, "", io.Discard)
+	ch := feedFromStdin(ctx, r, nil, nil, generatorIncludes{}, "", nil, io.Discard)
 
 	cancel()
 
