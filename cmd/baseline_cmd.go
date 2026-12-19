@@ -1,7 +1,6 @@
 package cmd
 
 import (
-	"errors"
 	"fmt"
 	"os"
 
@@ -310,16 +309,11 @@ func writeCheckJSONOut(
 	cfg *config.Config,
 	filesCount int,
 ) error {
-	file, err := openJSONOutFile(target)
-	if err != nil {
+	return writeJSONOutFile(target, func(file *os.File) error {
+		_, err := printCheckReport(printer.NewJSON(file, os.ReadFile), bf, groups, tree, keys, cfg, filesCount)
+
 		return err
-	}
-
-	_, err = printCheckReport(printer.NewJSON(file, os.ReadFile), bf, groups, tree, keys, cfg, filesCount)
-
-	closeErr := closeJSONOutFile(file, target)
-
-	return errors.Join(err, closeErr)
+	})
 }
 
 // filteredCount returns the total number of filtered files, or 0 if nil.

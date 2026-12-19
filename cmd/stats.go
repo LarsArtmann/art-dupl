@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -209,25 +208,18 @@ func writeStatsJSONOut(
 	groups map[string][][]*syntax.Node,
 	keys []string,
 ) error {
-	file, err := openJSONOutFile(target)
-	if err != nil {
-		return err
-	}
-
-	err = printStatsReport(
-		stats.NewStats(file, os.ReadFile, cfg.Threshold),
-		config.OutputFormatJSON,
-		cfg,
-		parseStats,
-		filterStats,
-		duration,
-		groups,
-		keys,
-	)
-
-	closeErr := closeJSONOutFile(file, target)
-
-	return errors.Join(err, closeErr)
+	return writeJSONOutFile(target, func(file *os.File) error {
+		return printStatsReport(
+			stats.NewStats(file, os.ReadFile, cfg.Threshold),
+			config.OutputFormatJSON,
+			cfg,
+			parseStats,
+			filterStats,
+			duration,
+			groups,
+			keys,
+		)
+	})
 }
 
 // configureStatsPrinter applies stats configuration and filter stats to the printer.
