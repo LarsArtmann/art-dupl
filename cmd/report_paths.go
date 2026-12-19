@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -118,30 +119,28 @@ func rejectStdoutJSONOut(cmd *cobra.Command) error {
 	)
 }
 
-// openJSONOutFile creates the --json-out sidecar and the directories above
-// it. The caller closes the file through closeJSONOutFile.
-func openJSONOutFile(target string) (*os.File, error) {
+// writeJSONOutFile creates the --json-out sidecar at target and the
+// directories above it, hands the file to write, and always closes it. A
+// close failure is joined into the result: a lost flush must not look like a
+// written document.
+func writeJSONOutFile(target string, write func(file *os.File) error) error {
 	if err := ensureParentDir(target); err != nil {
-		return nil, err
+		return err
 	}
 
 	// #nosec G304 -- the path is the user's own --json-out argument
 	file, err := os.Create(target)
 	if err != nil {
-		return nil, duplerrors.Wrap(err, duplerrors.IOError, "create --json-out file "+target)
+		return duplerrors.Wrap(err, duplerrors.IOError, "create --json-out file "+target)
 	}
 
-	return file, nil
-}
+	writeErr := write(file)
 
-// closeJSONOutFile closes the sidecar and turns a close error into a failure:
-// a lost flush must not look like a successfully written document.
-func closeJSONOutFile(file *os.File, target string) error {
-	if err := file.Close(); err != nil {
-		return duplerrors.Wrap(err, duplerrors.IOError, "close --json-out file "+target)
+	if closeErr := file.Close(); closeErr != nil {
+		return errors.Join(writeErr, duplerrors.Wrap(closeErr, duplerrors.IOError, "close --json-out file "+target))
 	}
 
-	return nil
+	return writeErr
 }
 
 // rejectSameDestination fails the run when the --json-out file and another
