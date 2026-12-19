@@ -15,7 +15,6 @@ jobs:
     name: Performance Regression
     runs-on: ubuntu-latest
     env:
-      GO_VERSION: "1.27.1"
       CGO_ENABLED: 0
 
     steps:
@@ -27,7 +26,7 @@ jobs:
       - name: Set up Go ${{ env.GO_VERSION }}
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: ${{ env.GO_VERSION }}
+          go-version-file: go.mod
 
       - name: Install just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
@@ -87,7 +86,6 @@ jobs:
     name: Memory Profiling
     runs-on: ubuntu-latest
     env:
-      GO_VERSION: "1.27.1"
       CGO_ENABLED: 0
 
     steps:
@@ -97,7 +95,7 @@ jobs:
       - name: Set up Go ${{ env.GO_VERSION }}
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: ${{ env.GO_VERSION }}
+          go-version-file: go.mod
 
       - name: Install just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
