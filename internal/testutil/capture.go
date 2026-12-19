@@ -28,6 +28,12 @@ import (
 //nolint:gochecknoglobals // mutex must be package-level to serialize captures
 var captureMu sync.Mutex
 
+// copyToBuffer is the copy step CaptureStdoutStderr uses to drain the capture
+// pipes; it is a variable so tests can replace it to inject a copy failure.
+//
+//nolint:gochecknoglobals // seam: tests replace it to inject a copy failure
+var copyToBuffer = CopyToBuffer
+
 // CaptureStdoutStderr runs fn with os.Stdout and os.Stderr temporarily replaced
 // by pipes, returning whatever was written during the call.
 //
@@ -69,8 +75,8 @@ func CaptureStdoutStderr(fn func() error) (stdout, stderr []byte, err error) {
 	stdoutDone := make(chan error)
 	stderrDone := make(chan error)
 
-	CopyToBuffer(&stdoutBuf, stdoutR, stdoutDone)
-	CopyToBuffer(&stderrBuf, stderrR, stderrDone)
+	copyToBuffer(&stdoutBuf, stdoutR, stdoutDone)
+	copyToBuffer(&stderrBuf, stderrR, stderrDone)
 
 	err = fn()
 
@@ -83,7 +89,19 @@ func CaptureStdoutStderr(fn func() error) (stdout, stderr []byte, err error) {
 	stdoutErr := <-stdoutDone
 	stderrErr := <-stderrDone
 
-	return stdoutBuf.Bytes(), stderrBuf.Bytes(), errors.Join(err, stdoutErr, stderrErr)
+	return stdoutBuf.Bytes(), stderrBuf.Bytes(), joinCaptureError(err, stdoutErr, stderrErr)
+}
+
+// joinCaptureError merges fn's error with the pipe-copy errors: when both
+// copies succeeded it returns fnErr unchanged so callers' errors.Is checks
+// keep working, and when a copy failed it tags the combined error with the
+// IO category while every cause stays reachable via errors.Is/As.
+func joinCaptureError(fnErr, stdoutErr, stderrErr error) error {
+	if stdoutErr == nil && stderrErr == nil {
+		return fnErr
+	}
+
+	return duplerrors.WrapIO(errors.Join(fnErr, stdoutErr, stderrErr), "output", "copy captured output")
 }
 
 // CaptureCombinedOutput is like CaptureStdoutStderr but returns stdout and
