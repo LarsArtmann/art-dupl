@@ -33,23 +33,68 @@ Full documentation: **[art-dupl.lars.software](https://art-dupl.lars.software)**
 
 ## Why art-dupl?
 
-| Capability               | Original dupl         | art-dupl                                                                                                                                                                       |
-| ------------------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Detection algorithm      | Suffix tree only      | Suffix tree + hash-based + multi-method                                                                                                                                        |
-| Semantic matching        | No                    | Yes - alpha-normalization finds renamed clones (Type 2)                                                                                                                        |
-| Statement-level matching | Whole statements only | Nested statements emitted too - clones sharing loop/if bodies with divergent tails are detected                                                                                |
-| Matching modes           | 1                     | 3 - semantic (default), exact, structural                                                                                                                                      |
-| Output formats           | Text, HTML            | Text, Rich-text, HTML, JSON, Simple-JSON, SARIF, plumbing                                                                                                                      |
-| Stats subcommand         | No                    | Yes - health grades (A–F), CSV, JSON, recommendations                                                                                                                          |
-| Templ support            | No                    | Full `.templ` AST analysis                                                                                                                                                     |
-| Generated code filtering | No                    | Auto-detects sqlc, protobuf, mockgen, stringer, templ, Kubernetes deepcopy-gen and swagger-doc output, generic                                                                 |
-| Incremental analysis     | No                    | AST caching with SHA-256 content hashing                                                                                                                                       |
-| CI baseline gating       | No                    | `baseline` + `check` subcommands                                                                                                                                               |
-| Diff visualization       | No                    | Side-by-side and inline diffs in HTML                                                                                                                                          |
-| Clone classification     | No                    | Type 1 / 2 / 3 labels + extractability scores                                                                                                                                  |
-| Actionability filtering  | No                    | Suppresses 43 pattern labels (38 boilerplate rules + 1 shape label + 4 property-engine labels: test scaffolding, error wrapping, Lock+Defer, etc.) - only in `--semantic` mode |
-| Parallel parsing         | No                    | Worker pool with auto-detect                                                                                                                                                   |
-| Programmatic SDK         | No                    | `pkg/artdupl` - Detector interface with streaming                                                                                                                              |
+| Capability               | Original dupl                                                                                        | art-dupl                                                                                                                                                                       |
+| ------------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Detection algorithm      | Suffix tree only                                                                                     | Suffix tree + hash-based + multi-method                                                                                                                                        |
+| Semantic matching        | No                                                                                                   | Yes - alpha-normalization finds renamed clones (Type 2)                                                                                                                        |
+| Statement-level matching | Counts syntax-tree nodes, 100 by default, so a shared loop body with a divergent tail stays under it | Counts statements, 5 by default, and emits nested statements too: the shared loop skeleton is one clone group                                                                  |
+| Matching modes           | 1                                                                                                    | 3 - semantic (default), exact, structural                                                                                                                                      |
+| Output formats           | Text, HTML                                                                                           | Text, Rich-text, HTML, JSON, Simple-JSON, SARIF, plumbing                                                                                                                      |
+| Stats subcommand         | No                                                                                                   | Yes - health grades (A–F), CSV, JSON, recommendations                                                                                                                          |
+| Templ support            | No                                                                                                   | Full `.templ` AST analysis                                                                                                                                                     |
+| Generated code filtering | No                                                                                                   | Auto-detects sqlc, protobuf, mockgen, stringer, templ, Kubernetes deepcopy-gen and swagger-doc output, generic                                                                 |
+| Incremental analysis     | No                                                                                                   | AST caching with SHA-256 content hashing                                                                                                                                       |
+| CI baseline gating       | No                                                                                                   | `baseline` + `check` subcommands                                                                                                                                               |
+| Diff visualization       | No                                                                                                   | Side-by-side and inline diffs in HTML                                                                                                                                          |
+| Clone classification     | No                                                                                                   | Type 1 / 2 / 3 labels + extractability scores                                                                                                                                  |
+| Actionability filtering  | No                                                                                                   | Suppresses 43 pattern labels (38 boilerplate rules + 1 shape label + 4 property-engine labels: test scaffolding, error wrapping, Lock+Defer, etc.) - only in `--semantic` mode |
+| Parallel parsing         | No                                                                                                   | Worker pool with auto-detect                                                                                                                                                   |
+| Programmatic SDK         | No                                                                                                   | `pkg/artdupl` - Detector interface with streaming                                                                                                                              |
+
+### Before and after: a shared loop skeleton
+
+Two functions in one package filter the same way and differ only in what they
+collect. Their `for` loops are not copies of each other, because the last line
+of each body differs; what they share is the five statements above that line:
+
+```go
+for _, user := range s.users {
+	if user.Disabled {
+		continue
+	}
+
+	name := strings.TrimSpace(user.Name)
+	if name == "" {
+		continue
+	}
+
+	email := strings.TrimSpace(user.Email)
+	if email == "" {
+		continue
+	}
+
+	names = append(names, name) // the other function has: count++
+}
+```
+
+The original `dupl` counts syntax-tree nodes and needs 100 of them by default,
+so this skeleton stays invisible. art-dupl counts statements, compares the
+statements inside a loop body as well, and needs five:
+
+```console
+$ dupl store
+Found total 0 clone groups.
+
+$ art-dupl store
+found 2 clones:
+  store/count.go:7-19  | if user.Disabled {
+  store/names.go:7-19  | if user.Disabled {
+
+Found total 1 clone groups. [art-dupl v0.11.0]
+```
+
+Lowering `dupl` to `-t 3` does surface the skeleton, in the fourth of four
+groups, after thirteen single-line fragments.
 
 ---
 
