@@ -78,12 +78,17 @@ func injectStderrCopyFailure(t *testing.T) {
 
 	calls := 0
 
+	// CopyToBuffer signals done from a goroutine; the stub must do the same,
+	// or the unbuffered send would deadlock CaptureStdoutStderr before it
+	// reaches its done-channel receive.
 	copyToBuffer = func(dst io.Writer, src io.Reader, done chan<- error) {
 		calls++
 
 		if calls == 2 {
-			done <- io.ErrClosedPipe
-			close(done)
+			go func() {
+				done <- io.ErrClosedPipe
+				close(done)
+			}()
 
 			return
 		}
