@@ -36,10 +36,6 @@ set -euo pipefail
 
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
 
-usage() {
-	sed -n '2,60p' "$0" | grep -E '^# (Options:|   --)' | sed -e 's/^# //' >&2
-}
-
 fail() {
 	echo "ledger-diff: $*" >&2
 	exit 2
@@ -64,7 +60,7 @@ while [ "$#" -gt 0 ]; do
 		shift
 		;;
 	-h | --help)
-		sed -n '2,31p' "$0" | sed -e 's/^# //' -e 's/^#$//'
+		sed -n '2,/^set -euo pipefail$/p' "$0" | sed '$d' -e 's/^# \{0,1\}//'
 		exit 0
 		;;
 	*)
@@ -96,19 +92,28 @@ for group in document.get("clone_groups") or []:
 PY
 )
 
+# count prints the number of lines of a file.
+count() {
+	wc -l <"$1" | tr -d ' '
+}
+
+# scan_to writes the scan document of $root to the given file.
+scan_to() {
+	if [ -n "$json_file" ]; then
+		cp "$json_file" "$1"
+		return
+	fi
+	local -a scan_args
+	read -r -a scan_args <<<"${LEDGER_DIFF_SCAN_ARGS:--t 1 --type-aware}"
+	# shellcheck disable=SC2086  # ART_DUPL may carry arguments
+	(cd "$repo_root" && ${ART_DUPL:-go run ./cmd/art-dupl} "${scan_args[@]}" --json "$root") >"$1"
+}
+
 # collect fills the work directory: the scan document, the shown groups and
 # their hashes, the recorded hashes, and the new and gone hashes.
 collect() {
-	if [ -n "$json_file" ]; then
-		cp "$json_file" "$work/scan.json"
-	else
-		local -a scan_args
-		read -r -a scan_args <<<"${LEDGER_DIFF_SCAN_ARGS:--t 1 --type-aware}"
-		# shellcheck disable=SC2086  # ART_DUPL may carry arguments
-		(cd "$repo_root" && ${ART_DUPL:-go run ./cmd/art-dupl} "${scan_args[@]}" --json "$root") >"$work/scan.json"
-	fi
+	scan_to "$work/scan.json"
 	python3 -c "$group_lines" "$root" <"$work/scan.json" >"$work/shown.tsv"
-
 	cut -f1 "$work/shown.tsv" | sort -u >"$work/shown.hashes"
 
 	if [ -f "$ledger" ]; then
@@ -123,21 +128,14 @@ collect() {
 	comm -13 "$work/shown.hashes" "$work/recorded.hashes" >"$work/gone.hashes"
 }
 
-count() {
-	wc -l <"$1" | tr -d ' '
-}
-
 # report prints the summary and both lists; its exit status is the verdict.
 report() {
-	local hash
 	echo "== ledger-diff: ${LEDGER_DIFF_SCAN_ARGS:--t 1 --type-aware} on $root =="
 	echo "shown: $(count "$work/shown.hashes") | recorded in the ledger: $(count "$work/recorded.hashes") | new: $(count "$work/new.hashes") | gone: $(count "$work/gone.hashes")"
 
 	if [ -s "$work/new.hashes" ]; then
 		echo "NEW: judge each group in $ledger, then run scripts/ledger-diff.sh --record"
-		while read -r hash; do
-			grep -F -- "$hash"$'\t' "$work/shown.tsv" | awk -F '\t' '{ print "  " $1 "  " $2 }'
-		done <"$work/new.hashes"
+		join -t "$(printf '\t')" "$work/new.hashes" "$work/shown.tsv" | awk -F '\t' '{ print "  " $1 "  " $2 }'
 	else
 		echo "NEW: none"
 	fi
@@ -155,7 +153,6 @@ report() {
 }
 
 record() {
-	local hash where
 	if [ "$(count "$work/new.hashes")" -eq 0 ]; then
 		echo "ledger-diff: nothing to record (new: 0)"
 		return 0
@@ -168,16 +165,13 @@ record() {
 		echo
 		echo "Recorded by \`scripts/ledger-diff.sh --record\` at \`${LEDGER_DIFF_SCAN_ARGS:--t 1 --type-aware}\`: $(count "$work/new.hashes") group(s), keyed by content hash. Only the \`ledger-group\` lines below are machine-read; the judgment of each group belongs in this section."
 		echo
-		while read -r hash; do
-			where=$(grep -F -- "$hash"$'\t' "$work/shown.tsv" | cut -f2)
-			echo "- ledger-group \`$hash\` $where"
-		done <"$work/new.hashes"
+		join -t "$(printf '\t')" "$work/new.hashes" "$work/shown.tsv" | awk -F '\t' '{ print "- ledger-group `" $1 "` " $2 }'
 	} >>"$ledger"
 	echo "ledger-diff: recorded $(count "$work/new.hashes") group(s) in $ledger"
 }
 
 self_test() {
-	local fixture book binary out rc
+	local fixture book out rc checks=0
 	fixture="$work/repo"
 	book="$work/LEDGER.md"
 	mkdir -p "$fixture/pkg"
@@ -214,7 +208,13 @@ EOF
 	export ART_DUPL
 	export LEDGER_DIFF_SCAN_ARGS="-t 1"
 
-	# run executes the script on the fixture and leaves stdout+stderr in `out`.
+	# The expected number of groups comes from the scanner itself, never from
+	# a number typed here.
+	scan_to "$work/first-scan.json"
+	local shown
+	shown=$(python3 -c 'import json, sys; print(len(json.load(sys.stdin).get("clone_groups") or []))' <"$work/first-scan.json")
+
+	# run executes the script on the fixture; stdout and stderr land in `out`.
 	run() {
 		set +e
 		out=$("$0" --root "$fixture" --ledger "$book" "$@" 2>&1)
@@ -222,52 +222,55 @@ EOF
 		set -e
 	}
 
-	# check asserts one expected exit code and names the failure with the output.
-	check() {
-		local what=$1 want=$2
-		if [ "$rc" -ne "$want" ]; then
-			echo "ledger-diff self-test FAILED: $what: exit $rc, want $want" >&2
-			echo "$out" >&2
-			exit 1
-		fi
-		echo "ok: $what"
+	# passed counts one passed check.
+	passed() {
+		checks=$((checks + 1))
+		echo "ok: $1"
 	}
 
-	# contains asserts a phrase in the last output.
-	contains() {
-		local what=$1 phrase=$2
-		if ! grep -F -- "$phrase" <<<"$out" > /dev/null; then
-			echo "ledger-diff self-test FAILED: $what: output lacks \"$phrase\"" >&2
-			echo "$out" >&2
-			exit 1
+	# check asserts the exit code of the last run.
+	check() {
+		if [ "$rc" -ne "$2" ]; then
+			bail "$1: exit $rc, want $2"
 		fi
-		echo "ok: $what"
+		passed "$1 (exit $2)"
+	}
+
+	# holds asserts a phrase in the output of the last run.
+	holds() {
+		if ! grep -F -- "$2" <<<"$out" > /dev/null; then
+			bail "$1: the output lacks \"$2\""
+		fi
+		passed "$1"
+	}
+
+	# bail fails the self-test with the last output.
+	bail() {
+		echo "ledger-diff self-test FAILED: $1" >&2
+		echo "$out" >&2
+		exit 1
 	}
 
 	run
-	check "a planted group is new (exit 1)" 1
-	contains "the planted group is reported" "new: 1 | gone: 0"
-	local hash
-	hash=$(cut -f1 "$work_new_probe" 2> /dev/null || true)
+	check "a planted clone is new" 1
+	holds "it is counted as new, none gone" "new: $shown | gone: 0"
+	holds "it is listed for a judgment" "NEW: judge each group"
 
 	run --record
-	check "record succeeds (exit 0)" 0
-	contains "record names the ledger" "recorded 1 group(s) in $book"
-	if [ "$(grep -c -E '^- ledger-group `[0-9a-f]{16}` ' "$book")" -ne 1 ]; then
-		echo "ledger-diff self-test FAILED: the ledger must hold exactly one ledger-group line" >&2
-		cat "$book" >&2
-		exit 1
+	check "record succeeds" 0
+	holds "record names the count and the ledger" "recorded $shown group(s) in $book"
+	if [ "$(grep -c -E '^- ledger-group `[0-9a-f]{16}` ' "$book")" -ne "$shown" ]; then
+		bail "the ledger must hold exactly $shown ledger-group line(s)"
 	fi
-	echo "ok: the ledger holds one ledger-group line"
+	passed "the ledger holds one machine-readable line per group"
 
 	run
-	check "the recorded group is no longer new (exit 0)" 0
-	contains "second run reports nothing to judge" "new: 0 | gone: 0"
+	check "the recorded clone is no longer new" 0
+	holds "the second run has nothing to judge" "new: 0 | gone: 0"
 
-	cp "$work/scan.json" "$work/first-scan.json"
 	run --json "$work/first-scan.json" --ledger "$work/EMPTY.md"
-	check "a stored document against an empty ledger (exit 1)" 1
-	contains "the stored document still shows the group as new" "new: 1 | gone: 0"
+	check "a stored document against an empty ledger is new again" 1
+	holds "the stored document shows the same count" "new: $shown | gone: 0"
 
 	cat >"$fixture/pkg/total.go" <<'EOF'
 package pkg
@@ -281,38 +284,37 @@ func Total(x, y int) int {
 EOF
 
 	run
-	check "after the clone is gone (exit 0)" 0
-	contains "the removed group is reported as gone" "new: 0 | gone: 1"
-	contains "the gone group keeps its recorded location" "pkg/sum.go:"
+	check "a removed clone is not an error" 0
+	holds "it is reported as gone" "new: 0 | gone: $shown"
+	holds "the gone clone keeps its recorded location" "pkg/sum.go:"
 
 	local lines_before
 	lines_before=$(wc -l <"$book")
 	run --record
-	check "record with nothing new (exit 0)" 0
-	contains "nothing to record says so" "nothing to record (new: 0)"
+	check "record with nothing new succeeds" 0
+	holds "it says that there is nothing to record" "nothing to record (new: 0)"
 	if [ "$(wc -l <"$book")" -ne "$lines_before" ]; then
-		echo "ledger-diff self-test FAILED: an empty record must not touch the ledger" >&2
-		exit 1
+		bail "an empty record must not touch the ledger"
 	fi
-	echo "ok: an empty record leaves the ledger untouched"
+	passed "an empty record leaves the ledger untouched"
 
 	run --no-such-option
-	check "an unknown option is a usage error (exit 2)" 2
+	check "an unknown option is a usage error" 2
 
-	echo "ledger-diff self-test passed (9 checks)"
+	echo "ledger-diff self-test passed ($checks checks)"
 }
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 case "$mode" in
-diff | record)
+diff)
 	collect
-	if [ "$mode" = "record" ]; then
-		record
-	else
-		report
-	fi
+	report
+	;;
+record)
+	collect
+	record
 	;;
 self-test)
 	self_test
