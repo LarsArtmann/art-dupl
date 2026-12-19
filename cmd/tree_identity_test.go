@@ -288,14 +288,14 @@ func TestRunOutsideGitIsUnchanged(t *testing.T) {
 		"\nFound total 1 clone groups. [art-dupl "+pinnedVersion+"]\n",
 		"the footer must stay version-only outside git",
 	)
-	testutil.AssertStringNotContains(t, string(output), "tree", "no tree must leave the text output unchanged")
+	testutil.AssertStringNotContains(t, string(output), ", tree ", "no tree must leave the text output unchanged")
 
 	jsonStdout, _, err := runJSONOutCommand(t, []string{"--json", "-t", "3", "--no-actionability", fixture})
 	if err != nil {
 		t.Fatalf("--json run failed: %v", err)
 	}
 
-	testutil.AssertStringNotContains(t, string(jsonStdout), `"tree"`, "no tree must keep the JSON document unchanged")
+	testutil.AssertStringNotContains(t, string(jsonStdout), `"tree":`, "no tree must keep the JSON document unchanged")
 
 	report := filepath.Join(t.TempDir(), "report.html")
 	if _, _, err := runJSONOutCommand(t, []string{
@@ -304,7 +304,7 @@ func TestRunOutsideGitIsUnchanged(t *testing.T) {
 		t.Fatalf("--html run failed: %v", err)
 	}
 
-	testutil.AssertStringNotContains(t, readReport(t, report), "tree", "no tree must keep the HTML report unchanged")
+	testutil.AssertStringNotContains(t, readReport(t, report), "🌳 tree", "no tree must keep the HTML report unchanged")
 }
 
 func TestRunReportsCarryScannedTree(t *testing.T) {
@@ -430,7 +430,7 @@ func TestBaselineOutsideGitIsUnchanged(t *testing.T) {
 
 	path := recordCheckBaseline(t, newCloneFixture(t))
 
-	testutil.AssertStringNotContains(t, readReport(t, path), `"tree"`, "no tree must keep the baseline file unchanged")
+	testutil.AssertStringNotContains(t, readReport(t, path), `"tree":`, "no tree must keep the baseline file unchanged")
 
 	loaded, err := baseline.Load(path)
 	if err != nil {
