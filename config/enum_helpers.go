@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/LarsArtmann/art-dupl/domain"
+	duplerrors "github.com/LarsArtmann/art-dupl/errors"
 )
 
 // Static errors for config validation.
@@ -50,8 +51,10 @@ func unmarshalStringType[T ~string](
 
 	err := json.Unmarshal(data, &str)
 	if err != nil {
-		return defaultVal, fmt.Errorf(
-			"unmarshaling %s from data %q (defaultValue=%s): %w",
+		return defaultVal, duplerrors.Wrapf(
+			err,
+			duplerrors.ValidationError,
+			"unmarshaling %s from data %q (defaultValue=%s): %s",
 			typeName,
 			string(data),
 			defaultVal,
@@ -61,8 +64,10 @@ func unmarshalStringType[T ~string](
 
 	typed := T(str)
 	if !isValid(typed) {
-		return defaultVal, fmt.Errorf(
-			"%w %s (value=%q, defaultVal=%v): %s",
+		return defaultVal, duplerrors.Wrapf(
+			ErrInvalidType,
+			duplerrors.ValidationError,
+			"%s %s (value=%q, defaultVal=%v): %s",
 			ErrInvalidType,
 			typeName,
 			str,
@@ -84,11 +89,14 @@ func unmarshalStringTypeToPointer[T ~string](
 ) error {
 	val, err := unmarshalStringType(data, isValid, defaultVal, typeName)
 	if err != nil {
-		return fmt.Errorf(
-			"unmarshal to %s failed (target=%v, defaultVal=%v): %w",
-			typeName,
-			target,
-			defaultVal,
+		return duplerrors.NewValidationError(
+			fmt.Sprintf(
+				"unmarshal to %s failed (target=%v, defaultVal=%v): %s",
+				typeName,
+				target,
+				defaultVal,
+				err,
+			),
 			err,
 		)
 	}
