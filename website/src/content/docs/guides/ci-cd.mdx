@@ -17,6 +17,8 @@ art-dupl check . -t 5
 
 The baseline file (`.art-dupl-baseline.json`) contains accepted clone signatures. New clones not in the baseline cause `check` to exit with code 1.
 
+If the baseline was recorded by a different analyzer (another version, algorithm revision, or hashing settings), `check` still runs with its usual exit code but prints a warning starting with `warning: baseline ... are not comparable`; pass `--baseline-version-must-match` to turn that mismatch into a refusal with exit code 2. Under `--json`, stdout carries only the JSON document while progress and status lines still go to stderr, so `art-dupl check . --json | jq .baseline.new` pipes cleanly without redirects.
+
 ## GitHub Actions
 
 ```yaml
