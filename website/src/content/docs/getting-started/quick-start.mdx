@@ -70,6 +70,11 @@ art-dupl --include-generated sqlc       # Include sqlc-generated files
 find . -name '*_test.go' | art-dupl --files
 ```
 
+The list comes from stdin alone. A positional path is not walked: it names the
+directory art-dupl reads `.gitignore` files from (the current directory when
+there is none), and those rules drop matching piped paths. Pass
+`--include-ignored` to take the list as given.
+
 ## Configuration File
 
 Create `dupl.json`:
