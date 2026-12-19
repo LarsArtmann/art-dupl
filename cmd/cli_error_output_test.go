@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
+	"strings"
 	"testing"
 )
 
@@ -52,14 +53,14 @@ func TestCLIErrorOutput_Process(t *testing.T) {
 				t.Errorf("stdout = %q, want empty: the error belongs on stderr", stdout)
 			}
 
-			if !ansiEscape.Match(stderr) == tc.color {
-				t.Errorf("stderr has styled escapes = %t, want %t\nstderr:\n%s", ansiEscape.Match(stderr), tc.color, stderr)
+			if hasEscapes := ansiEscape.Match(stderr); hasEscapes != tc.color {
+				t.Errorf("stderr has styled escapes = %t, want %t\nstderr:\n%s", hasEscapes, tc.color, stderr)
 			}
 
 			plain := ansiEscape.ReplaceAllString(string(stderr), "")
 
 			for _, want := range []string{wantMessage, wantHint, wantHandler} {
-				if !bytes.Contains([]byte(plain), []byte(want)) {
+				if !strings.Contains(plain, want) {
 					t.Errorf("stderr lacks %q\nstderr:\n%s", want, plain)
 				}
 			}
