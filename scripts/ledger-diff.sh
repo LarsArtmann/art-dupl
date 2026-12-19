@@ -222,9 +222,11 @@ EOF
 	shown=$(python3 -c 'import json, sys; print(len(json.load(sys.stdin).get("clone_groups") or []))' <"$work/first-scan.json")
 
 	# run executes the script on the fixture; stdout and stderr land in `out`.
+	# It goes through bash, not through the file: a sandbox may have no
+	# /usr/bin/env behind the shebang.
 	run() {
 		set +e
-		out=$("$0" --root "$fixture" --ledger "$book" "$@" 2>&1)
+		out=$(bash "$0" --root "$fixture" --ledger "$book" "$@" 2>&1)
 		rc=$?
 		set -e
 	}
