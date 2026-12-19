@@ -498,6 +498,86 @@ func TestTextPrinter_VersionFooter(t *testing.T) {
 	)
 }
 
+// TestTextPrinter_TreeFooter pins the scanned-tree provenance (issue #19):
+// every summary line names the tree after the version when the tree is known,
+// and stays byte-identical to the version-only footer when it is not.
+func TestTextPrinter_TreeFooter(t *testing.T) {
+	t.Parallel()
+
+	footers := []struct {
+		name  string
+		apply func(tp *TextPrinter)
+		line  string
+	}{
+		{
+			name:  "plain summary",
+			apply: func(*TextPrinter) {},
+			line:  "Found total 0 clone groups.",
+		},
+		{
+			name: "suppression summary",
+			apply: func(tp *TextPrinter) {
+				tp.SetSuppressionStats(SuppressionStats{DetectedTotal: 3, Shown: 1, SuppressedOther: 2})
+			},
+			line: "Detected 3 clone groups, 1 shown (2 filtered suppressed).",
+		},
+		{
+			name: "baseline summary",
+			apply: func(tp *TextPrinter) {
+				tp.SetBaselineSplit(BaselineSplit{InBaseline: 2, New: 1})
+			},
+			line: "Found total 3 clone groups (2 in baseline, 1 new).",
+		},
+	}
+
+	render := func(tree string, apply func(tp *TextPrinter)) string {
+		var buf bytes.Buffer
+
+		p := NewText(&buf, mockReadFile("package main\n"))
+		tp := p.(*TextPrinter)
+		tp.SetVersionFooter("dev-8ce4b2d")
+		tp.SetTree(tree)
+		apply(tp)
+
+		if err := tp.OutputText(15, config.SortBySize); err != nil {
+			t.Fatalf("OutputText() error: %v", err)
+		}
+
+		return buf.String()
+	}
+
+	suffixes := map[string]string{
+		"abc1234":       " [art-dupl dev-8ce4b2d, tree abc1234]",
+		"abc1234 dirty": " [art-dupl dev-8ce4b2d, tree abc1234 dirty]",
+		"":              " [art-dupl dev-8ce4b2d]",
+	}
+
+	for _, footer := range footers {
+		for tree, suffix := range suffixes {
+			t.Run(footer.name+"/"+tree, func(t *testing.T) {
+				t.Parallel()
+
+				output := render(tree, footer.apply)
+
+				testutil.AssertStringContains(
+					t,
+					output,
+					footer.line+suffix,
+					"summary line must carry the version and the scanned tree",
+				)
+
+				if tree == "" {
+					testutil.AssertStringNotContains(t, output, "tree", "unknown tree must keep the footer unchanged")
+				}
+			})
+		}
+	}
+
+	if output := render("abc1234", func(*TextPrinter) {}); !strings.Contains(output, "tree abc1234]") {
+		t.Errorf("tree without a version must not render a footer, got:\n%s", output)
+	}
+}
+
 func TestTextPrinter_OutputText_Empty(t *testing.T) {
 	t.Parallel()
 
