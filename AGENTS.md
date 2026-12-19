@@ -64,6 +64,7 @@ The tidy check fails when `go mod tidy` changes `go.mod` or `go.sum` and leaves 
 > intentional), append decisions to `docs/SELF_CLEAN_LEDGER.md`, and set the
 > next due date here. Last sweep 2026-12-17 (1414 detected, 4 shown → 0); **next due 2027-01-17**.
 > The ledger is the durable per-group record: do not re-litigate accepted groups without reading it first.
+> After the sweep run `scripts/ledger-diff.sh`: it lists the groups a `-t 1 --type-aware` scan shows that the ledger has not recorded (keyed by the group's content hash) and exits 1 while there are any; judge them, then `scripts/ledger-diff.sh --record` appends one `ledger-group` line per new group. Its `--self-test` is the flake's `ledger-diff` check.
 
 > **Benchmark baselines** are committed in `docs/benchmarks/`. Compare with `benchstat` to detect regressions.
 > **CPU affinity on this machine** (AMD Ryzen AI MAX+ 395): 1 NUMA node but 2 L3 domains (CPUs `0-7,16-23` vs `8-15,24-31`). **Pinning is for benchmark STABILITY, not speed (2026-09-22 A/B)**: on the ADR-0022 slice layout, one-CCX pinning gives ~5x tighter timing CIs but no longer wins — full-machine par32 is ~4% FASTER than pinned par16, and the old "~25-30% pinning wins" claim only held on the superseded map layout (L3-latency-bound pointer chasing). `numactl` membinding is a no-op (UMA). See `docs/benchmarks/CPU_TOPOLOGY.md` and `docs/benchmarks/baseline-2026-08-16-v3_notes.md` for analysis, measurements, and reproduction steps.
