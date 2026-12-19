@@ -78,7 +78,7 @@ Shipped 2026-09-14: nested-block statements (loop/if/switch/select bodies, else-
 - **High-similarity-no-clone warning**: warn when functions share >50% of statements but sit below the threshold - "near-miss, lower -t to N to see it". (report #43) A Jaccard field-overlap score with an incidental-field skip-list (branching-flow `composition` analyzer pattern, 2026-10-11 lessons) is the natural ranking substrate if this graduates.
 - **Cross-repo recall survey**: scan Lars's Go repos for loop-skeleton clones to size ADR-0023's win. (report #39)
 - **CPU-affinity benchmarks post-ADR-0023**: re-run `taskset` pinned comparisons; token streams grew ~10-15%, which shifts the L3-latency tradeoff. (report #47)
-- **README before/after example showing loop-skeleton detection**: marketing artifact for the ADR-0023 recall win. (report #45) Graduated to `TODO_LIST.md` on 2026-12-17 (plan A29a).
+- ~~**README before/after example showing loop-skeleton detection**: marketing artifact for the ADR-0023 recall win. (report #45)~~ Graduated to `TODO_LIST.md` on 2026-12-17 (plan A29a); done 2026-12-19.
 - **Recurring design debts (consolidated 2026-09-28 from 6+ status reports)**: threshold floor - decide whether `-t` < 3 stays legal or gets a warning (raised 2026-07-09, never decided); `buildMatch` partial-prefix fragment rendering fix (`syntax/syntax_match.go`); `--aggressive`/`--sensitive` threshold presets; `--json-schema` flag emitting the output schema; `Fragment []byte`→`string` unification (ADR candidate); `Node.Type`/`Node.Fingerprint` unification (needs an ADR; three reports); clone-type consolidation (7 types → 2-3); warn when `-t` enters idiom territory (go-output feedback #4); SDK exposure of `ExitCodeForError`/`VersionInfo`.
 
 ## Performance
@@ -86,7 +86,7 @@ Shipped 2026-09-14: nested-block statements (loop/if/switch/select bodies, else-
 - **Incremental type checking**: Only re-check changed packages in type-aware mode. Currently type-aware mode loads all files for `go/packages`.
 - **Caching for type-checking results**: Similar to the AST cache, cache `go/types` results keyed by content hash and detection mode. Spike tracked in `TODO_LIST.md` since 2026-12-17 (plan A28).
 - **Suffix-tree micro-benchmark trio**: `BenchmarkWalkTransAllocs`, `BenchmarkStackBufferFallback`, `BenchmarkContextListPool` - requested across three 2026-08-16 reports, never built. Also commit the pinned A/B runner scripts (`scripts/bench/`) and consider a load-waiting wrapper that fires benchmark suites only when machine load < 4. Graduated to `TODO_LIST.md` on 2026-12-17 (plan A29b).
-- **`scripts/ledger-diff.sh`**: auto-surface new `-t 1` groups vs `docs/SELF_CLEAN_LEDGER.md` after each self-scan. Graduated to `TODO_LIST.md` on 2026-12-17 (plan A29a).
+- ~~**`scripts/ledger-diff.sh`**: auto-surface new `-t 1` groups vs `docs/SELF_CLEAN_LEDGER.md` after each self-scan.~~ Graduated to `TODO_LIST.md` on 2026-12-17 (plan A29a); done 2026-12-19.
 
 ## UX and Defaults
 
