@@ -47,7 +47,7 @@ fail() {
 root=$repo_root
 ledger=$repo_root/docs/SELF_CLEAN_LEDGER.md
 json_file=""
-mode=diff
+mode="diff"
 
 while [ "$#" -gt 0 ]; do
 	case "$1" in
@@ -120,7 +120,9 @@ collect() {
 	cut -f1 "$work/shown.tsv" | sort -u >"$work/shown.hashes"
 
 	if [ -f "$ledger" ]; then
+		# shellcheck disable=SC2016  # the backticks are literal ledger syntax
 		grep -o -E 'ledger-group `[0-9a-f]{16}`' "$ledger" | grep -o -E '[0-9a-f]{16}' | sort -u >"$work/recorded.hashes" || true
+		# shellcheck disable=SC2016
 		grep -E '^- ledger-group `[0-9a-f]{16}` ' "$ledger" >"$work/recorded.lines" || true
 	else
 		: >"$work/recorded.hashes"
@@ -146,6 +148,7 @@ report() {
 	if [ -s "$work/gone.hashes" ]; then
 		echo "GONE: recorded, no longer detected (the ledger keeps them as history)"
 		while read -r hash; do
+			# shellcheck disable=SC2016
 			grep -F -- "\`$hash\`" "$work/recorded.lines" | sed -E 's/^- ledger-group `([0-9a-f]{16})` (.*)$/  \1  \2/'
 		done <"$work/gone.hashes"
 	else
