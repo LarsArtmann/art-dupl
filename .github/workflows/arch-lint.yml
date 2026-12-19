@@ -25,25 +25,15 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CGO_ENABLED: 0
-      # go-arch-lint must be COMPILED with the same toolchain the module
-      # requires (go.mod says go 1.27.1); a binary built with an older Go
-      # cannot type-load the newer stdlib and dies with
-      # "package ... without types".
-      GOTOOLCHAIN: go1.27.1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          # Must match go.mod exactly: a wrapped toolchain switch makes
-          # go-arch-lint's go/packages load stdlib types from a different
-          # toolchain than the binary was built with.
-          go-version: "1.27.1"
+          go-version-file: go.mod
 
       - name: Generate templ sources
-        run: |
-          go install github.com/a-h/templ/cmd/templ@v0.3.1020
-          templ generate
+        run: go run github.com/a-h/templ/cmd/templ generate
 
       - name: Download modules
         run: go mod download
