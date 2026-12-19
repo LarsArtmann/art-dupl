@@ -19,6 +19,10 @@ const pinnedVersion = "1.0.0"
 func gitInTest(t *testing.T, dir string, args ...string) string {
 	t.Helper()
 
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git is not on PATH; this test needs a real git")
+	}
+
 	out, err := exec.CommandContext(t.Context(), "git", append([]string{"-C", dir}, args...)...).CombinedOutput()
 	if err != nil {
 		t.Fatalf("git %s failed: %v\n%s", strings.Join(args, " "), err, out)
