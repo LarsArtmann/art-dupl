@@ -14,7 +14,8 @@
 # Regen recipe (what --regen automates, plus the manual trim):
 #   1. chromium --headless --disable-gpu --no-sandbox --hide-scrollbars \
 #        --screenshot=docs/review/libs/index-screenshot.png \
-#        --window-size=1440,4300 file://$PWD/docs/review/libs/index.html
+#        --window-size=1440,4800 file://$PWD/docs/review/libs/index.html
+#      (4800 is headroom; the trim below sets the real height)
 #   2. trim trailing background below the footer:
 #      magick ... -crop 1440x<content-bottom-rounded-up-to-8>+0+0 +repage
 #      (find the footer bottom edge from a bottom-strip render)
@@ -55,9 +56,15 @@ case "${1:---check}" in
 --regen)
 	command -v chromium >/dev/null || die "chromium not on PATH (run via: nix shell nixpkgs#chromium -c bash $0 --regen)"
 	chromium --headless --disable-gpu --no-sandbox --hide-scrollbars \
-		--screenshot="$SHOT" --window-size=1440,4300 \
+		--screenshot="$SHOT" --window-size=1440,4800 \
 		"file://$(pwd)/$HTML" 2>/dev/null
-	echo "captured $SHOT at 1440x4300"
+	# A page taller than the window clips its footer: the capture must end in
+	# plain background (one colour across its last eight rows).
+	if command -v magick >/dev/null; then
+		bottom=$(magick "$SHOT" -gravity South -crop 1440x8+0+0 +repage -format '%k' info:)
+		[ "$bottom" = "1" ] || die "capture ends in content, the page is taller than the window: raise --window-size and re-run"
+	fi
+	echo "captured $SHOT at 1440x4800"
 	echo "NEXT (manual): trim the trailing background below the footer, then:"
 	echo "  sha256sum $HTML > $STAMP"
 	;;
