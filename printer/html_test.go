@@ -181,6 +181,7 @@ func TestHTMLPrintHeader_WithMetadata(t *testing.T) {
 		Semantic:         true,
 		DetectionMethods: []string{"suffix-tree", "hash"},
 		SortBy:           "size",
+		Tree:             "abc1234",
 		IncludeSQLC:      true,
 		IncludeTempl:     true,
 	}
@@ -202,6 +203,8 @@ func TestHTMLPrintHeader_WithMetadata(t *testing.T) {
 	)
 
 	testutil.AssertStringContains(t, output, "size", "Expected SortBy badge in output")
+
+	testutil.AssertStringContains(t, output, "🌳 tree abc1234", "Expected the scanned tree badge in output")
 
 	testutil.AssertStringContains(t, output, "Include SQLC", "Expected IncludeSQLC badge in output")
 
@@ -699,6 +702,16 @@ func TestWriteMetadata(t *testing.T) {
 			ReportMetadata{IncludeTempl: true},
 			"Include Templ",
 		},
+		{
+			"tree",
+			ReportMetadata{Tree: "abc1234 dirty"},
+			"🌳 tree abc1234 dirty",
+		},
+		{
+			"tree is escaped",
+			ReportMetadata{Tree: "<script>"},
+			"🌳 tree &lt;script&gt;",
+		},
 	}
 
 	for _, tt := range tests {
@@ -748,6 +761,13 @@ func TestWriteMetadata_Empty(t *testing.T) {
 		buf.String(),
 		"Structural",
 		"want Structural badge for default metadata",
+	)
+
+	testutil.AssertStringNotContains(
+		t,
+		buf.String(),
+		"tree",
+		"unknown tree must not write a tree badge",
 	)
 }
 

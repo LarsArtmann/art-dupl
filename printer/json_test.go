@@ -3,6 +3,7 @@ package printer
 import (
 	"bytes"
 	"encoding/json/v2"
+	"strings"
 	"testing"
 
 	"github.com/LarsArtmann/art-dupl/config"
@@ -146,6 +147,55 @@ func TestJSONPrinter_EmptyOutput(t *testing.T) {
 
 	if output.Summary.TotalClones != 0 {
 		t.Errorf("Expected 0 total clones, got %d", output.Summary.TotalClones)
+	}
+}
+
+// TestJSONPrinter_Tree pins the scanned-tree provenance (issue #19): the
+// document's metadata names the tree when it is known and keeps its
+// historical shape when it is not.
+func TestJSONPrinter_Tree(t *testing.T) {
+	t.Parallel()
+
+	render := func(tree string) string {
+		var buf bytes.Buffer
+
+		jp := NewJSON(&buf, mockReadFile("")).(*JSONPrinter)
+		jp.SetTree(tree)
+
+		if err := jp.OutputJSON(15, "size", ""); err != nil {
+			t.Fatalf("OutputJSON() error: %v", err)
+		}
+
+		return buf.String()
+	}
+
+	for _, tree := range []string{"abc1234", "abc1234 dirty"} {
+		t.Run(tree, func(t *testing.T) {
+			t.Parallel()
+
+			output := render(tree)
+
+			testutil.AssertStringContains(
+				t,
+				output,
+				`"tree": "`+tree+`"`,
+				"document metadata must name the scanned tree",
+			)
+
+			var doc JSONOutput
+
+			if err := json.Unmarshal([]byte(output), &doc); err != nil {
+				t.Fatalf("parse JSON output: %v", err)
+			}
+
+			if doc.Tree != tree {
+				t.Errorf("Tree = %q, want %q", doc.Tree, tree)
+			}
+		})
+	}
+
+	if output := render(""); strings.Contains(output, `"tree"`) {
+		t.Errorf("unknown tree must keep the document unchanged, got:\n%s", output)
 	}
 }
 
