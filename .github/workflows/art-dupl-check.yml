@@ -1,14 +1,16 @@
 name: Clone Detection
 
-# Runs art-dupl check against the committed baseline. Fails when new code
-# clones are introduced that are not yet in .art-dupl-baseline.json.
+# Runs art-dupl check with the binary built from THIS commit against the
+# committed baseline .art-dupl-baseline.json. Fails when new code clones
+# appear that are not in the baseline.
 #
-# To update the baseline (accept new clones), run locally:
-#   art-dupl baseline . && git add .art-dupl-baseline.json && git commit
+# To update the baseline (accept new clones), run from the repository root:
+#   go run ./cmd/art-dupl baseline . -t 15
+# and commit .art-dupl-baseline.json together with the change that added the clones.
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, fork]
   pull_request:
     branches: [main, master]
 
@@ -21,23 +23,21 @@ jobs:
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: stable
+          go-version-file: go.mod
 
-      - name: Install art-dupl
-        run: go install github.com/LarsArtmann/art-dupl/cmd/art-dupl@latest
+      - name: Install art-dupl from this commit
+        run: go install ./cmd/art-dupl
 
-      - name: Create baseline if missing
-        run: |
-          if [ ! -f .art-dupl-baseline.json ]; then
-            echo "No baseline found — creating one (first run)."
-            art-dupl baseline . -t 15
-          fi
+      - name: Require the committed baseline
+        run: test -f .art-dupl-baseline.json
 
       - name: Check for new clones
-        run: art-dupl check . -t 15 --json --output-dir reports || true
+        run: |
+          mkdir -p reports
+          art-dupl check . -t 15 --json --json-out reports/check.json
 
       - name: Upload report on failure
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: clone-detection-report
