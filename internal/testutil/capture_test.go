@@ -2,9 +2,13 @@ package testutil
 
 import (
 	"errors"
+	"fmt"
 	"io"
+	"os"
 	"strings"
 	"testing"
+
+	duplerrors "github.com/LarsArtmann/art-dupl/errors"
 )
 
 func TestCopyToBufferSurfacesCopyError(t *testing.T) {
@@ -63,3 +67,122 @@ func (r *errReader) Read(p []byte) (int, error) {
 }
 
 var _ io.Reader = (*errReader)(nil)
+
+// injectStderrCopyFailure swaps the copyToBuffer seam so the second copy call
+// (stderr) fails with io.ErrClosedPipe while the stdout copy proceeds normally.
+func injectStderrCopyFailure(t *testing.T) {
+	t.Helper()
+
+	realCopy := copyToBuffer
+	t.Cleanup(func() { copyToBuffer = realCopy })
+
+	calls := 0
+
+	copyToBuffer = func(dst io.Writer, src io.Reader, done chan<- error) {
+		calls++
+
+		if calls == 2 {
+			done <- io.ErrClosedPipe
+			close(done)
+
+			return
+		}
+
+		realCopy(dst, src, done)
+	}
+}
+
+func TestCaptureStdoutStderrPassesThroughFnError(t *testing.T) {
+	sentinel := errors.New("fn failed")
+
+	stdout, stderr, err := CaptureStdoutStderr(func() error {
+		fmt.Println("to stdout")
+		fmt.Fprintln(os.Stderr, "to stderr")
+
+		return sentinel
+	})
+
+	if err != sentinel {
+		t.Fatalf("err = %v, want the fn sentinel %v itself", err, sentinel)
+	}
+
+	if got := string(stdout); got != "to stdout\n" {
+		t.Errorf("stdout = %q, want %q", got, "to stdout\n")
+	}
+
+	if got := string(stderr); got != "to stderr\n" {
+		t.Errorf("stderr = %q, want %q", got, "to stderr\n")
+	}
+}
+
+func TestCaptureStdoutStderrTagsCopyFailureAsIOError(t *testing.T) {
+	injectStderrCopyFailure(t)
+
+	stdout, _, err := CaptureStdoutStderr(func() error {
+		fmt.Println("kept stdout")
+
+		return nil
+	})
+
+	if err == nil {
+		t.Fatal("err = nil, want an IO-tagged copy failure")
+	}
+
+	if !duplerrors.Is(err, duplerrors.IOError) {
+		t.Errorf("err = %v, want IO category (duplerrors.Is with duplerrors.IOError)", err)
+	}
+
+	if !errors.Is(err, io.ErrClosedPipe) {
+		t.Errorf("err = %v, want errors.Is(err, io.ErrClosedPipe)", err)
+	}
+
+	if got := string(stdout); got != "kept stdout\n" {
+		t.Errorf("stdout = %q, want %q", got, "kept stdout\n")
+	}
+}
+
+func TestCaptureStdoutStderrKeepsFnErrorAlongCopyFailure(t *testing.T) {
+	injectStderrCopyFailure(t)
+
+	sentinel := errors.New("fn failed too")
+
+	_, _, err := CaptureStdoutStderr(func() error {
+		return sentinel
+	})
+
+	if err == nil {
+		t.Fatal("err = nil, want a combined fn + copy failure")
+	}
+
+	if !errors.Is(err, sentinel) {
+		t.Errorf("err = %v, want errors.Is(err, sentinel)", err)
+	}
+
+	if !errors.Is(err, io.ErrClosedPipe) {
+		t.Errorf("err = %v, want errors.Is(err, io.ErrClosedPipe)", err)
+	}
+
+	if !duplerrors.Is(err, duplerrors.IOError) {
+		t.Errorf("err = %v, want IO category (duplerrors.Is with duplerrors.IOError)", err)
+	}
+}
+
+func TestCaptureCombinedOutputConcatenatesStdoutThenStderr(t *testing.T) {
+	combined, err := CaptureCombinedOutput(func() error {
+		fmt.Println("first stdout")
+		fmt.Fprintln(os.Stderr, "first stderr")
+		fmt.Println("second stdout")
+
+		return nil
+	})
+
+	if err != nil {
+		t.Fatalf("err = %v, want nil", err)
+	}
+
+	want := "first stdout\nfirst stderr\nsecond stdout\n"
+
+	if got := string(combined); got != want {
+		t.Errorf("combined = %q, want %q", got, want)
+	}
+}
