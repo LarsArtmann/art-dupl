@@ -309,6 +309,7 @@ func TestWriteFormatFile(t *testing.T) {
 			t.Context(),
 			cfg,
 			matches,
+			"abc1234",
 			parseStats,
 			format,
 			filename,
@@ -320,6 +321,13 @@ func TestWriteFormatFile(t *testing.T) {
 		if err != nil {
 			t.Fatalf("writeFormatFile() error = %v", err)
 		}
+
+		content, readErr := os.ReadFile(filename)
+		if readErr != nil {
+			t.Fatalf("read %s: %v", filename, readErr)
+		}
+
+		testutil.AssertStringContains(t, string(content), ", tree abc1234]", "writeFormatFile() must name the scanned tree in the footer")
 	})
 }
 
