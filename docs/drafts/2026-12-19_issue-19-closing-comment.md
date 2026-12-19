@@ -1,0 +1,1 @@
+Closing — shipped in 0c1d6db0. Footer is `[art-dupl <version>, tree <sha>]` (plus `dirty`), JSON has a `tree` field, HTML a tree badge, `baseline` stores `tree: {rev, dirty}`. Outside git nothing changes.
