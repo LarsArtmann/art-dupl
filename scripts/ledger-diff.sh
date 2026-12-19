@@ -163,7 +163,7 @@ record() {
 		echo "ledger-diff: nothing to record (new: 0)"
 		return 0
 	fi
-	[ -f "$ledger" ] || fail "ledger $ledger does not exist"
+	[ -f "$ledger" ] || echo "# Clone-group ledger (started by scripts/ledger-diff.sh --record)" >"$ledger"
 
 	{
 		echo
@@ -266,6 +266,7 @@ EOF
 	run --record
 	check "record succeeds" 0
 	holds "record names the count and the ledger" "recorded $shown group(s) in $book"
+	# shellcheck disable=SC2016
 	if [ "$(grep -c -E '^- ledger-group `[0-9a-f]{16}` ' "$book")" -ne "$shown" ]; then
 		bail "the ledger must hold exactly $shown ledger-group line(s)"
 	fi
