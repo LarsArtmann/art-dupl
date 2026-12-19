@@ -565,7 +565,12 @@ func TestTextPrinter_TreeFooter(t *testing.T) {
 				)
 
 				if tree.tree == "" {
-					testutil.AssertStringNotContains(t, buf.String(), ", tree ", "unknown tree must keep the footer unchanged")
+					testutil.AssertStringNotContains(
+						t,
+						buf.String(),
+						", tree ",
+						"unknown tree must keep the footer unchanged",
+					)
 				}
 			})
 		}
