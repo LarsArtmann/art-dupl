@@ -28,6 +28,7 @@ type TextPrinter struct {
 	richText         bool
 	explain          bool
 	versionFooter    string
+	tree             string
 	diffHintFiles    []string
 	suppressionStats SuppressionStats
 	baselineSplit    *BaselineSplit
@@ -66,13 +67,24 @@ func (p *TextPrinter) SetVersionFooter(version string) {
 	p.versionFooter = version
 }
 
+// SetTree names the git tree that was scanned in the summary footer lines.
+// Empty leaves the footer unchanged.
+func (p *TextPrinter) SetTree(tree string) {
+	p.tree = tree
+}
+
 // versionSuffix renders the provenance bracket appended to summary lines.
 func (p *TextPrinter) versionSuffix() string {
 	if p.versionFooter == "" {
 		return ""
 	}
 
-	return fmt.Sprintf(" [art-dupl %s]", p.versionFooter)
+	provenance := p.versionFooter
+	if p.tree != "" {
+		provenance += ", tree " + p.tree
+	}
+
+	return " [art-dupl " + provenance + "]"
 }
 
 func NewText(w io.Writer, fread ReadFile) Printer {

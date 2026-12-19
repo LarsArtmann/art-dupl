@@ -33,6 +33,14 @@ type VersionFooterSetter interface {
 	SetVersionFooter(version string)
 }
 
+// TreeIdentitySetter enables printers to name the git tree that was scanned,
+// so two reports from different commits can be told apart (issue #19). The
+// value is the short HEAD revision, followed by " dirty" when the working tree
+// has uncommitted changes; an empty value leaves the report unchanged.
+type TreeIdentitySetter interface {
+	SetTree(tree string)
+}
+
 // SuppressionStats carries counts of detected vs suppressed clone groups,
 // enabling the summary to distinguish "what the detector found" from "what
 // is actually actionable." This prevents the "drive to zero" failure mode
