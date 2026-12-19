@@ -154,8 +154,8 @@ normally, overriding that default for a single run:
 
 #### Reading File Paths from stdin
 
-`--files` reads newline-delimited file paths from stdin instead of walking a
-directory tree, so any path-selection tool composes cleanly:
+`--files` (`-f`) reads newline-delimited file paths from stdin instead of walking a
+	directory tree, so any path-selection tool composes cleanly:
 
 ```bash
 # Analyze test files only
@@ -163,9 +163,12 @@ find . -name '*_test.go' | ./art-dupl --files -t 20
 
 # Analyze files changed on this branch
 git diff --name-only main | grep '\.go$' | ./art-dupl --files -t 10
+
+# Same list, with the repository's .gitignore rules applied to it
+find . -name '*.go' | ./art-dupl --files .
 ```
 
-Two behaviors worth knowing:
+Four behaviors worth knowing:
 
 - **Ctrl+C cancels everything, cleanly.** The stdin scanner and the whole
   pipeline share one context: interrupting mid-read closes the reader,
@@ -176,6 +179,18 @@ Two behaviors worth knowing:
   unmatched `--include-pattern`/`--exclude-pattern` warnings print when
   stdin reaches EOF. Paths are matched slash-normalized (a leading `./`
   is trimmed).
+- **A positional path is not walked under `--files`; it names the ignore
+  root.** The list comes from stdin alone. A positional path such as the `.`
+  in `find . -name '*.go' | ./art-dupl --files .` tells art-dupl where to
+  read `.gitignore` files from (that directory and its parents), and the rules
+  found there drop matching piped paths, exactly as the directory walk would.
+  Without a positional path the current directory is that root;
+  `--include-ignored` switches the rules off. (Since 2026-12-19: before,
+  piped paths bypassed every `.gitignore` rule whatever the arguments.)
+- **An empty pipe is not silent.** When stdin holds no path, art-dupl prints
+  `warning: --files read no paths from stdin; pipe a newline-delimited file list or pass paths as arguments`
+  and still exits 0 with zero clone groups: a broken pipeline stays visible
+  instead of looking like a clean scan.
 
 ## Smart Filtering
 
