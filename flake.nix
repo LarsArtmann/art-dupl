@@ -302,12 +302,19 @@
             # compares a -t 1 self-scan with the group hashes the self-clean
             # ledger recorded. The --self-test is hermetic: a throwaway fixture
             # scanned by the built binary, no network and no repository state.
-            ledger-diff = pkgs.runCommand "art-dupl-ledger-diff" { nativeBuildInputs = [ config.packages.default pkgs.python3 ]; }
-              ''
-                cd ${pkgs.lib.cleanSource ./.}
-                ART_DUPL=art-dupl bash scripts/ledger-diff.sh --self-test
-                touch $out
-              '';
+            ledger-diff =
+              pkgs.runCommand "art-dupl-ledger-diff"
+                {
+                  nativeBuildInputs = [
+                    config.packages.default
+                    pkgs.python3
+                  ];
+                }
+                ''
+                  cd ${pkgs.lib.cleanSource ./.}
+                  ART_DUPL=art-dupl bash scripts/ledger-diff.sh --self-test
+                  touch $out
+                '';
 
             # actionlint gate (2026-11-24, harvested from the 2026-09-23
             # self-review item 16): 9 hand-edited workflow files had zero
