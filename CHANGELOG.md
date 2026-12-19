@@ -95,6 +95,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   no longer has. The nix `vendorHash` is refreshed and the allocation budget of `BenchmarkMemoryUsage` is
   tightened by one (4824 → 4823).
 - **`.goreleaser.yaml` uses the list form `formats` for archive overrides** (2026-12-19): the deprecated `archives.format_overrides.format` key is gone and the output is unchanged (Windows stays a zip). The `brews` and `dockers` deprecation notices stay on purpose: both migrations change the release artifact and are an owner decision (TODO row "Migrate the two deprecated goreleaser pipes").
+- **CLI framework moved to fang v2** (2026-12-19): the import path is `charm.land/fang/v2` (v2.1.0) and the v1 module is gone from `go.mod`. Help and error output are byte-identical to v1 (nine invocations compared, with and without color); no golden changed. The new process test `TestCLIErrorOutput_Process` pins the unknown-flag message, its stream and the exit code. The `encoding/json` to `json/v2` finding of the same fleet scan stays declined (ADR-0024).
 
 ## [0.10.0] - 2026-11-23
 

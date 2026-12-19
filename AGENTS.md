@@ -102,7 +102,7 @@ Flake-only checks (no dedicated workflow lane): `format`/`fmt` (treefmt + gofmt)
 ## Architecture
 
 ```
-cmd/        CLI (root, stats, baseline, check, version) via Fang/Cobra
+cmd/        CLI (root, stats, baseline, check, version) via fang v2 (`charm.land/fang/v2`)/Cobra
 config/     Config management, typed enums, reflection-based merge
 detection/  MultiDetector dispatches to MethodDetector implementations
 suffixtree/ Core suffix tree algorithm on AST tokens
