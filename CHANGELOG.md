@@ -39,6 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `--suggest-generics` print one line per module as its types load (`N/M files typed in X`). Under `--verbose`
   every file without type information is listed with its reason: a test file (the load covers no tests), a file
   built for another platform, a 0-byte file, or one removed after the crawl.
+- **`scripts/ci-green.sh`: a per-commit CI-green check over every gate workflow** (2026-12-19): one line per workflow and the exit code 0 when all are green, 1 when not, 2 on a usage error or a commit without runs; flags `--sha`, `--wait`, `--retry` and `--all`. It replaces the hand-rolled `gh run list` poll.
+- **The Clone Detection workflow is a real gate** (2026-12-19): it builds art-dupl from the commit it checks (it installed `@latest`), requires the committed baseline, runs a `check` command that exists, writes the JSON report with `--json-out` for the failure artifact, and triggers on `fork`. Before, the step passed `--output-dir`, which `check` does not know, so it always failed behind `|| true`, and no baseline file existed. `.art-dupl-baseline.json` is now committed, recorded at `-t 15` with zero clone groups. To accept new clones: `go run ./cmd/art-dupl baseline . -t 15` and commit the file with the change that added them.
+- **The boundary gate fails on an untidy module file** (2026-12-19): `scripts/check-boundary.sh` runs `go mod tidy` and fails when `go.mod` or `go.sum` change, leaving the tidied files in the tree. The CI Lint job ran that check and the local gate did not, which is how the dependency refresh went red on 2026-12-18.
 
 ### Fixed
 
@@ -60,6 +63,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   for the process-level tests had no bound, so on an overloaded host it ran into the package timeout and took every
   remaining test with it (observed at a host load of 300: `TestHTMLAutoWriteOnRealPTY`, 7m34s into its build). The
   build is bounded at five minutes now and fails only its own test, naming the cause.
+- **CI reads the Go version from `go.mod`** (2026-12-19): every `setup-go` step uses `go-version-file: go.mod`; the arch-lint workflow lost its hand-written `GOTOOLCHAIN` pin and the performance workflow its `GO_VERSION` variable; the Test matrix lost its `go-version` dimension.
+- **CI generates templ with the go.mod-pinned generator** (2026-12-19): all five workflow steps run `go run github.com/a-h/templ/cmd/templ generate`. The hand-pinned `templ@v0.3.1020` step regenerated `printer/report_templ.go` with calls to `templ.ResolveAttributeValue` and `templ.JoinURLErrs`, which the v0.3.1118 runtime no longer has, and turned the Test and Coverage jobs red on 2026-12-18.
+- **`go.sum` is tidy after the dependency refresh** (2026-12-19): `go mod tidy` removed 68 stale lines and one unused indirect requirement (`github.com/klauspost/cpuid/v2`); the nix `vendorHash` moved with it.
 
 ### Chore
 
@@ -87,6 +93,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the new generator no longer emits `templ.ResolveAttributeValue` or `templ.JoinURLErrs`, which the new runtime
   no longer has. The nix `vendorHash` is refreshed and the allocation budget of `BenchmarkMemoryUsage` is
   tightened by one (4824 → 4823).
+- **`.goreleaser.yaml` uses the list form `formats` for archive overrides** (2026-12-19): the deprecated `archives.format_overrides.format` key is gone and the output is unchanged (Windows stays a zip). The `brews` and `dockers` deprecation notices stay on purpose: both migrations change the release artifact and are an owner decision (TODO row "Migrate the two deprecated goreleaser pipes").
 
 ## [0.10.0] - 2026-11-23
 
