@@ -34,6 +34,9 @@
 #   --json FILE    use this scan document instead of running a scan
 set -euo pipefail
 
+# One collation for the sorted inputs of comm and join.
+export LC_ALL=C
+
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
 
 fail() {
@@ -113,7 +116,7 @@ scan_to() {
 # their hashes, the recorded hashes, and the new and gone hashes.
 collect() {
 	scan_to "$work/scan.json"
-	python3 -c "$group_lines" "$root" <"$work/scan.json" >"$work/shown.tsv"
+	python3 -c "$group_lines" "$root" <"$work/scan.json" | sort -t "$(printf '\t')" -k1,1 >"$work/shown.tsv"
 	cut -f1 "$work/shown.tsv" | sort -u >"$work/shown.hashes"
 
 	if [ -f "$ledger" ]; then
@@ -210,6 +213,7 @@ EOF
 
 	# The expected number of groups comes from the scanner itself, never from
 	# a number typed here.
+	root=$fixture
 	scan_to "$work/first-scan.json"
 	local shown
 	shown=$(python3 -c 'import json, sys; print(len(json.load(sys.stdin).get("clone_groups") or []))' <"$work/first-scan.json")
