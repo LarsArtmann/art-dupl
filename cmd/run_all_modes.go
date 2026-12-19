@@ -42,6 +42,8 @@ func runAllModes(ctx context.Context, cfg *config.Config, sortBy, outputDir stri
 		outputDir,
 	)
 
+	tree := treeLabel(ctx, cfg.Paths)
+
 	// Run analysis once
 	duplChan, parseStats, _, _, err := executeAnalysis(ctx, cfg, cfg.Paths, cfg.OutputFormat, stderr)
 	if err != nil {
@@ -88,6 +90,7 @@ func runAllModes(ctx context.Context, cfg *config.Config, sortBy, outputDir stri
 			ctx,
 			cfg,
 			matches,
+			tree,
 			parseStats,
 			format,
 			filename,
@@ -122,6 +125,7 @@ func writeFormatFile(
 	ctx context.Context,
 	cfg *config.Config,
 	matches []syntax.Match,
+	tree string,
 	parseStats job.ParseStats,
 	format config.OutputFormat,
 	filename string,
@@ -144,7 +148,7 @@ func writeFormatFile(
 	}()
 
 	// Build metadata for HTML report
-	metadata := newReportMetadata(cfg, sortByEnum.String())
+	metadata := newReportMetadata(cfg, sortByEnum.String(), tree)
 
 	p := createPrinter(
 		format,
@@ -187,7 +191,7 @@ func writeFormatFile(
 		}
 	}
 
-	setVersionFooter(p)
+	setVersionFooter(p, tree)
 
 	err = printDupls(
 		ctx,

@@ -168,6 +168,8 @@ func runStandardAnalysis(
 	sortBy string,
 	timing *runTiming,
 ) error {
+	tree := treeLabel(ctx, mergedConfig.Paths)
+
 	duplChan, parseStats, _, genericDecls, err := executeAnalysis(
 		ctx,
 		mergedConfig,
@@ -203,7 +205,7 @@ func runStandardAnalysis(
 		matchStream = replayMatches(ctx, matches)
 	}
 
-	metadata := newReportMetadata(mergedConfig, sortBy)
+	metadata := newReportMetadata(mergedConfig, sortBy, tree)
 
 	out, cleanup, err := openHTMLOutput(cmd, mergedConfig.OutputFormat)
 	if err != nil {
@@ -236,7 +238,7 @@ func runStandardAnalysis(
 		}
 	}
 
-	setVersionFooter(p)
+	setVersionFooter(p, tree)
 
 	suppression := buildSuppressionConfig(mergedConfig)
 	suppression.GenericDecls = genericDecls
@@ -261,6 +263,7 @@ func runStandardAnalysis(
 			mergedConfig,
 			jsonOut,
 			matches,
+			tree,
 			parseStats,
 			sortBy,
 			suppression,
@@ -387,10 +390,15 @@ func setJSONPrinterFilesCount(p printer.Printer, filesCount int) {
 	}
 }
 
-// setVersionFooter stamps the effective build version onto printers that
-// implement the optional VersionFooterSetter interface.
-func setVersionFooter(p printer.Printer) {
+// setVersionFooter stamps the effective build version and the scanned tree
+// onto printers that implement the optional VersionFooterSetter and
+// TreeIdentitySetter interfaces.
+func setVersionFooter(p printer.Printer, tree string) {
 	if vfs, ok := p.(printer.VersionFooterSetter); ok {
 		vfs.SetVersionFooter(GetVersion())
+	}
+
+	if ts, ok := p.(printer.TreeIdentitySetter); ok {
+		ts.SetTree(tree)
 	}
 }

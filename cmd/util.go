@@ -66,12 +66,14 @@ func detectionMethodsToStringSlice(methods config.DetectionMethods) []string {
 	return result
 }
 
-// newReportMetadata creates ReportMetadata from a Config and sort criteria string.
-func newReportMetadata(cfg *config.Config, sortBy string) printer.ReportMetadata {
+// newReportMetadata creates ReportMetadata from a Config, a sort criteria string
+// and the scanned tree's identity ("" when unknown).
+func newReportMetadata(cfg *config.Config, sortBy, tree string) printer.ReportMetadata {
 	return printer.ReportMetadata{
 		Semantic:         cfg.DetectionMode.IsSemantic(),
 		DetectionMethods: detectionMethodsToStringSlice(cfg.DetectionMethods),
 		SortBy:           sortBy,
+		Tree:             tree,
 		IncludeSQLC:      cfg.IncludeSQLC,
 		IncludeTempl:     cfg.IncludeTempl,
 	}

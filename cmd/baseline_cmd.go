@@ -85,6 +85,8 @@ func runBaseline(c *cobra.Command, arguments []string) error {
 	ctx, cancel := utils.ApplyTimeout(ctx, mergedConfig.Timeout)
 	defer cancel()
 
+	tree := lookupTreeIdentity(ctx, crawlRoot(mergedConfig.Paths))
+
 	startProfile := job.StartProfile()
 
 	duplChan, parseStats, filterStats, _, err := executeAnalysis(
@@ -103,6 +105,7 @@ func runBaseline(c *cobra.Command, arguments []string) error {
 
 	bf := baseline.NewFile(mergedConfig.Threshold)
 	bf.SetAnalyzer(analyzerIdentity(mergedConfig))
+	bf.SetTree(baseline.TreeIdentity{Rev: tree.rev, Dirty: tree.dirty})
 
 	recorder := newBaselineRecorderPrinter(bf)
 
@@ -189,6 +192,8 @@ func runCheck(c *cobra.Command, arguments []string) error {
 	ctx, cancel := utils.ApplyTimeout(ctx, mergedConfig.Timeout)
 	defer cancel()
 
+	tree := treeLabel(ctx, mergedConfig.Paths)
+
 	duplChan, parseStats, _, _, err := executeAnalysis(
 		ctx, mergedConfig, mergedConfig.Paths, config.OutputFormatText, c.ErrOrStderr(),
 	)
@@ -206,7 +211,7 @@ func runCheck(c *cobra.Command, arguments []string) error {
 		primary = printer.NewJSON(os.Stdout, os.ReadFile)
 	}
 
-	newCloneCount, err := printCheckReport(primary, bf, groups, keys, mergedConfig, parseStats.FilesCount)
+	newCloneCount, err := printCheckReport(primary, bf, groups, tree, keys, mergedConfig, parseStats.FilesCount)
 	if err != nil {
 		return err
 	}
@@ -215,7 +220,7 @@ func runCheck(c *cobra.Command, arguments []string) error {
 	// the JSON document with the `baseline` block, for triage while stdout
 	// carries the text report.
 	if target := jsonOutTarget(c); target != "" {
-		err = writeCheckJSONOut(target, bf, groups, keys, mergedConfig, parseStats.FilesCount)
+		err = writeCheckJSONOut(target, bf, groups, tree, keys, mergedConfig, parseStats.FilesCount)
 		if err != nil {
 			return err
 		}
@@ -249,11 +254,12 @@ func printCheckReport(
 	p printer.Printer,
 	bf *baseline.File,
 	groups map[string][][]*syntax.Node,
+	tree string,
 	keys []string,
 	cfg *config.Config,
 	filesCount int,
 ) (int, error) {
-	setVersionFooter(p)
+	setVersionFooter(p, tree)
 
 	filter := newBaselineFilterPrinter(p, bf)
 
@@ -299,6 +305,7 @@ func writeCheckJSONOut(
 	target string,
 	bf *baseline.File,
 	groups map[string][][]*syntax.Node,
+	tree string,
 	keys []string,
 	cfg *config.Config,
 	filesCount int,
@@ -308,7 +315,7 @@ func writeCheckJSONOut(
 		return err
 	}
 
-	_, err = printCheckReport(printer.NewJSON(file, os.ReadFile), bf, groups, keys, cfg, filesCount)
+	_, err = printCheckReport(printer.NewJSON(file, os.ReadFile), bf, groups, tree, keys, cfg, filesCount)
 
 	closeErr := closeJSONOutFile(file, target)
 
