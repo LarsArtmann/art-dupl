@@ -37,8 +37,29 @@ fi
 
 start=$SECONDS
 
+# Tidy gate: CI's Lint job has a "Check dependencies" step that rejects an
+# untidy go.mod/go.sum, and `go get` leaves stale go.sum lines behind
+# (2026-12-18), so run the same check locally without depending on git state.
+tidy_mod_copy=$(mktemp)
+tidy_sum_copy=$(mktemp)
+tidy_cleanup() {
+	rm -f "$tidy_mod_copy" "$tidy_sum_copy"
+}
+trap tidy_cleanup EXIT
+cp go.mod "$tidy_mod_copy"
+cp go.sum "$tidy_sum_copy"
+go mod tidy
+if ! cmp -s go.mod "$tidy_mod_copy" || ! cmp -s go.sum "$tidy_sum_copy"; then
+	echo "BOUNDARY GATE FAILED (go.mod/go.sum not tidy)" >&2
+	echo "note: go mod tidy changed go.mod or go.sum; the tidied files are left in the working tree" >&2
+	echo "note: commit them, CI's \"Check dependencies\" step rejects an untidy tree" >&2
+	exit 1
+fi
+rm -f "$tidy_mod_copy" "$tidy_sum_copy"
+trap - EXIT
+
 if [ "$mode" = "full" ]; then
-	echo "== boundary gate (full): build + vet + lint + race ./... =="
+	echo "== boundary gate (full): build + vet + tidy + lint + race ./... =="
 	go build ./...
 	go vet ./...
 	if ! CGO_ENABLED=1 go test -count=1 -race ./...; then
@@ -46,7 +67,7 @@ if [ "$mode" = "full" ]; then
 		exit 1
 	fi
 else
-	echo "== boundary gate (fast): build + vet + race on internal/config/cmd + lint =="
+	echo "== boundary gate (fast): build + vet + tidy + race on internal/config/cmd + lint =="
 	go build ./...
 	go vet ./...
 	if ! CGO_ENABLED=1 go test -count=1 -race ./internal/... ./config/... ./cmd/...; then
