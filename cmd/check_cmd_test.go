@@ -252,9 +252,9 @@ func TestCheckLegacyBaselineWithoutFlagStillWorks(t *testing.T) {
 	}
 }
 
-// stripAnalyzerIdentity rewrites a baseline without its analyzer identity,
-// reproducing a file recorded by an older binary.
-func stripAnalyzerIdentity(t *testing.T, src, dst string) {
+// rewriteBaselineJSON rewrites a baseline with mutate applied to the decoded
+// document and stores the result at dst.
+func rewriteBaselineJSON(t *testing.T, src, dst string, mutate func(map[string]any)) {
 	t.Helper()
 
 	data, err := os.ReadFile(src)
@@ -267,15 +267,54 @@ func stripAnalyzerIdentity(t *testing.T, src, dst string) {
 		t.Fatalf("decode baseline %s: %v", src, err)
 	}
 
-	delete(parsed, "analyzer")
+	mutate(parsed)
 
-	stripped, err := json.Marshal(parsed)
+	rewritten, err := json.Marshal(parsed)
 	if err != nil {
-		t.Fatalf("encode stripped baseline: %v", err)
+		t.Fatalf("encode rewritten baseline: %v", err)
 	}
 
-	if err := os.WriteFile(dst, stripped, 0o600); err != nil {
-		t.Fatalf("write stripped baseline %s: %v", dst, err)
+	if err := os.WriteFile(dst, rewritten, 0o600); err != nil {
+		t.Fatalf("write rewritten baseline %s: %v", dst, err)
+	}
+}
+
+// stripAnalyzerIdentity rewrites a baseline without its analyzer identity,
+// reproducing a file recorded by an older binary.
+func stripAnalyzerIdentity(t *testing.T, src, dst string) {
+	t.Helper()
+
+	rewriteBaselineJSON(t, src, dst, func(parsed map[string]any) {
+		delete(parsed, "analyzer")
+	})
+}
+
+// TestCheckIgnoresRecordedTree (issue #19): the tree block is provenance, so
+// a baseline recorded on another commit still gates exactly like one recorded
+// on this tree, with or without the strict identity flag.
+func TestCheckIgnoresRecordedTree(t *testing.T) {
+	dir, baselinePath := recordTwoFamilyBaseline(t)
+
+	otherTree := filepath.Join(t.TempDir(), "other-tree.json")
+	rewriteBaselineJSON(t, baselinePath, otherTree, func(parsed map[string]any) {
+		parsed["tree"] = map[string]any{"rev": "0000000", "dirty": true}
+	})
+
+	for _, args := range [][]string{
+		{binaryName, "check", "--baseline-path", otherTree, "-t", "3", "--no-actionability", dir},
+		{
+			binaryName, "check", "--baseline-path", otherTree,
+			"--" + baselineVersionMustMatchFlag, "-t", "3", "--no-actionability", dir,
+		},
+	} {
+		output, err := executeTestCommand(t, args)
+		if err != nil {
+			t.Fatalf("check must not compare the recorded tree, got: %v\nOutput: %s", err, output)
+		}
+
+		if !strings.Contains(string(output), "1 in baseline, 0 new") {
+			t.Errorf("expected the unchanged-tree split, got:\n%s", output)
+		}
 	}
 }
 
