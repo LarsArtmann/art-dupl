@@ -231,6 +231,11 @@ func buildMetadataBadgesHTML(meta ReportMetadata) string {
 			html.EscapeString(meta.SortBy)))
 	}
 
+	if meta.Tree != "" {
+		parts = append(parts, fmt.Sprintf(`<span class="metadata-badge">🌳 tree %s</span>`,
+			html.EscapeString(meta.Tree)))
+	}
+
 	if meta.IncludeSQLC {
 		parts = append(parts, `<span class="metadata-badge">📦 Include SQLC</span>`)
 	}

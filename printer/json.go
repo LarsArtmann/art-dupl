@@ -14,6 +14,7 @@ import (
 
 type JSONOutput struct {
 	Version         string       `json:"version"`
+	Tree            string       `json:"tree,omitzero"`
 	Timestamp       time.Time    `json:"timestamp"`
 	Threshold       int          `json:"threshold"`
 	FilesAnalyzed   int          `json:"files_analyzed"`
@@ -154,6 +155,7 @@ type JSONPrinter struct {
 	cloneGroups []CloneGroup
 	currentHash string
 	explain     bool
+	tree        string
 	// baselineSplit is set only by the `check` command; nil everywhere else so
 	// the JSON document keeps its historical shape.
 	baselineSplit *BaselineSplit
@@ -172,6 +174,12 @@ func (p *JSONPrinter) SetBaselineSplit(split BaselineSplit) {
 // it via the same type assertion as the text printer).
 func (p *JSONPrinter) SetExplain(enabled bool) {
 	p.explain = enabled
+}
+
+// SetTree records the scanned git tree in the JSON document's metadata
+// (JSONPrinter satisfies printer.TreeIdentitySetter).
+func (p *JSONPrinter) SetTree(tree string) {
+	p.tree = tree
 }
 
 func NewJSON(w io.Writer, fread ReadFile) Printer {
@@ -272,6 +280,7 @@ func (p *JSONPrinter) OutputJSON(
 	}
 
 	output.DetectionMethod = detectionMethod
+	output.Tree = p.tree
 
 	if p.baselineSplit != nil {
 		output.Baseline = &BaselineSummary{

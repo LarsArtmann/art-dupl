@@ -28,6 +28,7 @@ type ReportMetadata struct {
 	Semantic         bool
 	DetectionMethods []string
 	SortBy           string
+	Tree             string
 	IncludeSQLC      bool
 	IncludeTempl     bool
 }
