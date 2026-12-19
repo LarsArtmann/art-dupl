@@ -1152,6 +1152,8 @@ space; re-record it after upgrading.
 
 GitHub Actions and pre-commit hook templates are included in `templates/github-actions-duplicate-check.yml` and `templates/pre-commit-hook.yaml`.
 
+**Which tree was scanned.** No flag is needed: when the scanned directory is inside a git repository, the report footer names the scanned commit, for example `Found total 3 clone groups. [art-dupl v1.0.0, tree 1a2b3c4d]`, or `tree 1a2b3c4d dirty` when there are uncommitted changes. JSON reports carry the same value in their `tree` field, HTML reports in a `tree` badge, and the baseline file under `tree`. `art-dupl check` never compares it: a baseline recorded on another commit is still valid. Outside a git repository nothing is added.
+
 ## Troubleshooting
 
 ### Common Issues
