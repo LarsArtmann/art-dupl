@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The website's social preview is complete and cannot go stale unnoticed** (2026-12-20, plan A30a): the landing page's card now carries the page title as `og:title` and `twitter:title`, the image's width, height and alt text, and `og:site_name`; documentation pages (Starlight) gained `og:image` with the same three companions and `twitter:image`; the preview image was recaptured from the corrected page; and the new `scripts/og-image.sh` stamps the image against the eight sources it shows (flake check `og-image`, `--regen` to recapture). Verified with a build: every tag renders exactly once, the sitemap lists 14 URLs, `robots.txt` names it, canonical URLs are absolute, and the live site serves the image.
 - **Empty-snapshot guard in the docs-freshness gate** (2026-12-20, plan A20b, "guard C" of the empty-snapshot proposal): `scripts/check-docs-freshness.sh` now lists every `docs/status/*.md` that has no H1 or no content line beside stamps, banners and HTML comments, so a snapshot that a session left empty is seen instead of being archived by hand later. It warns by default and fails `--strict`. The script gained `--self-test` (six checks on a throwaway tree), which runs as the flake check `docs-freshness`.
 - **Kubernetes generated files are filtered: marker-less `deepcopy.go` and `types_swagger_doc_generated.go`**
   (2026-12-17, gogenfilter v3.8.0, gogenfilter#104): kubernetes/kubernetes writes both under a license-only
@@ -48,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The website said the tool has seven output formats** (2026-12-20): the landing page's hero strip and paragraph, its description, a feature card, the output section's title and list, the documentation's meta description and the output-formats guide all said seven. There are eight: the LSP output (`--lsp`) shipped on 2026-10-06 and was missing from the list, the guide and the feature inventory. All say eight now, the guide documents LSP from `HOW_TO_USE.md`, and `FEATURES.md` carries an LSP row.
 - **`--type-aware` crashed on a `.go` file without a package clause** (2026-12-15): one doc-only file (a `doc.go`
   that holds only comments, a snippet) made every `--type-aware`, `--suggest-generics` or combined run die with a
   nil-pointer panic while loading types. The loader now skips such files by design.
