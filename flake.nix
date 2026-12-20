@@ -331,6 +331,17 @@
               touch $out
             '';
 
+            # Empty-snapshot guard, "guard C" (2026-12-19, plan A20b): every
+            # docs/status/*.md needs an H1 and one content line. The real-tree
+            # run belongs to the monthly docs-health pass, which needs git
+            # history; this check runs the script's hermetic self-test, so the
+            # guard's logic is proven on every flake check.
+            docs-freshness = pkgs.runCommand "art-dupl-docs-freshness" { } ''
+              cd ${pkgs.lib.cleanSource ./.}
+              bash scripts/check-docs-freshness.sh --self-test
+              touch $out
+            '';
+
             # actionlint gate (2026-11-24, harvested from the 2026-09-23
             # self-review item 16): 9 hand-edited workflow files had zero
             # local validation; workflow YAML/shellcheck errors now fail the
