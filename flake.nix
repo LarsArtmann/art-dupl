@@ -342,6 +342,17 @@
               touch $out
             '';
 
+            # Open Graph image stamp (2026-12-20, plan A30a): the website's
+            # social preview card must match the sources it was captured from.
+            # Hermetic: the self-test runs on a throwaway tree, the real check
+            # compares two tracked files; neither needs a browser.
+            og-image = pkgs.runCommand "art-dupl-og-image" { } ''
+              cd ${pkgs.lib.cleanSource ./.}
+              bash scripts/og-image.sh --self-test
+              bash scripts/og-image.sh
+              touch $out
+            '';
+
             # actionlint gate (2026-11-24, harvested from the 2026-09-23
             # self-review item 16): 9 hand-edited workflow files had zero
             # local validation; workflow YAML/shellcheck errors now fail the
