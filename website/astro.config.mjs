@@ -98,6 +98,42 @@ export default defineConfig({
 							"Professional code clone detection for Go. AST-based structural detection with suffix tree algorithms, semantic awareness, and 7 output formats.",
 					},
 				},
+				{
+					tag: "meta",
+					attrs: {
+						property: "og:image",
+						content: "https://art-dupl.lars.software/og/home.png",
+					},
+				},
+				{
+					tag: "meta",
+					attrs: {
+						property: "og:image:width",
+						content: "1200",
+					},
+				},
+				{
+					tag: "meta",
+					attrs: {
+						property: "og:image:height",
+						content: "630",
+					},
+				},
+				{
+					tag: "meta",
+					attrs: {
+						property: "og:image:alt",
+						content:
+							"art-dupl: the headline Find Every Clone. Miss Nothing. above a one-line description of the tool",
+					},
+				},
+				{
+					tag: "meta",
+					attrs: {
+						name: "twitter:image",
+						content: "https://art-dupl.lars.software/og/home.png",
+					},
+				},
 			],
 		}),
 	],
