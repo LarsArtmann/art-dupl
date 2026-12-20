@@ -23,7 +23,7 @@ export const steps: StepCard[] = [
     step: "4",
     title: "Classify & Output",
     desc: "Label clone types, score extractability, filter boilerplate, format output.",
-    code: "7 output formats",
+    code: "8 output formats",
   },
 ];
 
@@ -57,7 +57,7 @@ export const comparisons: ComparisonItem[] = [
     pros: [
       "AST-level suffix tree + hash detection",
       "3 matching modes (semantic, exact, structural)",
-      "7 output formats including SARIF",
+      "8 output formats including SARIF",
       "Generated-code auto-filtering",
       "CI baseline gating + pre-commit hook",
       "Full templ support",
