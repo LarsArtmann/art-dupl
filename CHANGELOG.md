@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Empty-snapshot guard in the docs-freshness gate** (2026-12-20, plan A20b, "guard C" of the empty-snapshot proposal): `scripts/check-docs-freshness.sh` now lists every `docs/status/*.md` that has no H1 or no content line beside stamps, banners and HTML comments, so a snapshot that a session left empty is seen instead of being archived by hand later. It warns by default and fails `--strict`. The script gained `--self-test` (six checks on a throwaway tree), which runs as the flake check `docs-freshness`.
 - **Kubernetes generated files are filtered: marker-less `deepcopy.go` and `types_swagger_doc_generated.go`**
   (2026-12-17, gogenfilter v3.8.0, gogenfilter#104): kubernetes/kubernetes writes both under a license-only
   boilerplate, so they carry no "Code generated" line and polluted every scan (67 such files at `b63bb470`).
@@ -100,6 +101,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CLI framework moved to fang v2** (2026-12-19): the import path is `charm.land/fang/v2` (v2.1.0) and the v1 module is gone from `go.mod`. Help and error output are byte-identical to v1 (nine invocations compared, with and without color); no golden changed. The new process test `TestCLIErrorOutput_Process` pins the unknown-flag message, its stream and the exit code. The `encoding/json` to `json/v2` finding of the same fleet scan stays declined (ADR-0024).
 - **Two Nix linters guard `flake.nix`** (2026-12-19): the flake checks `statix` (anti-patterns) and `deadnix` (unused bindings and arguments, the vet-style pass) run on every `nix flake check`. Both found the file clean on their first run, so the checks pin that state; each was proven to fail on a planted defect.
 - **The two `--json-out` sidecar writers share one helper** (2026-12-19, found by the first `ledger-diff` run): `check` and `stats` each closed the sidecar file and joined the close error in their own two-statement tail. Both now call `writeJSONOutFile` (`cmd/report_paths.go`), which creates the file, hands it to the writer and always closes it; `openJSONOutFile` and `closeJSONOutFile` folded into it. Output and exit codes are unchanged.
+- **A stray BuildFlow probe file is gone from the repository root** (2026-12-19): `buildflow-fsprobe-1646633396`, 2048 bytes written by a filesystem-speed probe that a killed BuildFlow pipeline left behind and an auto-commit swept in on 2026-11-23. It is removed, and `.gitignore` now ignores `/buildflow-fsprobe-*`.
 
 ## [0.10.0] - 2026-11-23
 
