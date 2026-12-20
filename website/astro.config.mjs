@@ -95,7 +95,7 @@ export default defineConfig({
 					attrs: {
 						name: "description",
 						content:
-							"Professional code clone detection for Go. AST-based structural detection with suffix tree algorithms, semantic awareness, and 7 output formats.",
+							"Professional code clone detection for Go. AST-based structural detection with suffix tree algorithms, semantic awareness, and 8 output formats.",
 					},
 				},
 				{
