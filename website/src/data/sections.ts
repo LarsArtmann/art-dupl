@@ -117,4 +117,5 @@ export const outputFormats: OutputFormat[] = [
   { flag: "--simple-json", name: "Simple JSON", desc: "Lightweight with impact scores" },
   { flag: "--sarif", name: "SARIF", desc: "GitHub Advanced Security" },
   { flag: "--plumbing", name: "Plumbing", desc: "Machine-readable file:line format" },
+  { flag: "--lsp", name: "LSP", desc: "Per-file diagnostics for editors" },
 ];

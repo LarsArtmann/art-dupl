@@ -13,8 +13,8 @@ export const features: Feature[] = [
   },
   {
     icon: "output",
-    title: "7 Output Formats",
-    desc: "Text, rich-text, HTML with diffs, JSON, Simple-JSON, SARIF for GitHub Security, and machine-readable plumbing.",
+    title: "8 Output Formats",
+    desc: "Text, rich-text, HTML with diffs, JSON, Simple-JSON, SARIF for GitHub Security, LSP diagnostics for editors, and machine-readable plumbing.",
   },
   {
     icon: "filter",
