@@ -42,15 +42,22 @@ SOURCES=(
 )
 WIDTH=1200
 HEIGHT=630
+# Scratch directories kept in globals: the EXIT traps run after the
+# functions that create them have returned.
+REGEN_TMP=""
+SELF_TEST_ROOT=""
 
 die() {
 	echo "OG IMAGE STALE: $*" >&2
 	exit 1
 }
 
-usage() {
+help_text() {
 	sed -n '2,/^set -euo pipefail$/p' "$0" | sed -e '$d' -e 's/^# \{0,1\}//'
-	echo "usage: $0 [--check|--regen|--self-test]" >&2
+}
+
+usage() {
+	echo "usage: $0 [--check|--regen|--self-test] (try --help)" >&2
 	exit 2
 }
 
@@ -90,22 +97,22 @@ restamp() {
 }
 
 regen() {
-	local chromium_bin="$1" tmp size
+	local chromium_bin="$1" size
 	command -v pnpm >/dev/null || die "pnpm is not on PATH"
 	command -v magick >/dev/null || die "magick is not on PATH (run via nix shell nixpkgs#imagemagick)"
 	command -v chromium >/dev/null || chromium_bin=""
 	[ -n "$chromium_bin" ] || die "chromium is not on PATH (run via: nix shell nixpkgs#chromium -c bash $0 --regen)"
 	[ -d website/node_modules ] || die "website/node_modules is missing (run: pnpm install --frozen-lockfile, in website/)"
 	(cd website && pnpm build > /dev/null)
-	tmp="$(mktemp -d)"
-	trap 'rm -rf "$tmp"' EXIT
-	cp -r website/dist/. "$tmp/"
-	sed -i -E 's#="/#="#g; s#url\(/#url(#g' "$tmp/index.html"
+	REGEN_TMP="$(mktemp -d)"
+	trap 'rm -rf "$REGEN_TMP"' EXIT
+	cp -r website/dist/. "$REGEN_TMP/"
+	sed -i -E 's#="/#="#g; s#url\(/#url(#g' "$REGEN_TMP/index.html"
 	"$chromium_bin" --headless --disable-gpu --no-sandbox --hide-scrollbars \
 		--disable-web-security --allow-file-access-from-files \
 		--force-prefers-reduced-motion \
 		--screenshot="$PWD/$SHOT" --window-size="${WIDTH},${HEIGHT}" \
-		"file://$tmp/index.html" > /dev/null 2>&1
+		"file://$REGEN_TMP/index.html" > /dev/null 2>&1
 	size=$(magick identify -format '%wx%h' "$SHOT")
 	[ "$size" = "${WIDTH}x${HEIGHT}" ] || die "the capture is $size, expected ${WIDTH}x${HEIGHT}"
 	restamp .
@@ -113,9 +120,10 @@ regen() {
 }
 
 self_test() {
-	local root checks=0 failures=0 ok file rc
+	local root checks=0 failures=0 file rc
 	root="$(mktemp -d)"
-	trap 'rm -rf "$root"' EXIT
+	SELF_TEST_ROOT="$root"
+	trap 'rm -rf "$SELF_TEST_ROOT"' EXIT
 	for file in "${SOURCES[@]}"; do
 		mkdir -p "$root/$(dirname "$file")"
 		echo "source $file" > "$root/$file"
@@ -176,6 +184,6 @@ case "${1:---check}" in
 --check) check . ;;
 --regen) regen "$(command -v chromium || true)" ;;
 --self-test) self_test ;;
--h | --help) usage ;;
+-h | --help) help_text ;;
 *) usage ;;
 esac
