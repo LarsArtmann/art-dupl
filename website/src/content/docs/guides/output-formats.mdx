@@ -1,6 +1,6 @@
 ---
 title: Output Formats
-description: Seven output formats for every workflow — terminal, CI/CD, security scanning, and scripting.
+description: Eight output formats for every workflow — terminal, CI/CD, security scanning, and scripting.
 ---
 
 ## Format Overview
@@ -14,6 +14,7 @@ description: Seven output formats for every workflow — terminal, CI/CD, securi
 | Simple JSON | `--simple-json`     | Lightweight JSON with impact scores                   |
 | SARIF       | `--sarif`           | GitHub Advanced Security / CodeQL integration         |
 | Plumbing    | `--plumbing` / `-p` | Machine-readable `file:startLine-endLine` for scripts |
+| LSP         | `--lsp`             | Editor diagnostics (publishDiagnostics JSON)          |
 
 ## Text (Default)
 
@@ -99,6 +100,33 @@ Machine-readable format: `file:startLine-endLine`. Ideal for scripts, editor int
 ```bash
 # Count duplicate files
 art-dupl --plumbing | cut -d: -f1 | sort -u | wc -l
+```
+
+## LSP
+
+`--lsp` emits a JSON array of publishDiagnostics-style payloads — one entry per file, one diagnostic per clone occurrence, ready for editors and IDE integrations.
+
+```bash
+art-dupl --lsp
+```
+
+```json
+[
+  {
+    "uri": "internal/handlers/auth.go",
+    "diagnostics": [
+      {
+        "range": { "start": { "line": 44, "character": 0 }, "end": { "line": 72, "character": 1 } },
+        "severity": 1,
+        "code": "art-dupl/duplicate-code",
+        "source": "art-dupl",
+        "message": "Duplicate code: 40 tokens in 2 instances",
+        "relatedInformation": [ ...sibling occurrences... ],
+        "data": { "group_id": "5e8f50b6f5a83448" }
+      }
+    ]
+  }
+]
 ```
 
 ## All Formats
