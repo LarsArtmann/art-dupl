@@ -363,6 +363,15 @@
               touch $out
             '';
 
+            # Corpus scale script (2026-12-21, plan A9): its hermetic self-test
+            # (argument handling, sha and checkout checks, the run table). The
+            # fetch and run modes need git and Go and run on the host.
+            corpus-scale = pkgs.runCommand "art-dupl-corpus-scale" { } ''
+              cd ${pkgs.lib.cleanSource ./.}
+              bash scripts/corpus-scale.sh --self-test
+              touch $out
+            '';
+
             # actionlint gate (2026-11-24, harvested from the 2026-09-23
             # self-review item 16): 9 hand-edited workflow files had zero
             # local validation; workflow YAML/shellcheck errors now fail the
