@@ -273,3 +273,42 @@ func TestLoadTypeAwareDataWithOptions_BoundsModulesInFlight(t *testing.T) {
 		t.Errorf("peak modules in flight = %d, want %d", got, workers)
 	}
 }
+
+// TestLoadTypeAwareDataWithOptions_CanceledContextMidLoadReturnsCanceled pins
+// the cancellation path of the parallel load: a context cancelled while the
+// modules are loading ends the load with context.Canceled and no result.
+func TestLoadTypeAwareDataWithOptions_CanceledContextMidLoadReturnsCanceled(t *testing.T) {
+	started := make(chan struct{}, 2)
+
+	stubModuleLoad(t, func(ctx context.Context, _ string, _ []string, _ bool, _ TypeAwareData) error {
+		started <- struct{}{}
+		<-ctx.Done()
+
+		return ctx.Err()
+	})
+
+	files := writeTypeLoadModules(t, t.TempDir(), []string{"one", "two"})
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	done := make(chan error, 1)
+
+	go func() {
+		_, err := LoadTypeAwareDataWithOptions(ctx, files, TypeLoadOptions{Workers: 2})
+		done <- err
+	}()
+
+	<-started
+	<-started
+	cancel()
+
+	select {
+	case err := <-done:
+		if !errors.Is(err, context.Canceled) {
+			t.Errorf("error = %v, want context.Canceled", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the load did not end after the context was cancelled")
+	}
+}
