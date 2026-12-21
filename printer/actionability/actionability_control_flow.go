@@ -13,7 +13,7 @@ const cleanupMethodName = "Unlock"
 
 // acquireMethodNames are method names that pair with defer cleanup calls in
 // the Lock + Defer Unlock idiom.
-var acquireMethodNames = []string{ //nolint:gochecknoglobals // static name set
+var acquireMethodNames = []string{ // static name set
 	"Lock", "RLock", "Acquire", "Reserve", "Obtain", "Claim", "Take", "Begin",
 }
 
@@ -118,7 +118,7 @@ func subtreeHasCleanupCall(node *domain.CloneNode) bool {
 
 // cleanupMethodNames are method names that release resources in RAII-style
 // defer patterns (defer x.Unlock(), defer x.Close(), etc.).
-var cleanupMethodNames = []string{ //nolint:gochecknoglobals // static name set
+var cleanupMethodNames = []string{ // static name set
 	cleanupMethodName, "RUnlock",
 	"Close", "Done", "Cancel", "Release", "Finish", "Disconnect", "Free",
 	"Stop", "Shutdown", "Cleanup", "Reset", "Put", "Drop", "Abort", "Teardown",
@@ -256,7 +256,7 @@ func isExprStmtCallExpr(node *domain.CloneNode) bool {
 }
 
 // loggingMethodNames are method names for logging/print functions.
-var loggingMethodNames = []string{ //nolint:gochecknoglobals // static name set
+var loggingMethodNames = []string{ // static name set
 	"Print", "Printf", "Println",
 	"Error", calleeErrorf, "Warn", "Warnf", "Info", "Infof", "Debug", "Debugf",
 	"Fatal", "Fatalf", "Panic", "Panicf",

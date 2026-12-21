@@ -29,7 +29,7 @@ import (
 // collector tail: builtin collectors/plumbing and common scalar conversions.
 // Any other call (strings.Join, processItem, fmt.Fprintf, ...) is real logic
 // and disqualifies the pattern.
-var collectorCallAllowList = map[string]bool{ //nolint:gochecknoglobals // static set
+var collectorCallAllowList = map[string]bool{ // static set
 	"append":  true,
 	"make":    true,
 	"len":     true,
@@ -47,7 +47,7 @@ var collectorCallAllowList = map[string]bool{ //nolint:gochecknoglobals // stati
 
 // clonePackageAllowList holds the package qualifiers whose Clone calls are
 // copy plumbing (`slices.Clone`, `maps.Clone`) in deep-copy collector loops.
-var clonePackageAllowList = map[string]bool{ //nolint:gochecknoglobals // static set
+var clonePackageAllowList = map[string]bool{ // static set
 	"slices": true,
 	"maps":   true,
 }
@@ -303,7 +303,7 @@ func returnsIdentsOnly(n *domain.CloneNode) bool {
 
 // collectorRealLogicTypes are node types that indicate real logic (not
 // element plumbing) inside a collector tail.
-var collectorRealLogicTypes = map[int32]bool{ //nolint:gochecknoglobals // static set
+var collectorRealLogicTypes = map[int32]bool{ // static set
 	golang.CompositeLit:   true,
 	golang.FuncLit:        true,
 	golang.DeferStmt:      true,

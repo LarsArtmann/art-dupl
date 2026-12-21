@@ -17,7 +17,7 @@ type patternEntry struct {
 	pattern PatternLabel
 }
 
-var actionabilityPatternTable = []patternEntry{ //nolint:gochecknoglobals // static table
+var actionabilityPatternTable = []patternEntry{ // static table
 	{isSignatureOnlyMatch, PatternSignatureOnly},
 	{isInterfaceImplementation, PatternInterfaceImpl},
 	{isInterfaceMethodBody, PatternInterfaceMethod},
@@ -79,7 +79,7 @@ func AllActionabilityPatterns() []PatternLabel {
 // the printer reads the source files (the pattern-table checks see node
 // sequences alone). printer.ProcessClones applies them after the table run.
 // Like table labels, they are valid --disable-pattern arguments.
-var shapeLabels = []PatternLabel{ //nolint:gochecknoglobals // static list
+var shapeLabels = []PatternLabel{ // static list
 	PatternTrivialFragment,
 }
 
@@ -87,7 +87,7 @@ var shapeLabels = []PatternLabel{ //nolint:gochecknoglobals // static list
 // second-pass analysis (propertyLabelForReason). They are not in the
 // actionabilityPatternTable because they have no check function — they are
 // assigned AFTER the extractability analysis determines non-actionability.
-var propertyLabels = []PatternLabel{ //nolint:gochecknoglobals // static list
+var propertyLabels = []PatternLabel{ // static list
 	PatternPropertyEngine,
 	PatternPropertyControlFlow,
 	PatternPropertyROI,

@@ -397,7 +397,7 @@ type diffStatMeta struct {
 	value  func(DiffAggregateStats) int
 }
 
-var diffStatTable = map[string]diffStatMeta{ //nolint:gochecknoglobals // static lookup table
+var diffStatTable = map[string]diffStatMeta{ // static lookup table
 	cssClassAdded:    {"+", "Added", func(s DiffAggregateStats) int { return s.TotalAdded }},
 	cssClassRemoved:  {"-", "Removed", func(s DiffAggregateStats) int { return s.TotalRemoved }},
 	cssClassModified: {"~", "Modified", func(s DiffAggregateStats) int { return s.TotalModified }},
@@ -407,7 +407,7 @@ func diffStatPrefix(cssClass string) string {
 	return diffStatTable[cssClass].prefix
 }
 
-var diffStatTypes = []string{ //nolint:gochecknoglobals // static CSS class list
+var diffStatTypes = []string{ // static CSS class list
 	cssClassAdded,
 	cssClassRemoved,
 	cssClassModified,

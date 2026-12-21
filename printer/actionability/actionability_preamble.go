@@ -18,7 +18,7 @@ const maxTestPreambleStatements = 6
 // packages (backuptest/, commandtest/, adttest/, testutil/). Clone preambles
 // from these packages are as inextractable as _test.go preambles: the t
 // receiver is still a *testing.T threaded through from real tests.
-var testContextDirSuffixes = []string{ //nolint:gochecknoglobals // static name set
+var testContextDirSuffixes = []string{ // static name set
 	"test", "testutil", "tests", "testing",
 }
 
@@ -59,7 +59,7 @@ func isTestContextFile(filename string) bool {
 // preambleDisallowedCalls are call names that indicate real test logic rather
 // than setup. If any non-first statement of a candidate preamble calls one of
 // these, the sequence stays actionable.
-var preambleDisallowedCalls = []string{ //nolint:gochecknoglobals // static name set
+var preambleDisallowedCalls = []string{ // static name set
 	// Subtest launching is structure, not setup.
 	"Run",
 	// testing.T failure/logging methods.

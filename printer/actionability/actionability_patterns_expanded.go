@@ -11,7 +11,7 @@ import (
 const calleeErrorf = "Errorf"
 
 // assertionMethodNames are test assertion method names (Ginkgo/Gomega, testify, etc.).
-var assertionMethodNames = []string{ //nolint:gochecknoglobals // static name set
+var assertionMethodNames = []string{ // static name set
 	"Expect", "Assert", "Require", "Should", "Must", "So",
 }
 

@@ -9,7 +9,7 @@ import (
 // inside function and method signatures: parameter/result fields, their
 // lists, and the enclosing FuncType. A clone fragment rooted at one of
 // these is a signature fragment, not code.
-var signatureFragmentRoots = map[int32]bool{ //nolint:gochecknoglobals // static set
+var signatureFragmentRoots = map[int32]bool{ // static set
 	golang.FuncType:  true,
 	golang.Field:     true,
 	golang.FieldList: true,

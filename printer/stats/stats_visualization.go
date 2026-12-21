@@ -97,7 +97,7 @@ func printTopFiles(w io.Writer, fileDuplication map[string]int, topN int) {
 }
 
 // categoryOrder defines a stable display order for clone categories.
-var categoryOrder = []string{ //nolint:gochecknoglobals // stable display order
+var categoryOrder = []string{ // stable display order
 	"function", "method", "handler", "test",
 	"struct", "interface",
 	"loop", "conditional",
@@ -111,7 +111,7 @@ func printCategoryDistribution(w io.Writer, distribution map[string]int) {
 }
 
 // priorityOrder defines a stable display order for priority levels.
-var priorityOrder = []string{"critical", "high", "medium", "low"} //nolint:gochecknoglobals // stable display order
+var priorityOrder = []string{"critical", "high", "medium", "low"} // stable display order
 
 // printPriorityDistribution prints the priority breakdown with percentages.
 func printPriorityDistribution(w io.Writer, distribution map[string]int) {
@@ -119,7 +119,7 @@ func printPriorityDistribution(w io.Writer, distribution map[string]int) {
 }
 
 // severityOrder defines the display order for severity levels.
-var severityOrder = []string{ //nolint:gochecknoglobals // stable display order
+var severityOrder = []string{ // stable display order
 	healthSmall,
 	healthMedium,
 	healthLarge,

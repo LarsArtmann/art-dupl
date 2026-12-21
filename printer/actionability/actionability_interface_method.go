@@ -11,7 +11,7 @@ import (
 // that types frequently implement with trivial delegation bodies. When multiple
 // types implement the same interface with identical short bodies, the duplication
 // is interface-driven boilerplate, not copy-paste.
-var commonInterfaceMethodNames = []string{ //nolint:gochecknoglobals // static name set
+var commonInterfaceMethodNames = []string{ // static name set
 	// fmt.Stringer / fmt.GoStringer
 	"String", "GoString",
 	// fmt.Formatter

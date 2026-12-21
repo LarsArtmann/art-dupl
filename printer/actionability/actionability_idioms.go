@@ -46,7 +46,7 @@ func hasBareIdentDeferCall(node *domain.CloneNode) bool {
 
 // testFrameworkMethodNames are Go testing.T/B methods that are linter-mandated
 // or framework-required and never actionable duplication.
-var testFrameworkMethodNames = []string{ //nolint:gochecknoglobals // static name set
+var testFrameworkMethodNames = []string{ // static name set
 	"Parallel", "Helper", "Cleanup", "Setenv", "Skip", "FailNow", "Logf", "TempDir",
 }
 

@@ -101,7 +101,7 @@ func hasTestingReceiver(sel *domain.CloneNode) bool {
 }
 
 // testingVarNames are common *testing.T variable names.
-var testingVarNames = []string{ //nolint:gochecknoglobals // static name set
+var testingVarNames = []string{ // static name set
 	"t", "tt", "tc", "test", "ts", "tb", "testing", "t0",
 }
 

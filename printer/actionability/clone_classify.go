@@ -11,7 +11,7 @@ import (
 // productionSuggestions maps clone categories to specific refactoring
 // suggestions for production code. Categories not listed here fall back
 // to suggestReviewExtract in getSuggestion.
-var productionSuggestions = map[domain.CloneCategory]string{ //nolint:gochecknoglobals // static lookup table
+var productionSuggestions = map[domain.CloneCategory]string{ // static lookup table
 	domain.CategoryFunction:    suggestExtractUtility,
 	domain.CategoryMethod:      suggestExtractUtility,
 	domain.CategoryStruct:      suggestComposition,
@@ -286,7 +286,7 @@ type patternLabelConfig struct {
 	priority    domain.ClonePriority
 }
 
-var patternLabelConfigs = map[PatternLabel]patternLabelConfig{ //nolint:gochecknoglobals // static pattern label lookup
+var patternLabelConfigs = map[PatternLabel]patternLabelConfig{ // static pattern label lookup
 	PatternTestData: {
 		category:    domain.CategoryTestFixture,
 		setCategory: true,
