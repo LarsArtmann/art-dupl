@@ -311,6 +311,7 @@ func loadModulesSideBySide(
 
 			part := make(TypeAwareData, len(moduleFiles))
 			start := time.Now()
+
 			if err := loadModuleFunc(groupCtx, moduleDir, moduleFiles, opts.EraseHash, part); err != nil {
 				return err
 			}
@@ -322,7 +323,7 @@ func loadModulesSideBySide(
 	}
 
 	if err := group.Wait(); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("loading the type information of %d modules: %w", len(moduleDirs), err)
 	}
 
 	for i, moduleDir := range moduleDirs {

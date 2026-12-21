@@ -39,6 +39,7 @@ func stubModuleLoad(
 
 	previous := loadModuleFunc
 	loadModuleFunc = stub
+
 	t.Cleanup(func() { loadModuleFunc = previous })
 }
 
@@ -54,6 +55,7 @@ func typeOfFirstIdent(pre *PreloadedAST, name string) string {
 
 		if ident, ok := node.(*ast.Ident); ok && ident.Name == name {
 			found = identTypeString(pre.TypeInfo, ident)
+
 			return false
 		}
 
@@ -80,6 +82,7 @@ func TestLoadTypeAwareDataWithOptions_FailingModuleCancelsSiblings(t *testing.T)
 		case "slow":
 			close(siblingStarted)
 			<-ctx.Done()
+
 			siblingOutcome <- ctx.Err()
 
 			return ctx.Err()
@@ -173,7 +176,13 @@ func TestLoadTypeAwareDataWithOptions_ReportsStaySortedWithWorkers(t *testing.T)
 	names := []string{"alpha", "bravo", "charlie"}
 	files := writeTypeLoadModules(t, t.TempDir(), names)
 
-	stubModuleLoad(t, func(ctx context.Context, moduleDir string, files []string, eraseHash bool, result TypeAwareData) error {
+	stubModuleLoad(t, func(
+		ctx context.Context,
+		moduleDir string,
+		files []string,
+		eraseHash bool,
+		result TypeAwareData,
+	) error {
 		position := slices.Index(names, filepath.Base(moduleDir))
 
 		select {
@@ -238,12 +247,14 @@ func TestLoadTypeAwareDataWithOptions_BoundsModulesInFlight(t *testing.T) {
 	files := writeTypeLoadModules(t, t.TempDir(), []string{"m1", "m2", "m3", "m4", "m5", "m6"})
 
 	done := make(chan error, 1)
+
 	go func() {
 		_, err := LoadTypeAwareDataWithOptions(context.Background(), files, TypeLoadOptions{Workers: workers})
 		done <- err
 	}()
 
 	deadline := time.After(10 * time.Second)
+
 	for peak.Load() < workers {
 		select {
 		case <-deadline:
