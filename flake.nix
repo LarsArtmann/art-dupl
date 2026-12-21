@@ -298,6 +298,18 @@
                   touch $out
                 '';
 
+            # fix-rows gate (2026-12-21, plan A21a): scripts/fix-rows.py strikes
+            # table rows with verdicts. Its self-test pins the rules the session
+            # tool of the 2026-11-14 passes lacked: a row number must sit on
+            # exactly one row (it struck the first match and over-struck seven
+            # rows in pass 3), --dry-run writes nothing, and every cell carries
+            # its own strike span, the grammar that survives dprint.
+            fix-rows = pkgs.runCommand "art-dupl-fix-rows" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+              cd ${pkgs.lib.cleanSource ./.}
+              python3 scripts/fix-rows.py --self-test
+              touch $out
+            '';
+
             # ledger-diff gate (2026-12-19, plan A29a): scripts/ledger-diff.sh
             # compares a -t 1 self-scan with the group hashes the self-clean
             # ledger recorded. The --self-test is hermetic: a throwaway fixture
