@@ -17,12 +17,12 @@ on-change`, `debounce_duration: 60s`, `min_commit_interval: 120s`,
 24 daemon commits in 2 h 24 min, for about six logical changes. A change
 that crosses top-level directories arrives as one commit per directory:
 
-| Time     | Commits                                                          |
-| -------- | ---------------------------------------------------------------- |
-| 05:00:54 | `4af76a40` (3 files in `cmd`), `2edb5e75` (2 files in `config`)    |
-| 05:07:18 | `b5dbce43` (4 files in `pkg`), `13ce221b` (3 files in `cmd`)       |
-| 05:16:19 | `daad91c4` (`syntax`), `bcac5b4f` (`pkg`), `ddb93835` (`cmd`)      |
-| 06:53:19 | `6be090cb` (4 documents), `f280283e` (`flake.nix`)                 |
+| Time     | Commits                                                         |
+| -------- | --------------------------------------------------------------- |
+| 05:00:54 | `4af76a40` (3 files in `cmd`), `2edb5e75` (2 files in `config`) |
+| 05:07:18 | `b5dbce43` (4 files in `pkg`), `13ce221b` (3 files in `cmd`)    |
+| 05:16:19 | `daad91c4` (`syntax`), `bcac5b4f` (`pkg`), `ddb93835` (`cmd`)   |
+| 06:53:19 | `6be090cb` (4 documents), `f280283e` (`flake.nix`)              |
 
 Each of the 24 commits was built on its own in a detached worktree
 (`go build ./...`): 23 build, `4af76a40` does not. The command package there
@@ -46,13 +46,13 @@ reads `config.Config.TypeLoadWorkers`; the field is in the next commit.
 
 ## Options weighed
 
-| Option                                                             | Gives                                                  | Costs                                                                  | Verdict (2026-12-21)                                     |
-| ------------------------------------------------------------------ | ------------------------------------------------------ | ---------------------------------------------------------------------- | -------------------------------------------------------- |
-| 1. One commit per verified tree when the build gate is on (upstream) | The gate keeps its promise                             | Gated repositories lose the per-directory split                       | **Recommended**, filed as upstream #362                  |
-| 2. Build each unit before its commit (upstream)                    | The split stays                                        | One build per directory group per batch                                | Named in #362 as the alternative                         |
-| 3. `group_window: 0` on this host                                  | One commit per commit window, today, no code change    | Root-owned file, fleet-wide; I found no per-repository layer           | Owner decision                                           |
-| 4. Run the repository hook in daemon commits                       | The commit-time gate covers daemon commits             | Reverses the 2026-08-19 ruling and the service setting                 | Not proposed; owner decision                             |
-| 5. Guards in this repository (in place)                            | A bad state is caught before a push                    | None                                                                   | In place: `scripts/session-start.sh`, the boundary gate, the push rule below |
+| Option                                                               | Gives                                               | Costs                                                        | Verdict (2026-12-21)                                                         |
+| -------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| 1. One commit per verified tree when the build gate is on (upstream) | The gate keeps its promise                          | Gated repositories lose the per-directory split              | **Recommended**, filed as upstream #362                                      |
+| 2. Build each unit before its commit (upstream)                      | The split stays                                     | One build per directory group per batch                      | Named in #362 as the alternative                                             |
+| 3. `group_window: 0` on this host                                    | One commit per commit window, today, no code change | Root-owned file, fleet-wide; I found no per-repository layer | Owner decision                                                               |
+| 4. Run the repository hook in daemon commits                         | The commit-time gate covers daemon commits          | Reverses the 2026-08-19 ruling and the service setting       | Not proposed; owner decision                                                 |
+| 5. Guards in this repository (in place)                              | A bad state is caught before a push                 | None                                                         | In place: `scripts/session-start.sh`, the boundary gate, the push rule below |
 
 On option 3: `Config.Merge` takes an override only when the value is above
 zero (`pma-daemon/config/load.go:192`), and a search for a per-repository
