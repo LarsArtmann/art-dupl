@@ -67,3 +67,9 @@ Reopen rule (verified 2026-11-23 against `go-compliance.md` and
 `go-dag-app.md`): a NOT-ADOPTED verdict reopens ONLY when that report's
 `## RECONSIDER-WHEN (flip triggers)` section fires. The refresh-triggers list
 above is the rollup of those per-report triggers, not an independent policy.
+
+## Fleet audits
+
+| Date       | Question                                                                                     | Verdict                                                                         | File                                                                               |
+| ---------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| 2026-12-21 | Where does first-party Go code take a filesystem path apart in a way that breaks on Windows? | 18 defect sites in 11 repositories, one TODO row each; nothing changed or filed | [2026-12-21_path-handling-fleet-audit.md](2026-12-21_path-handling-fleet-audit.md) |
