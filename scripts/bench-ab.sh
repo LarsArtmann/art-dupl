@@ -175,12 +175,13 @@ emit_lines() {
 	' "$stem.err" >>"$out/$arm.txt"
 }
 
-# digest_of fingerprints the clone set of one run.
+# digest_of fingerprints the clone set of one run: the number of groups
+# followed by a hash of their group hashes. The count keeps an empty result
+# from reading as agreement.
 digest_of() {
-	local json="$1"
-	{
-		grep -o -E '"hash": *"[0-9a-f]+"' "$json" || true
-	} | sort | sha256sum | cut -c1-16
+	local json="$1" hashes
+	hashes="$(grep -o -E '"hash": *"[0-9a-f]+"' "$json" || true)"
+	printf '%s %s\n' "$(printf '%s\n' "$hashes" | grep -c . || true)" "$(printf '%s\n' "$hashes" | sha256sum | cut -c1-16)"
 }
 
 # median_table compares the two arms without benchstat: the median per
@@ -224,15 +225,19 @@ median_table() {
 	' "$out/before.txt" "$out/after.txt" | sort
 }
 
-# report_digests says whether every run found the same clone set.
+# report_digests says whether every run found the same clone set. No group
+# in every run is reported as what it is: no evidence.
 report_digests() {
-	local digests
-	digests="$(sort -u "$out"/*.digest | tr '\n' ' ')"
+	local distinct count digest
+	distinct="$(sort -u "$out"/*.digest)"
+	read -r count digest <<<"$(printf '%s\n' "$distinct" | head -1)"
 
-	if [[ "$(sort -u "$out"/*.digest | wc -l)" -eq 1 ]]; then
-		log "all runs found the same clone set (digest ${digests% })"
+	if [[ "$(printf '%s\n' "$distinct" | wc -l)" -ne 1 ]]; then
+		log "NOTICE: the runs found different clone sets ($(printf '%s\n' "$distinct" | tr '\n' ';')): a timing difference is then a difference in work"
+	elif [[ "$count" -eq 0 ]]; then
+		log "NOTICE: every run found no clone group at these flags, so the clone-set check proves nothing; a lower threshold makes it meaningful"
 	else
-		log "NOTICE: the runs found different clone sets (digests: ${digests% }): a timing difference is then a difference in work"
+		log "all runs found the same ${count} clone groups (digest ${digest})"
 	fi
 }
 
@@ -420,6 +425,10 @@ EOF
 
 	if [[ "$(sort -u "$out"/*.digest | wc -l)" -ne 1 ]]; then
 		die "self-test: one binary as both arms produced different clone sets"
+	fi
+
+	if [[ "$(cut -d' ' -f1 "$out/before-1.digest")" -eq 0 ]]; then
+		die "self-test: the fixture corpus produced no clone group, so the clone-set check would prove nothing"
 	fi
 
 	if ! grep -q . "$out/summary.txt"; then
