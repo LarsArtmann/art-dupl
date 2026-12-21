@@ -353,7 +353,6 @@ linters:
           - recvcheck
           - contextcheck
           - exhaustive
-          - exhaustruct_v5
       - path: bdd/
         linters:
           - funlen
