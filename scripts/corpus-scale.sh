@@ -31,7 +31,8 @@
 # another commit is refused (exit 3) unless --force is given, which replaces
 # the checkout. CORPUS_URL_TEMPLATE (default https://github.com/%s.git) and
 # CORPUS_MEM_LIMIT (exported as GOMEMLIMIT for each run) adapt the two
-# machine-specific inputs.
+# machine-specific inputs, as does CORPUS_MEM_FLOOR_GIB (default 8): the free
+# memory a run needs before it starts; 0 turns the check off.
 #
 # Start a sweep when the machine is quiet: the meta file records the load and
 # the free memory at the start of each run, and timings taken under load
@@ -39,7 +40,8 @@
 # runs several type checks at once.
 #
 # Exit codes: 0 done, 2 usage error, 3 checkout missing or at another commit,
-# 4 a run failed (the binary's exit code is in the meta file).
+# 4 a run failed (the binary's exit code is in the meta file), 5 not enough
+# free memory for a run.
 
 set -euo pipefail
 
@@ -47,6 +49,7 @@ readonly SCRIPT_NAME="${0##*/}"
 CORPUS_ROOT="${CORPUS_ROOT:-$HOME/.cache/art-dupl-corpus}"
 readonly CORPUS_URL_TEMPLATE="${CORPUS_URL_TEMPLATE:-https://github.com/%s.git}"
 readonly CORPUS_MEM_LIMIT="${CORPUS_MEM_LIMIT:-}"
+readonly CORPUS_MEM_FLOOR_GIB="${CORPUS_MEM_FLOOR_GIB:-8}"
 readonly DEFAULT_SWEEP="1 2 4 8"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 readonly SCRIPT_DIR
@@ -163,6 +166,14 @@ mem_available_kib() {
 	awk '/^MemAvailable:/ { print $2 }' /proc/meminfo 2> /dev/null || echo 0
 }
 
+# mem_floor_ok says whether a run may start with AVAILABLE_KIB free under a
+# floor of FLOOR_GIB GiB. A run that begins near the limit pushes the machine
+# into swap, and the kernel's out-of-memory killer picks its own victim.
+mem_floor_ok() {
+	[[ "$1" =~ ^[0-9]+$ ]] || die 2 "CORPUS_MEM_FLOOR_GIB must be a whole number of GiB, got '$1'"
+	[[ "$1" -eq 0 || "$2" -ge $(($1 * 1048576)) ]]
+}
+
 load1() {
 	cut -d ' ' -f1 /proc/loadavg 2> /dev/null || echo 0
 }
@@ -210,6 +221,11 @@ cmd_run() {
 
 	load_at_start="$(load1)"
 	mem_at_start="$(mem_available_kib)"
+
+	if ! mem_floor_ok "$CORPUS_MEM_FLOOR_GIB" "$mem_at_start"; then
+		die 5 "only $mem_at_start KiB available, a run wants $CORPUS_MEM_FLOOR_GIB GiB free (CORPUS_MEM_FLOOR_GIB; 0 turns the check off)"
+	fi
+
 	start="$(date +%s)"
 
 	echo "run: --type-load-workers $workers on $dir (load $load_at_start, $mem_at_start KiB available)" >&2
@@ -234,6 +250,7 @@ cmd_run() {
 		echo "load1_start=$load_at_start"
 		echo "mem_available_start_kib=$mem_at_start"
 		echo "mem_limit=$CORPUS_MEM_LIMIT"
+		echo "mem_floor_gib=$CORPUS_MEM_FLOOR_GIB"
 		echo "type_load_wall=$(extract_stage_wall "$base.err" type-load)"
 		echo "total_wall=$(extract_stage_wall "$base.err" total)"
 		echo "peak_memory_mib=$(extract_peak_mib "$base.err")"
@@ -458,6 +475,11 @@ self_test() {
 	exits_with 0 "8 is a valid worker count" workers_is_valid 8
 	exits_with 1 "a word is not a worker count" workers_is_valid eight
 	exits_with 1 "a negative number is not a worker count" workers_is_valid -1
+
+	exits_with 0 "8 GiB free passes a floor of 8 GiB" mem_floor_ok 8 8388608
+	exits_with 1 "one KiB less fails a floor of 8 GiB" mem_floor_ok 8 8388607
+	exits_with 0 "a floor of 0 turns the check off" mem_floor_ok 0 1
+	exits_with 2 "a floor that is not a whole number is a usage error (exit 2)" mem_floor_ok eight 8388608
 
 	exits_with 1 "a missing checkout is not verified" verify_checkout "/nonexistent-corpus-$RANDOM" "$full_sha"
 
