@@ -99,7 +99,7 @@ require_repo_and_sha() {
 # checkout_head prints the commit a checkout is at, or nothing when the
 # directory is no git checkout.
 checkout_head() {
-	git -C "$1" rev-parse HEAD 2> /dev/null || true
+	git -C "$1" rev-parse HEAD 2>/dev/null || true
 }
 
 # verify_checkout succeeds only when the checkout exists and is at sha.
@@ -153,7 +153,7 @@ build_binary() {
 
 	mkdir -p "$CORPUS_ROOT/bin"
 
-	if [[ ! -x "$bin" ]] || [[ -n "$(find "$SCRIPT_DIR/.." \( -name '*.go' -o -name go.mod \) -newer "$bin" -not -path '*/.git/*' -not -path '*/website/*' -print -quit 2> /dev/null)" ]]; then
+	if [[ ! -x "$bin" ]] || [[ -n "$(find "$SCRIPT_DIR/.." \( -name '*.go' -o -name go.mod \) -newer "$bin" -not -path '*/.git/*' -not -path '*/website/*' -print -quit 2>/dev/null)" ]]; then
 		echo "building $bin from $SCRIPT_DIR/.." >&2
 		(cd "$SCRIPT_DIR/.." && go build -o "$bin" ./cmd/art-dupl)
 	fi
@@ -163,7 +163,7 @@ build_binary() {
 
 # mem_available_kib prints the memory available at the moment.
 mem_available_kib() {
-	awk '/^MemAvailable:/ { print $2 }' /proc/meminfo 2> /dev/null || echo 0
+	awk '/^MemAvailable:/ { print $2 }' /proc/meminfo 2>/dev/null || echo 0
 }
 
 # mem_floor_ok says whether a run may start with AVAILABLE_KIB free under a
@@ -177,28 +177,28 @@ mem_floor_ok() {
 }
 
 load1() {
-	cut -d ' ' -f1 /proc/loadavg 2> /dev/null || echo 0
+	cut -d ' ' -f1 /proc/loadavg 2>/dev/null || echo 0
 }
 
 # extract_stage_wall prints the wall duration the timing report gives for a
 # stage, such as "2h7m12.887s", or nothing.
 extract_stage_wall() {
-	awk -v stage="$2" '$1 == stage && $3 ~ /^wall/ { print $2; exit }' "$1" 2> /dev/null
+	awk -v stage="$2" '$1 == stage && $3 ~ /^wall/ { print $2; exit }' "$1" 2>/dev/null
 }
 
 extract_peak_mib() {
-	awk '/^ *peak memory:/ { print $3; exit }' "$1" 2> /dev/null
+	awk '/^ *peak memory:/ { print $3; exit }' "$1" 2>/dev/null
 }
 
 # extract_footer prints the report's last summary line.
 extract_footer() {
-	grep -E '^(Found total|Detected) [0-9]+ clone group' "$1" 2> /dev/null | tail -n 1
+	grep -E '^(Found total|Detected) [0-9]+ clone group' "$1" 2>/dev/null | tail -n 1
 }
 
 # result_digest digests the sorted group hashes of a --json-out document, so
 # two runs can be compared without a diff tool.
 result_digest() {
-	grep -o '"hash": *"[0-9a-f]*"' "$1" 2> /dev/null | sort | sha256sum | cut -c1-16
+	grep -o '"hash": *"[0-9a-f]*"' "$1" 2>/dev/null | sort | sha256sum | cut -c1-16
 }
 
 cmd_run() {
@@ -241,7 +241,7 @@ cmd_run() {
 
 	set +e
 	GOMEMLIMIT="$CORPUS_MEM_LIMIT" "$bin" --sort total-tokens --suggest-generics --type-aware --timing \
-		--json-out "$base.json" --type-load-workers "$workers" "$dir" > "$base.out" 2> "$base.err"
+		--json-out "$base.json" --type-load-workers "$workers" "$dir" >"$base.out" 2>"$base.err"
 	exit_code=$?
 	set -e
 
@@ -251,8 +251,8 @@ cmd_run() {
 		echo "workers=$workers"
 		echo "exit=$exit_code"
 		echo "wall_seconds=$((end - start))"
-		echo "started=$(date -d "@$start" --iso-8601=seconds 2> /dev/null || echo "$start")"
-		echo "binary_version=$("$bin" version --short 2> /dev/null || echo unknown)"
+		echo "started=$(date -d "@$start" --iso-8601=seconds 2>/dev/null || echo "$start")"
+		echo "binary_version=$("$bin" version --short 2>/dev/null || echo unknown)"
 		echo "corpus=$repo"
 		echo "corpus_sha=$sha"
 		echo "host=$(hostname)"
@@ -265,7 +265,7 @@ cmd_run() {
 		echo "peak_memory_mib=$(extract_peak_mib "$base.err")"
 		echo "footer=$(extract_footer "$base.out")"
 		echo "result_digest=$(result_digest "$base.json")"
-	} > "$base.meta"
+	} >"$base.meta"
 
 	echo "exit $exit_code in $((end - start)) s; type-load $(extract_stage_wall "$base.err" type-load), peak $(extract_peak_mib "$base.err") MiB" >&2
 	echo "  $(extract_footer "$base.out")"
@@ -289,7 +289,7 @@ cmd_sweep() {
 	done
 
 	if [[ "${#workers_list[@]}" -eq 0 ]]; then
-		read -r -a workers_list <<< "$DEFAULT_SWEEP"
+		read -r -a workers_list <<<"$DEFAULT_SWEEP"
 	fi
 
 	cmd_fetch "$repo" "$sha" "$force"
@@ -302,7 +302,7 @@ cmd_sweep() {
 }
 
 meta_value() {
-	sed -n "s/^$2=//p" "$1" 2> /dev/null | head -n 1
+	sed -n "s/^$2=//p" "$1" 2>/dev/null | head -n 1
 }
 
 # meta_files lists the recorded runs, lowest worker count first.
@@ -420,7 +420,7 @@ write_meta() {
 		echo "load1_start=11"
 		echo "footer=Detected 10 clone groups, 3 shown (7 filtered suppressed)."
 		echo "result_digest=$6"
-	} > "$1"
+	} >"$1"
 }
 
 self_test() {
@@ -446,7 +446,7 @@ self_test() {
 		local code="$1" name="$2"
 		rc=0
 		shift 2
-		"$@" > /dev/null 2>&1 || rc=$?
+		"$@" >/dev/null 2>&1 || rc=$?
 		note "$name" "$((rc == code))"
 	}
 	# same NAME GOT WANT: two strings must be equal.
@@ -463,11 +463,11 @@ self_test() {
 	}
 	# table_says TEXT: the table of the fixture runs must contain TEXT.
 	table_says() {
-		grep -qF -- "$1" <<< "$(collect_table "$fixture")"
+		grep -qF -- "$1" <<<"$(collect_table "$fixture")"
 	}
 
 	rc=0
-	bash "$0" --help > "$tmp_help" 2>&1 || rc=$?
+	bash "$0" --help >"$tmp_help" 2>&1 || rc=$?
 	note "--help exits 0 and prints the usage" "$((rc == 0 && $(grep -c 'corpus-scale.sh fetch <owner/repo> <sha>' "$tmp_help") >= 1))"
 
 	exits_with 2 "an unknown mode is a usage error (exit 2)" bash "$0" --no-such-mode
@@ -508,19 +508,19 @@ self_test() {
 	tmp="$(mktemp -d)"
 	SELF_TEST_TMP="$tmp $tmp_help"
 
-	printf ' crawl 2.872s wall; includes back-pressure\n type-load 2h7m12.887s wall; go/packages type check\n total 2h53m56.144s wall\n peak memory: 485 MiB resident (process high-water mark)\n' > "$tmp/err"
+	printf ' crawl 2.872s wall; includes back-pressure\n type-load 2h7m12.887s wall; go/packages type check\n total 2h53m56.144s wall\n peak memory: 485 MiB resident (process high-water mark)\n' >"$tmp/err"
 
 	same "the type-load duration is read from a timing report" "$(extract_stage_wall "$tmp/err" type-load)" 2h7m12.887s
 	same "the total duration is read from a timing report" "$(extract_stage_wall "$tmp/err" total)" 2h53m56.144s
 	same "a missing stage reads as nothing" "$(extract_stage_wall "$tmp/err" missing)" ""
 	same "the peak memory is read" "$(extract_peak_mib "$tmp/err")" 485
 
-	printf 'Found total 1 clone group. [art-dupl dev]\n' > "$tmp/out"
+	printf 'Found total 1 clone group. [art-dupl dev]\n' >"$tmp/out"
 	same "the report's summary line is read" "$(extract_footer "$tmp/out")" "Found total 1 clone group. [art-dupl dev]"
 
-	printf '{"clone_groups": [{"hash": "bbb"}, {"hash": "aaa"}]}\n' > "$tmp/a.json"
-	printf '{"clone_groups": [{"hash": "aaa"}, {"hash": "bbb"}]}\n' > "$tmp/b.json"
-	printf '{"clone_groups": [{"hash": "aaa"}, {"hash": "ccc"}]}\n' > "$tmp/c.json"
+	printf '{"clone_groups": [{"hash": "bbb"}, {"hash": "aaa"}]}\n' >"$tmp/a.json"
+	printf '{"clone_groups": [{"hash": "aaa"}, {"hash": "bbb"}]}\n' >"$tmp/b.json"
+	printf '{"clone_groups": [{"hash": "aaa"}, {"hash": "ccc"}]}\n' >"$tmp/c.json"
 
 	same "the result digest ignores group order" "$(result_digest "$tmp/a.json")" "$(result_digest "$tmp/b.json")"
 	differs "the result digest changes with a group" "$(result_digest "$tmp/a.json")" "$(result_digest "$tmp/c.json")"
@@ -535,11 +535,11 @@ self_test() {
 
 	got="$(collect_table "$fixture")"
 
-	same "the table has one row per recorded run" "$(grep -c '^| [0-9]' <<< "$got")" 4
+	same "the table has one row per recorded run" "$(grep -c '^| [0-9]' <<<"$got")" 4
 	exits_with 0 "a row carries workers, exit, stage and total seconds, peak memory, load and digest" \
-		grep -q '^| 1 | 0 | 600 | 900 | 1000 | 11 | aaaa |$' <<< "$got"
+		grep -q '^| 1 | 0 | 600 | 900 | 1000 | 11 | aaaa |$' <<<"$got"
 	same "rows are ordered by worker count, not by file name" \
-		"$(grep '^| [0-9]' <<< "$got" | cut -d '|' -f2 | tr -d ' ' | paste -sd, -)" "1,2,4,12"
+		"$(grep '^| [0-9]' <<<"$got" | cut -d '|' -f2 | tr -d ' ' | paste -sd, -)" "1,2,4,12"
 	exits_with 0 "equal digests read as identical" table_says "result across 4 runs: identical"
 
 	write_meta "$fixture/w12.meta" 12 40 340 3000 bbbb

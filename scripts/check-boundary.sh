@@ -91,7 +91,7 @@ self_test() {
 
 	note_result() {
 		checks=$((checks + 1))
-		if (( "$2" )); then
+		if (("$2")); then
 			echo "ok: $1"
 		else
 			echo "FAILED: $1"
@@ -120,7 +120,7 @@ self_test() {
 	note_result "preflight prints nothing on a quiet machine" "$good"
 
 	rc=0
-	bash "$0" --no-such-mode > /dev/null 2>&1 || rc=$?
+	bash "$0" --no-such-mode >/dev/null 2>&1 || rc=$?
 	note_result "an unknown argument is a usage error" "$((rc == 2))"
 
 	rc=0
@@ -207,7 +207,7 @@ lint_cleanup() {
 	rm -f "$lint_log"
 }
 trap lint_cleanup EXIT
-if ! buildflow -s golangci-lint --fail-on warning > "$lint_log" 2>&1; then
+if ! buildflow -s golangci-lint --fail-on warning >"$lint_log" 2>&1; then
 	echo "BOUNDARY GATE FAILED (golangci-lint via buildflow)" >&2
 	echo "note: re-run with: buildflow -s golangci-lint --fail-on warning --format finding" >&2
 	echo "note: the last 40 lines of buildflow's output follow" >&2

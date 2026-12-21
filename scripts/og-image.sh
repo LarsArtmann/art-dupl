@@ -93,7 +93,7 @@ check() {
 # restamp ROOT: write the current sources hash into ROOT's stamp.
 restamp() {
 	local root="$1"
-	echo "$(sources_hash "$root")  (sha256 over the sources listed in scripts/og-image.sh)" > "$root/$STAMP"
+	echo "$(sources_hash "$root")  (sha256 over the sources listed in scripts/og-image.sh)" >"$root/$STAMP"
 }
 
 regen() {
@@ -103,7 +103,7 @@ regen() {
 	command -v chromium >/dev/null || chromium_bin=""
 	[ -n "$chromium_bin" ] || die "chromium is not on PATH (run via: nix shell nixpkgs#chromium -c bash $0 --regen)"
 	[ -d website/node_modules ] || die "website/node_modules is missing (run: pnpm install --frozen-lockfile, in website/)"
-	(cd website && pnpm build > /dev/null)
+	(cd website && pnpm build >/dev/null)
 	REGEN_TMP="$(mktemp -d)"
 	trap 'rm -rf "$REGEN_TMP"' EXIT
 	cp -r website/dist/. "$REGEN_TMP/"
@@ -112,7 +112,7 @@ regen() {
 		--disable-web-security --allow-file-access-from-files \
 		--force-prefers-reduced-motion \
 		--screenshot="$PWD/$SHOT" --window-size="${WIDTH},${HEIGHT}" \
-		"file://$REGEN_TMP/index.html" > /dev/null 2>&1
+		"file://$REGEN_TMP/index.html" >/dev/null 2>&1
 	size=$(magick identify -format '%wx%h' "$SHOT")
 	[ "$size" = "${WIDTH}x${HEIGHT}" ] || die "the capture is $size, expected ${WIDTH}x${HEIGHT}"
 	restamp .
@@ -126,10 +126,10 @@ self_test() {
 	trap 'rm -rf "$SELF_TEST_ROOT"' EXIT
 	for file in "${SOURCES[@]}"; do
 		mkdir -p "$root/$(dirname "$file")"
-		echo "source $file" > "$root/$file"
+		echo "source $file" >"$root/$file"
 	done
 	mkdir -p "$root/$(dirname "$SHOT")"
-	: > "$root/$SHOT"
+	: >"$root/$SHOT"
 	restamp "$root"
 
 	note() {
@@ -146,19 +146,19 @@ self_test() {
 	must_fail() {
 		local name="$1"
 		rc=0
-		(check "$root") > /dev/null 2>&1 || rc=$?
+		(check "$root") >/dev/null 2>&1 || rc=$?
 		note "$name" "$((rc == 1))"
 	}
 
 	rc=0
-	(check "$root") > /dev/null 2>&1 || rc=$?
+	(check "$root") >/dev/null 2>&1 || rc=$?
 	note "a matching stamp passes" "$((rc == 0))"
 
-	echo "one more line" >> "$root/website/src/components/HeroSection.astro"
+	echo "one more line" >>"$root/website/src/components/HeroSection.astro"
 	must_fail "an edited source fails"
 	restamp "$root"
 	rc=0
-	(check "$root") > /dev/null 2>&1 || rc=$?
+	(check "$root") >/dev/null 2>&1 || rc=$?
 	note "a restamp passes" "$((rc == 0))"
 
 	mv "$root/website/src/data/config.ts" "$root/config.ts.aside"
@@ -170,7 +170,7 @@ self_test() {
 	mv "$root/stamp.aside" "$root/$STAMP"
 
 	rc=0
-	bash "$0" --no-such-mode > /dev/null 2>&1 || rc=$?
+	bash "$0" --no-such-mode >/dev/null 2>&1 || rc=$?
 	note "an unknown mode is a usage error" "$((rc == 2))"
 
 	if ((failures > 0)); then

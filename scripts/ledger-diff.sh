@@ -75,7 +75,8 @@ done
 
 # group_lines turns a scan document into one "hash<TAB>where" line per group,
 # paths relative to the given root.
-group_lines=$(cat <<'PY'
+group_lines=$(
+	cat <<'PY'
 import json
 import os
 import sys
@@ -247,7 +248,7 @@ EOF
 
 	# holds asserts a phrase in the output of the last run.
 	holds() {
-		if ! grep -F -- "$2" <<<"$out" > /dev/null; then
+		if ! grep -F -- "$2" <<<"$out" >/dev/null; then
 			bail "$1: the output lacks \"$2\""
 		fi
 		passed "$1"

@@ -72,7 +72,7 @@ snapshot_guard() {
 				continue
 			fi
 			has_content=1
-		done < "$file"
+		done <"$file"
 		if ((!has_h1)); then
 			echo "EMPTY $file: no H1"
 			empty=$((empty + 1))
@@ -88,10 +88,10 @@ self_test() {
 	tmp="$(mktemp -d)"
 	trap 'rm -rf "$tmp"' EXIT
 	mkdir -p "$tmp/docs/status" "$tmp/docs/none"
-	: > "$tmp/docs/status/2026-12-20_empty.md"
-	printf '**Last Updated:** 2026-12-20\n' > "$tmp/docs/status/2026-12-20_stamp.md"
-	printf '# Good snapshot\nReal content line.\n' > "$tmp/docs/status/2026-12-20_good.md"
-	printf '# Skeleton\n**Last Updated:** 2026-12-20\n<!-- filler\nstill filler -->\n' > "$tmp/docs/status/2026-12-20_boilerplate.md"
+	: >"$tmp/docs/status/2026-12-20_empty.md"
+	printf '**Last Updated:** 2026-12-20\n' >"$tmp/docs/status/2026-12-20_stamp.md"
+	printf '# Good snapshot\nReal content line.\n' >"$tmp/docs/status/2026-12-20_good.md"
+	printf '# Skeleton\n**Last Updated:** 2026-12-20\n<!-- filler\nstill filler -->\n' >"$tmp/docs/status/2026-12-20_boilerplate.md"
 	local checks=0 failures=0 guard_out ok
 	check() {
 		local name="$1" good="$2"
@@ -103,7 +103,7 @@ self_test() {
 			failures=$((failures + 1))
 		fi
 	}
-	snapshot_guard "$tmp/docs/status" > "$tmp/guard.out"
+	snapshot_guard "$tmp/docs/status" >"$tmp/guard.out"
 	guard_out="$(<"$tmp/guard.out")"
 	ok=0
 	grep -qF "2026-12-20_empty.md: no H1" <<<"$guard_out" && ok=1
@@ -120,7 +120,7 @@ self_test() {
 	ok=0
 	((empty == 3)) && ok=1
 	check "empty counter" "$ok"
-	snapshot_guard "$tmp/docs/none" > /dev/null
+	snapshot_guard "$tmp/docs/none" >/dev/null
 	ok=0
 	((empty == 0)) && ok=1
 	check "empty directory" "$ok"
@@ -133,8 +133,8 @@ self_test() {
 }
 
 case "${1:-}" in
-	--strict) strict=1 ;;
-	--self-test) self_test ;;
+--strict) strict=1 ;;
+--self-test) self_test ;;
 esac
 
 head_date="$(git log -1 --format=%cd --date=short)"
