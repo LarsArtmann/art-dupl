@@ -39,3 +39,10 @@ skip_steps:
   # Reversible one-liner pending owner Q1 (upstream exclusion mechanism or
   # policy migration). Ledger: AGENTS.md recurrence #17/#18.
   - go-auto-upgrade
+
+# Findings the gate accepts as reviewed decisions (2026-12-21). The file holds
+# exact finding IDs (the file-size-check rows accepted while the oversized
+# files are split) and whole-rule accepts with their reasons in AGENTS.md
+# "Findings baseline". Curate it with `buildflow baseline add|remove` and
+# `buildflow baseline list`; a missing or corrupt file suppresses nothing.
+baseline: .buildflow-baseline.json
