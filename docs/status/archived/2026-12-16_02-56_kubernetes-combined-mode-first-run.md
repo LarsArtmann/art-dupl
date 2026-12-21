@@ -30,6 +30,8 @@ Build gotchas hit (both self-inflicted, ~3 min wasted): `go build .` at repo roo
 
 ## Stage timing (verbatim from `--timing` stderr)
 
+<!-- check-rows:ledger -->
+
 | Stage         | Time                                                         | Note (from the report itself)                      |
 | ------------- | ------------------------------------------------------------ | -------------------------------------------------- |
 | crawl         | 2.872s                                                       | wall; includes back-pressure while feeding parsers |
@@ -50,6 +52,8 @@ type-load + search + print ≈ 3h55m > 2h54m total: print ran under search via b
 - **231 shown groups carry `generics:` hints**; several largest families carry the `already instantiates shared generics — further extraction may be over-engineering` veto (DRA pools/allocator).
 - Shown-group member paths: staging 713, pkg 497, test 180, cmd 46, plugin 23, hack 5, third_party 2 (awk bucket of `run.log`).
 - Top groups (block order = `--sort total-tokens` desc; `N` = instance count):
+
+<!-- check-rows:ledger -->
 
 | N | First member (rel. to repo root)                                                                       | Generics hint                                           |
 | - | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |

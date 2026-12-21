@@ -35,6 +35,8 @@
 
 ## a) FULLY DONE
 
+<!-- check-rows:ledger -->
+
 | #   | Item                                                                                                                                                                                              | Evidence                                                                                                                                                                                                                    |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | a-1 | **Panic fixed**: packageless `.go` files no longer crash `--type-aware`/combined mode. `loadModuleTypeAware` now skips `ast.File` values with `Pos()==NoPos` (`pkg.Fset.File(NoPos)` returns nil) | `syntax/golang/typeinfo.go:224-237`; mechanism: go-appkit's doc-comment-only files (`flightrecorder/doc.go`, `health/doc.go`, `otel/doc.go`, `scripts/_consumer-snippets/appshell.go` candidates) parse to `Package==NoPos` |

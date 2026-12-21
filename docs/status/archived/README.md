@@ -117,6 +117,8 @@ per-item verdicts with evidence) is committed at
 
 Two directories, two jobs — do NOT merge them:
 
+<!-- check-rows:ledger -->
+
 | Directory                              | Holds                                                                                                                                    | Example                                                      |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `docs/archive/`                        | Superseded **design documents and proposals** (not dated status)                                                                         | `MIGRATION_TO_NIX_FLAKES_PROPOSAL.md`, `BDD_TESTS_REVIEW.md` |
@@ -126,3 +128,25 @@ Two directories, two jobs — do NOT merge them:
 The naming is an unfortunate near-collision (`archive` vs `archived`) kept
 because both directories are established and linked from other files; the
 distinction above is what matters, not the rename.
+
+## Row-gate state (2026-12-21, plan A21b)
+
+`docs-gates rows --strict` flags a table with no struck or routed row, and
+`docs-gates rows --bare` a data row outside a ledger-marked table. Both were
+run over every markdown file here on 2026-12-21 (601 files). A table that is a
+record rather than a work list (a timing table, a list of changed files, a
+work table whose open items were routed through the report's numbered items)
+carries `<!-- check-rows:ledger -->` above its header.
+
+<!-- check-rows:ledger -->
+
+| Group                                        | Files | Strict findings before → after | Bare rows before → after | Decision (2026-12-21)                                             |
+| -------------------------------------------- | ----- | ------------------------------ | ------------------------ | ----------------------------------------------------------------- |
+| The waves archived 2026-11-15 and 2026-12-18 | 7     | 14 → 0                         | 125 → 0                  | Leveled: 14 record tables marked as ledgers                       |
+| The index files (manifests and this README)  | 5     | 6 → 0                          | 288 → 0                  | Leveled: 6 list tables marked as ledgers                          |
+| `legacy-undated/`                            | 10    | 40                             | 280                      | Out of scope: archived as clutter relief, not item-reviewed       |
+| Reports archived before 2026-11              | 302   | 1,613, plus 121 incomplete     | 11,422                   | Never in the row's scope; an owner decision whether to level them |
+
+The owner was not present when the two decisions were made; revisit them on
+the owner's word. The open question is the `TODO_LIST.md` row "Level the row
+gates over the reports archived before 2026-11".
