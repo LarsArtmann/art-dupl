@@ -86,6 +86,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Chore
 
+- **One linter fewer, and no dead reference in the lint configuration** (2026-12-21, plan A27b): `gochecknoglobals` is disabled. In three months none of its findings was wanted: 49 suppression directives protected deliberate package-level tables, defaults and test seams, and those directives are now plain comments carrying their reasons. Three directives for a linter that is not enabled and one exclusion entry that matched nothing are removed, so the lint-config audit reports nothing. 103 linters remain enabled with 0 findings.
 - **The Go version pin in `go.mod` is `go 1.27.1` again** (2026-12-15): a dependency sweep had rewritten it to
   `go 1.27`, against the pin policy, and `TestGoModPinsPatchVersion` stayed red for 16 days.
 - **The templ generator is pinned inside the module graph** (`tools.go`, build tag `tools`): the nix build now
