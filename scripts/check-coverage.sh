@@ -25,9 +25,9 @@ run_coverage() {
 	echo "# date: $(date -u +%Y-%m-%dT%H:%M:%SZ) — $(go version | cut -d' ' -f3)"
 	echo "# test-only packages (cmd/art-dupl, examples, internal/testhelpers, internal/testutil) are excluded"
 	echo "#"
-	local pkgs
-	pkgs=$(go list ./... | grep -vE "/(cmd/art-dupl|examples|internal/testhelpers|internal/testutil)$")
-	go test -cover ${pkgs} -coverprofile=/tmp/artdupl-cover.out
+	local -a pkgs
+	mapfile -t pkgs < <(go list ./... | grep -vE "/(cmd/art-dupl|examples|internal/testhelpers|internal/testutil)$")
+	go test -cover "${pkgs[@]}" -coverprofile=/tmp/artdupl-cover.out
 	echo "#"
 	echo -n "# total: "
 	go tool cover -func=/tmp/artdupl-cover.out | tail -1

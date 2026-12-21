@@ -54,7 +54,7 @@ run_mode() {
 	for i in $(seq 1 "$runs"); do
 		"${runner[@]}" \
 			--timing --quiet -t 15 "$fixture_abs" \
-			>/dev/null 2>/tmp/art-dupl-bench-$i.err
+			>/dev/null 2>"/tmp/art-dupl-bench-$i.err"
 
 		echo "--- run $i done ---" >&2
 	done
@@ -65,7 +65,7 @@ run_mode() {
 		echo '```'
 		for i in $(seq 1 "$runs"); do
 			echo "run $i:"
-			sed 's/^/  /' /tmp/art-dupl-bench-$i.err
+			sed 's/^/  /' "/tmp/art-dupl-bench-$i.err"
 		done
 		echo '```'
 		echo

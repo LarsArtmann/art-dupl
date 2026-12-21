@@ -186,8 +186,11 @@ extract_stage_wall() {
 	awk -v stage="$2" '$1 == stage && $3 ~ /^wall/ { print $2; exit }' "$1" 2>/dev/null
 }
 
-extract_peak_mib() {
-	awk '/^ *peak memory:/ { print $3; exit }' "$1" 2>/dev/null
+# extract_peak prints the report's peak memory with its unit, for example
+# "9.3 GiB": the report rounds to the unit it chooses, so a bare number would
+# read as MiB whatever the report said.
+extract_peak() {
+	awk '/^ *peak memory:/ { print $3 " " $4; exit }' "$1" 2>/dev/null
 }
 
 # extract_footer prints the report's last summary line.
@@ -262,12 +265,12 @@ cmd_run() {
 		echo "mem_floor_gib=$CORPUS_MEM_FLOOR_GIB"
 		echo "type_load_wall=$(extract_stage_wall "$base.err" type-load)"
 		echo "total_wall=$(extract_stage_wall "$base.err" total)"
-		echo "peak_memory_mib=$(extract_peak_mib "$base.err")"
+		echo "peak_memory=$(extract_peak "$base.err")"
 		echo "footer=$(extract_footer "$base.out")"
 		echo "result_digest=$(result_digest "$base.json")"
 	} >"$base.meta"
 
-	echo "exit $exit_code in $((end - start)) s; type-load $(extract_stage_wall "$base.err" type-load), peak $(extract_peak_mib "$base.err") MiB" >&2
+	echo "exit $exit_code in $((end - start)) s; type-load $(extract_stage_wall "$base.err" type-load), peak $(extract_peak "$base.err")" >&2
 	echo "  $(extract_footer "$base.out")"
 
 	[[ "$exit_code" -eq 0 ]] || die 4 "the run exited $exit_code; output kept in $base.out and $base.err"
@@ -359,10 +362,10 @@ format_seconds() {
 # collect_table prints one row per recorded run and whether every run
 # produced the same result. One return value says whether any run exists.
 collect_table() {
-	local out="$1" meta digest first_digest="" verdict="identical" count=0
+	local out="$1" meta digest first_digest="" verdict="identical" count=0 peak
 
-	printf '%s\n' "| workers | exit | type-load s | total s | peak MiB | load at start | result |" \
-		"| ------- | ---- | ----------- | ------- | -------- | ------------- | ------ |"
+	printf '%s\n' "| workers | exit | type-load s | total s | peak resident | load at start | result |" \
+		"| ------- | ---- | ----------- | ------- | ------------- | ------------- | ------ |"
 
 	while IFS= read -r meta; do
 		[[ -n "$meta" ]] || continue
@@ -378,12 +381,20 @@ collect_table() {
 		fi
 
 		count=$((count + 1))
+		peak="$(meta_value "$meta" peak_memory)"
+
+		# A meta file written before the unit was kept has no peak_memory line;
+		# the run's own report beside it still carries the value and the unit.
+		if [[ -z "$peak" ]]; then
+			peak="$(extract_peak "${meta%.meta}.err")"
+		fi
+
 		printf '| %s | %s | %s | %s | %s | %s | %s |\n' \
 			"$(meta_value "$meta" workers)" \
 			"$(meta_value "$meta" exit)" \
 			"$(format_seconds "$(meta_value "$meta" type_load_wall)")" \
 			"$(format_seconds "$(meta_value "$meta" total_wall)")" \
-			"$(meta_value "$meta" peak_memory_mib)" \
+			"$peak" \
 			"$(meta_value "$meta" load1_start)" \
 			"$digest"
 	done < <(meta_files "$out")
@@ -416,7 +427,7 @@ write_meta() {
 		echo "exit=0"
 		echo "type_load_wall=$3s"
 		echo "total_wall=$4s"
-		echo "peak_memory_mib=$5"
+		echo "peak_memory=$5"
 		echo "load1_start=11"
 		echo "footer=Detected 10 clone groups, 3 shown (7 filtered suppressed)."
 		echo "result_digest=$6"
@@ -513,7 +524,10 @@ self_test() {
 	same "the type-load duration is read from a timing report" "$(extract_stage_wall "$tmp/err" type-load)" 2h7m12.887s
 	same "the total duration is read from a timing report" "$(extract_stage_wall "$tmp/err" total)" 2h53m56.144s
 	same "a missing stage reads as nothing" "$(extract_stage_wall "$tmp/err" missing)" ""
-	same "the peak memory is read" "$(extract_peak_mib "$tmp/err")" 485
+	same "the peak memory is read with its unit" "$(extract_peak "$tmp/err")" "485 MiB"
+
+	printf ' total 1s wall\n peak memory: 9.3 GiB resident (process high-water mark)\n' >"$tmp/err"
+	same "a peak reported in GiB keeps that unit" "$(extract_peak "$tmp/err")" "9.3 GiB"
 
 	printf 'Found total 1 clone group. [art-dupl dev]\n' >"$tmp/out"
 	same "the report's summary line is read" "$(extract_footer "$tmp/out")" "Found total 1 clone group. [art-dupl dev]"
@@ -528,24 +542,24 @@ self_test() {
 	fixture="$tmp/runs/fixture@12345678"
 	mkdir -p "$fixture"
 
-	write_meta "$fixture/w1.meta" 1 600 900 1000 aaaa
-	write_meta "$fixture/w12.meta" 12 40 340 3000 aaaa
-	write_meta "$fixture/w4.meta" 4 150 450 1800 aaaa
-	write_meta "$fixture/w2.meta" 2 300 640 1400 aaaa
+	write_meta "$fixture/w1.meta" 1 600 900 "1000 MiB" aaaa
+	write_meta "$fixture/w12.meta" 12 40 340 "3000 MiB" aaaa
+	write_meta "$fixture/w4.meta" 4 150 450 "1800 MiB" aaaa
+	write_meta "$fixture/w2.meta" 2 300 640 "1400 MiB" aaaa
 
 	got="$(collect_table "$fixture")"
 
 	same "the table has one row per recorded run" "$(grep -c '^| [0-9]' <<<"$got")" 4
 	exits_with 0 "a row carries workers, exit, stage and total seconds, peak memory, load and digest" \
-		grep -q '^| 1 | 0 | 600 | 900 | 1000 | 11 | aaaa |$' <<<"$got"
+		grep -q '^| 1 | 0 | 600 | 900 | 1000 MiB | 11 | aaaa |$' <<<"$got"
 	same "rows are ordered by worker count, not by file name" \
 		"$(grep '^| [0-9]' <<<"$got" | cut -d '|' -f2 | tr -d ' ' | paste -sd, -)" "1,2,4,12"
 	exits_with 0 "equal digests read as identical" table_says "result across 4 runs: identical"
 
-	write_meta "$fixture/w12.meta" 12 40 340 3000 bbbb
+	write_meta "$fixture/w12.meta" 12 40 340 "3000 MiB" bbbb
 	exits_with 0 "one differing digest reads as DIFFERENT" table_says "result across 4 runs: DIFFERENT"
 
-	write_meta "$fixture/w12.meta" 12 40 340 3000 ""
+	write_meta "$fixture/w12.meta" 12 40 340 "3000 MiB" ""
 	exits_with 0 "a run without a result digest reads as INCOMPLETE" table_says "INCOMPLETE"
 
 	exits_with 1 "a directory without runs says so and exits 1" collect_table "$tmp/runs/empty"
