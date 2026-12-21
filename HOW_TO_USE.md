@@ -406,6 +406,19 @@ mode, which has lower memory overhead and is easier to profile.
 > **Note:** Ukkonen's suffix tree construction is inherently sequential and cannot
 > be parallelized. Only the search phase benefits from `--search-workers`.
 
+**A third level, `--type-load-workers`:** only `--type-aware`, `--suggest-generics` and the combined
+mode load type information, and they load it module by module (one `go.mod` root at a time).
+By default the modules load one after another. With `--type-load-workers 4`, four modules are
+typed at once:
+
+```bash
+art-dupl --type-aware --type-load-workers 4 ./monorepo
+```
+
+The result is the same as with one worker; only the time changes. Several type checks run at
+once, so memory use rises with the number of workers. On a tree with a single module the flag
+has no effect.
+
 ### Exit Codes
 
 | Code | Meaning                                                                         |

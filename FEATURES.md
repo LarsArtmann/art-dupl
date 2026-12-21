@@ -184,7 +184,7 @@
 
 | Feature                      | Status           | Description                                                                                                                                                                                                                                                                      |
 | ---------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Styled Help Output**       | FULLY_FUNCTIONAL | Rich, themed help text via the Fang framework (v2, `charm.land/fang/v2`)                                                                                                                                        |
+| **Styled Help Output**       | FULLY_FUNCTIONAL | Rich, themed help text via the Fang framework (v2, `charm.land/fang/v2`)                                                                                                                                                                                                         |
 | **Shell Completion**         | FULLY_FUNCTIONAL | bash, zsh, fish, PowerShell with `--no-descriptions` option                                                                                                                                                                                                                      |
 | **Man Page Generation**      | FULLY_FUNCTIONAL | `art-dupl man` generates manual pages                                                                                                                                                                                                                                            |
 | **Version Information**      | FULLY_FUNCTIONAL | Version, commit, build date; `version --json`, `version --short`; plain `version` warns on stderr when multiple art-dupl copies are reachable in PATH (marks the running copy and the copy shell resolution picks — symlink-deduped, each labeled with its own reported version) |
@@ -211,6 +211,7 @@
 | **Color Control**            | FULLY_FUNCTIONAL | `--no-color` disables colored output                                                                                                                                                                                                                                             |
 | **Type-Aware Mode**          | FULLY_FUNCTIONAL | `--type-aware` encodes variable types into hashes via `go/types` (see Semantic)                                                                                                                                                                                                  |
 | **Parallel Search**          | FULLY_FUNCTIONAL | `--search-workers N` parallelizes suffix tree search (0/1=sequential, >1=N workers)                                                                                                                                                                                              |
+| **Parallel Type Load**       | FULLY_FUNCTIONAL | `--type-load-workers N` loads the type information of up to N modules at once (0/1=one at a time, >1=N at once); default 1                                                                                                                                                       |
 | **Version Subcommand**       | FULLY_FUNCTIONAL | `art-dupl version` prints the resolved version, commit and build date (ldflags, else `debug.ReadBuildInfo`); `--json` as a document, `--short` the version only                                                                                                                  |
 
 ---
@@ -219,7 +220,7 @@
 
 | Feature                      | Status           | Description                                                                          |
 | ---------------------------- | ---------------- | ------------------------------------------------------------------------------------ |
-| **Command-Line Flags**       | FULLY_FUNCTIONAL | 58 flags for full control                                                            |
+| **Command-Line Flags**       | FULLY_FUNCTIONAL | 59 flags for full control                                                            |
 | **JSON Configuration Files** | FULLY_FUNCTIONAL | `--config` / `-c` flag, JSON-tagged Config struct                                    |
 | **Configuration Merging**    | FULLY_FUNCTIONAL | CLI flags override file config, file overrides defaults                              |
 | **Threshold Control**        | FULLY_FUNCTIONAL | Adjustable minimum duplicated statement count (default: 5)                           |
@@ -388,6 +389,7 @@ art-dupl --include-pattern "gen/*" --exclude-pattern "mock_*"
 ```bash
 art-dupl --workers 8           # 8 parallel parsing workers
 art-dupl --search-workers 4    # 4 parallel search workers
+art-dupl --type-aware --type-load-workers 4    # type up to 4 modules at once
 art-dupl --incremental         # AST caching
 art-dupl --cache-dir /tmp/cache
 art-dupl --clear-cache
