@@ -428,6 +428,9 @@ self_test() {
 	SELF_TEST_TMP="$tmp_help"
 	trap 'rm -rf "$SELF_TEST_TMP"' EXIT
 
+	# A failing check is recorded, never fatal: the run must reach its report.
+	set +e
+
 	bash "$0" --help > "$tmp_help" 2>&1
 	note_result "--help exits 0 and prints the usage" "$?"
 
@@ -540,6 +543,8 @@ self_test() {
 
 	rm -rf "$tmp" "$tmp_help"
 
+	set -e
+
 	if [[ "$FAILED" -eq 0 ]]; then
 		echo "corpus-scale self-test passed ($CHECKS checks)"
 	else
@@ -548,24 +553,39 @@ self_test() {
 	fi
 }
 
-case "${1:-}" in
-fetch | run | sweep | collect)
-	mode="$1"
+# usage_error prints the usage and one line naming what is missing.
+usage_error() {
+	usage_line
+	echo "$SCRIPT_NAME: $*" >&2
+	exit 2
+}
+
+mode="${1:-}"
+
+if [[ $# -gt 0 ]]; then
 	shift
+fi
+
+case "$mode" in
+fetch | collect)
+	[[ $# -ge 2 ]] || usage_error "$mode needs <owner/repo> <sha>"
 	"cmd_$mode" "$@"
-	exit $?
+	;;
+run)
+	[[ $# -ge 3 ]] || usage_error "run needs <owner/repo> <sha> <workers>"
+	cmd_run "$@"
+	;;
+sweep)
+	[[ $# -ge 2 ]] || usage_error "sweep needs <owner/repo> <sha>"
+	cmd_sweep "$@"
 	;;
 --self-test)
 	self_test
-	exit $?
 	;;
 -h | --help)
 	help_text
-	exit 0
 	;;
 *)
-	usage_line
-	echo "$SCRIPT_NAME: unknown argument or missing arguments: $*" >&2
-	exit 2
+	usage_error "unknown argument or missing arguments: $*"
 	;;
 esac
