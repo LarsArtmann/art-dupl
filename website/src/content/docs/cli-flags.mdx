@@ -67,6 +67,7 @@ description: Complete reference for all art-dupl command-line flags.
 | `--max-cache-entries` |       | `0`     | Max cached AST files to keep (`0` = unlimited)          |
 | `--memory-cache-entries` |    | `512`   | AST node slices kept in the in-memory cache layer (requires `--incremental`) |
 | `--search-workers`    |       | `0`     | Concurrent suffix-tree search workers (`0`/`1` = sequential, `>1` = parallel) |
+| `--type-load-workers` |       | `1`     | Modules whose type information loads at once (`0`/`1` = one at a time, `>1` = that many at once) |
 
 ## Debugging Flags
 
