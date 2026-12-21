@@ -301,6 +301,7 @@ func TestLoadTypeAwareDataWithOptions_CanceledContextMidLoadReturnsCanceled(t *t
 
 	<-started
 	<-started
+
 	cancel()
 
 	select {
