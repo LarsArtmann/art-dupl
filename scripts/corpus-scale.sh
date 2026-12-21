@@ -44,7 +44,7 @@
 set -euo pipefail
 
 readonly SCRIPT_NAME="${0##*/}"
-readonly CORPUS_ROOT="${CORPUS_ROOT:-$HOME/.cache/art-dupl-corpus}"
+CORPUS_ROOT="${CORPUS_ROOT:-$HOME/.cache/art-dupl-corpus}"
 readonly CORPUS_URL_TEMPLATE="${CORPUS_URL_TEMPLATE:-https://github.com/%s.git}"
 readonly CORPUS_MEM_LIMIT="${CORPUS_MEM_LIMIT:-}"
 readonly DEFAULT_SWEEP="1 2 4 8"
@@ -112,7 +112,7 @@ cmd_fetch() {
 
 	require_repo_and_sha "$repo" "$sha"
 	dir="$(checkout_dir "$repo")"
-	url="$(printf "$CORPUS_URL_TEMPLATE" "$repo")"
+	url="${CORPUS_URL_TEMPLATE/\%s/$repo}"
 
 	if [[ -z "$force" ]] && verify_checkout "$dir" "$sha"; then
 		echo "present and verified: $dir"
@@ -174,7 +174,7 @@ extract_stage_wall() {
 }
 
 extract_peak_mib() {
-	awk '/^peak memory:/ { print $3; exit }' "$1" 2> /dev/null
+	awk '/^ *peak memory:/ { print $3; exit }' "$1" 2> /dev/null
 }
 
 # extract_footer prints the report's last summary line.
@@ -333,7 +333,7 @@ format_seconds() {
 # collect_table prints one row per recorded run and whether every run
 # produced the same result. One return value says whether any run exists.
 collect_table() {
-	local out="$1" meta digest first_digest="" verdict="identical" rows=0
+	local out="$1" meta digest first_digest="" verdict="identical" count=0
 
 	printf '%s\n' "| workers | exit | type-load s | total s | peak MiB | load at start | result |" \
 		"| ------- | ---- | ----------- | ------- | -------- | ------------- | ------ |"
@@ -351,7 +351,7 @@ collect_table() {
 			verdict="DIFFERENT"
 		fi
 
-		rows=$((rows + 1))
+		count=$((count + 1))
 		printf '| %s | %s | %s | %s | %s | %s | %s |\n' \
 			"$(meta_value "$meta" workers)" \
 			"$(meta_value "$meta" exit)" \
@@ -362,12 +362,12 @@ collect_table() {
 			"$digest"
 	done < <(meta_files "$out")
 
-	if [[ "$rows" -eq 0 ]]; then
+	if [[ "$count" -eq 0 ]]; then
 		echo "no recorded runs in $out"
 		return 1
 	fi
 
-	echo "result across $rows runs: $verdict"
+	echo "result across $count runs: $verdict"
 }
 
 cmd_collect() {
@@ -531,11 +531,11 @@ self_test() {
 	note_result "equal digests read as identical" "$?"
 
 	write_meta "$fixture/w12.meta" 12 40 340 3000 bbbb
-	grep -q 'result across 4 runs: DIFFERENT' "$(collect_table "$fixture")"
+	grep -q 'result across 4 runs: DIFFERENT' <<< "$(collect_table "$fixture")"
 	note_result "one differing digest reads as DIFFERENT" "$?"
 
 	write_meta "$fixture/w12.meta" 12 40 340 3000 ""
-	grep -q 'INCOMPLETE' "$(collect_table "$fixture")"
+	grep -q 'INCOMPLETE' <<< "$(collect_table "$fixture")"
 	note_result "a run without a result digest reads as INCOMPLETE" "$?"
 
 	expect_exit 1 collect_table "$tmp/runs/empty"
