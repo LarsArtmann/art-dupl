@@ -44,7 +44,6 @@ linters:
     - funlen
     - ginkgolinter
     - gocheckcompilerdirectives
-    - gochecknoglobals
     - gochecknoinits
     - gochecksumtype
     - gocognit
@@ -346,7 +345,6 @@ linters:
           - wrapcheck
           - unparam
           - unused
-          - gochecknoglobals
           - mnd
           - varnamelen
           - goconst
@@ -373,7 +371,6 @@ linters:
           - nestif
           - wrapcheck
           - depguard
-          - gochecknoglobals
           - mnd
           - varnamelen
       - path: examples/
