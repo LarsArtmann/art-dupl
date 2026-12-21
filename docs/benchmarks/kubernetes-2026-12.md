@@ -1,0 +1,131 @@
+# Kubernetes at scale: type-load workers (2026-12-21)
+
+Plan A9 of the 2026-12-17 master plan. Question: what does `--type-load-workers
+N` buy on the largest tree of the corpus, and is the result the same for every
+N? Related issues: art-dupl#16 (sequential module loads) and art-dupl#20 (a
+scale corpus).
+
+## Setup
+
+| Item     | Value                                                                                              |
+| -------- | -------------------------------------------------------------------------------------------------- |
+| Host     | `evo-x2`, AMD Ryzen AI MAX+ 395, 32 CPUs, 123 GiB RAM                                               |
+| Machine  | calm: 1-minute load 8.6 to 11.9 at the start of each run, 28 to 32 GiB available                   |
+| Tree     | `kubernetes/kubernetes` at `b63bb470f728d1215ebf2aa9c11c91ca3cdcd210` (2026-12-09), 9,603 Go files |
+| Modules  | 40 with their own `go.mod`; 6,133 of 9,603 files typed (the rest are `_test.go` files or built for another platform) |
+| Binary   | `v0.10.1-0.20261221150712-f90b9f6e91dd-f90b9f6`, built from a frozen worktree at `f90b9f6e`        |
+| Flags    | `--sort total-tokens --suggest-generics --type-aware --timing --json-out <file> --type-load-workers N` |
+| Script   | `scripts/corpus-scale.sh` (`fetch`, `run`, `sweep`, `collect`); runs are sequential by design       |
+| Caches   | AST cache warm from the run of 2026-12-16; Go build cache trimmed at 02:57 that day (see finding 4) |
+
+## Sweep
+
+| Workers | Exit | Type-load | Total   | Peak resident | Load at start | Result digest        |
+| ------- | ---- | --------- | ------- | ------------- | ------------- | -------------------- |
+| 1       | 0    | 16m07s    | 57m10s  | 9.3 GiB       | 10.06         | `45cce95e709167c3`   |
+| 2       | 0    | 5m44s     | 46m47s  | 9.3 GiB       | 11.87         | `45cce95e709167c3`   |
+| 4       | 0    | 4m46s     | 42m53s  | 9.0 GiB       | 9.89          | `45cce95e709167c3`   |
+| 8       | 0    | 4m44s     | 42m49s  | 8.8 GiB       | 8.63          | `45cce95e709167c3`   |
+
+The runs started at 18:27, 19:24, 20:11 and 20:54 and ended at 21:37. The
+digest is a SHA-256 over the sorted group hashes of the JSON document, so an
+identical digest means an identical set of groups. Every run printed:
+
+`Detected 2016 clone groups, 657 shown (340 non-actionable, 1019 filtered suppressed).`
+
+**The one-worker row is not final.** It contains a warm-up (finding 4); a
+repeat on a calm machine is queued and replaces the row when it has run.
+
+## Stages
+
+Wall times as the `--timing` report prints them; phases overlap, so they do
+not add up to the total.
+
+| Stage     | 1 worker  | 2 workers | 4 workers | 8 workers |
+| --------- | --------- | --------- | --------- | --------- |
+| crawl     | 1.0s      | 1.0s      | 1.8s      | 1.4s      |
+| parse     | active time summed over workers, 15.4s at 8 workers                 |
+| type-load | 16m07s    | 5m44s     | 4m46s     | 4m44s     |
+| search    | 58m17s    | 58m58s    | 53m28s    | 53m53s    |
+| print     | 2.5s      | 2.8s      | 2.0s      | 2.5s      |
+| total     | 57m10s    | 46m47s    | 42m53s    | 42m49s    |
+
+## Per module
+
+Typed files out of requested, and the load time. Ten of the 40 modules are
+listed; the rows are the report's own.
+
+| Module                        | Typed / requested | 1 worker | 8 workers |
+| ----------------------------- | ----------------- | -------- | --------- |
+| root                          | 3,270 / 5,299     | 10m11s   | 4m44s     |
+| staging `apiserver`           | 738 / 1,169       | 45s      | 1m58s     |
+| staging `kubectl`             | 254 / 427         | 34s      | 1m24s     |
+| staging `client-go`           | 277 / 441         | 19s      | 1m22s     |
+| staging `api`                 | 200 / 209         | 16s      | 1m20s     |
+| staging `apiextensions-apiserver` | 127 / 206     | 19s      | 1m18s     |
+| staging `cloud-provider`      | 73 / 88           | 17s      | 1m07s     |
+| `dynamic-resource-allocation` | 84 / 131          | 26s      | 1m04s     |
+| staging `apimachinery`         | 309 / 506         | 14s      | 1m00s     |
+| `component-base`              | 122 / 187         | n/a      | 54s       |
+| 30 more modules               |                   |          |           |
+
+## Findings
+
+1. **The second worker is the big one.** Type loading falls from 16m07s to
+   5m44s with two workers; four and eight add 58 seconds and two more.
+2. **The root module is the floor.** It is 63 percent of the one-worker type
+   load and the whole of it at eight workers: one module's load is sequential,
+   and 5,299 requested files take 4m44s.
+3. **The staging modules get slower with more workers.** `apiserver` takes
+   45s alone and 1m58s beside seven other loads: eight loads compete for the
+   same CPUs.
+4. **The one-worker run paid a build-cache warm-up.** Its root module took
+   10m11s; every later run took 4m44s for the same module. The Go build cache
+   had been trimmed at 02:57 that morning, and the first run recompiled part
+   of what the trimming removed. About 5.5 minutes of the 16 are warm-up; the
+   repeat will give the clean number.
+5. **More workers do not shorten the search.** The `search` row is 53 to 59
+   minutes in every run and overlaps the other phases; the run's total is 43
+   minutes at eight workers, against 57 at one.
+6. **Peak memory does not depend on N**: 8.8 to 9.3 GiB resident.
+7. **The result does not depend on N**: one digest in four runs.
+
+For comparison, the first load of this tree on this host (2026-12-16, one
+worker, cold Go build cache) took 2h07m of type loading in a 2h54m run. The
+cold build cache was most of that; the parallel loader (art-dupl#16) and the
+warm cache are the rest.
+
+## What to do with it
+
+- Two to four workers are enough for a tree of this shape; eight costs
+  contention in the small modules for two seconds.
+- The next gains are not in more workers: the root module's own load (a
+  type-load cache, `docs/planning/2026-12-21_type-load-cache-design.md`) and
+  the search phase.
+
+## Evidence
+
+Under `~/.cache/art-dupl-corpus/runs/kubernetes@b63bb470/`: `w{1,2,4,8}.out`
+(the report), `.err` (the timing report), `.json` (the JSON document) and
+`.meta` (start, load, memory, digest). The sweep log and the watcher's load
+samples are under `~/.cache/art-dupl-a9/` (`sweep.log`, `load.log`,
+`watchdog.log`).
+
+## Method notes
+
+- **Calm-machine gate.** The sweep waited two hours for five samples, a minute
+  apart, with a 1-minute load under 28 and at least 28 GiB free. The machine
+  had been at load 70 to 125 for most of the afternoon.
+- **Memory watchdog.** A watcher would have stopped a run below 6 GiB
+  available. It never fired during the sweep; the lowest it saw, 5.2 GiB, was
+  in the afternoon before the sweep started.
+- **Two faults of the tooling, both fixed.** `collect` printed the peak memory
+  as MiB whatever the report said (it said 9.3 GiB); the script keeps the unit
+  now, and its self-test grew from 42 to 43 checks. The watcher declared the
+  corpus root read-only and then tried to pass it to the sweep as an
+  assignment; bash refused the assignment and the sweep ran under the
+  script's default root, which is why the evidence is under
+  `art-dupl-corpus` and not under `art-dupl-k8s`.
+- **Not done in this sweep:** a run with the build cache emptied (finding 4
+  rests on one warm-up and the trimmed-cache timestamp), and the one-worker
+  repeat.
