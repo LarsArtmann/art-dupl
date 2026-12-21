@@ -102,7 +102,7 @@ func (rt *runTiming) finish(ctx context.Context, w io.Writer) {
 
 // timingStageOrder is the fixed presentation order of stage rows; stages not
 // present in the snapshot are skipped.
-var timingStageOrder = []string{ //nolint:gochecknoglobals // static presentation table
+var timingStageOrder = []string{ // static presentation table
 	job.StageCrawl,
 	job.StageParse,
 	job.StageSerialize,
@@ -117,7 +117,7 @@ var timingStageOrder = []string{ //nolint:gochecknoglobals // static presentatio
 
 // timingStageNotes explains what each row measures so the numbers cannot be
 // misread (active time vs wall time, overlap).
-var timingStageNotes = map[string]string{ //nolint:gochecknoglobals // static presentation table
+var timingStageNotes = map[string]string{ // static presentation table
 	job.StageCrawl:      "wall; includes back-pressure while feeding parsers",
 	job.StageParse:      "active, summed across workers",
 	job.StageSerialize:  "active",

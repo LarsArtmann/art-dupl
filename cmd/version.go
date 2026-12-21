@@ -10,9 +10,9 @@ import (
 
 // Version information - can be overridden during build.
 var (
-	Version = "dev"     //nolint:gochecknoglobals // Build-time variables meant to be overridden
-	Commit  = "unknown" //nolint:gochecknoglobals
-	Date    = "unknown" //nolint:gochecknoglobals
+	Version = "dev"     // Build-time variables meant to be overridden
+	Commit  = "unknown"
+	Date    = "unknown"
 )
 
 // buildInfo carries the ldflags values merged with debug.ReadBuildInfo

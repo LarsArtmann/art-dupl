@@ -594,11 +594,11 @@ func TestRunAllModes_OutputIsDeterministic(t *testing.T) {
 // runClockPattern matches the RFC3339 timestamps reports fill with the run's
 // own clock: the JSON "timestamp", the CSV "Timestamp" and the SARIF
 // "startTimeUtc"/"endTimeUtc" fields.
-var runClockPattern = regexp.MustCompile(`\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})`) //nolint:gochecknoglobals // compiled pattern
+var runClockPattern = regexp.MustCompile(`\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})`) // compiled pattern
 
 // analysisDurationPattern matches the CSV "Analysis Time" row, whose rounded
 // duration flips between "0s" and "1s" with scheduling noise.
-var analysisDurationPattern = regexp.MustCompile(`(?m)^(Analysis Time,).*$`) //nolint:gochecknoglobals // compiled pattern
+var analysisDurationPattern = regexp.MustCompile(`(?m)^(Analysis Time,).*$`) // compiled pattern
 
 // stripRunClock removes the bytes a report fills with the run's own clock;
 // they are the only bytes allowed to differ between two identical runs.
