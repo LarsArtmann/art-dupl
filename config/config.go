@@ -158,6 +158,11 @@ type Config struct {
 	// 0 or 1 = sequential (default), >1 = parallel DFS with N workers.
 	SearchWorkers int `json:"searchWorkers,omitempty"`
 
+	// TypeLoadWorkers is how many modules load their type information at once
+	// in --type-aware and --suggest-generics runs.
+	// 0 or 1 = one module at a time (the default), 2 or more = that many at once.
+	TypeLoadWorkers int `json:"typeLoadWorkers,omitempty"`
+
 	// DiffMode enables diff visualization for HTML output.
 	// When enabled, duplicate occurrences are shown with visual diff highlighting.
 	DiffMode DiffMode `json:"diffMode,omitzero"`
@@ -303,6 +308,7 @@ func DefaultConfig() *Config {
 		DetectionMode:           DetectionModeSemantic,
 		Workers:                 0,
 		SearchWorkers:           0,
+		TypeLoadWorkers:         1,
 		DiffMode:                DiffModeDisabled,
 		RichText:                false,
 		SuppressTestLow:         false,

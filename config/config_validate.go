@@ -27,6 +27,7 @@ func ValidateConfig(cfg *Config) error {
 		func() error { return validateOnly(cfg.Only) },
 		func() error { return validateNonNegative("workers", cfg.Workers) },
 		func() error { return validateNonNegative("search-workers", cfg.SearchWorkers) },
+		func() error { return validateNonNegative("type-load-workers", cfg.TypeLoadWorkers) },
 		func() error { return validateNonNegative("min-lines", cfg.MinLines) },
 		func() error { return validateNonNegative("min-tokens", cfg.MinTokens) },
 		func() error { return validateNonNegative("suggest-generics-min-lines", cfg.SuggestGenericsMinLines) },
