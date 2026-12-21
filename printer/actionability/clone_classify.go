@@ -55,6 +55,18 @@ const (
 	suggestBuilderCallback   = "Builder/callback chain — intentional fluent API design"
 )
 
+// The four property-engine labels carry a reason, not advice: the clone is
+// suppressed because a computable property of it failed, and the sentence
+// restates that property. Until 2026-12-21 they had no entry in
+// patternLabelConfigs, so a suppressed group printed the category's
+// extraction advice as its reason line (299 of 340 groups on kubernetes).
+const (
+	propertyReasonControlFlow   = "Returns early from the enclosing function: a helper cannot return, break or continue on the caller's behalf"
+	propertyReasonROI           = "Extraction would save little: the clone is small, or one call expression is most of it"
+	propertyReasonParameterized = "The instances differ only in literal values that are domain data: the variation is intentional"
+	propertyReasonGeneral       = "The extractability analysis found nothing harmful to remove"
+)
+
 func ClassifyClone(input domain.ClassificationInput) domain.CloneClassification {
 	isMarkup := strings.HasSuffix(input.Filename, ".templ") && !input.GoSnippet
 
@@ -372,12 +384,25 @@ var patternLabelConfigs = map[PatternLabel]patternLabelConfig{ // static pattern
 		suggestion: "guard clause (if cond { return }) — boilerplate control flow",
 		priority:   domain.PriorityLow,
 	},
+	PatternPropertyControlFlow: {
+		suggestion: propertyReasonControlFlow,
+	},
+	PatternPropertyROI: {
+		suggestion: propertyReasonROI,
+	},
+	PatternPropertyParameterizable: {
+		suggestion: propertyReasonParameterized,
+	},
+	PatternPropertyEngine: {
+		suggestion: propertyReasonGeneral,
+	},
 }
 
 // ApplyPatternLabel adjusts clone classification based on the AST-detected
 // non-actionable pattern. This upgrades the category and suggestion to
 // reflect the specific reason the clone is non-actionable, rather than
-// relying solely on the first node's type.
+// relying solely on the first node's type. An entry that names no priority
+// leaves the clone's priority as it was.
 func ApplyPatternLabel(cls domain.CloneClassification, label PatternLabel) domain.CloneClassification {
 	cfg, ok := patternLabelConfigs[label]
 	if !ok {
@@ -389,7 +414,10 @@ func ApplyPatternLabel(cls domain.CloneClassification, label PatternLabel) domai
 	}
 
 	cls.Suggestion = cfg.suggestion
-	cls.Priority = cfg.priority
+
+	if cfg.priority != "" {
+		cls.Priority = cfg.priority
+	}
 
 	return cls
 }

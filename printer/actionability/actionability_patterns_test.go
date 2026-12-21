@@ -310,12 +310,65 @@ func TestEvaluateActionabilityWithLabel(t *testing.T) {
 
 func TestApplyPatternLabel(t *testing.T) {
 	tests := []struct {
-		name         string
-		input        domain.CloneClassification
-		label        PatternLabel
-		wantCategory domain.CloneCategory
-		wantPriority domain.ClonePriority
+		name           string
+		input          domain.CloneClassification
+		label          PatternLabel
+		wantCategory   domain.CloneCategory
+		wantPriority   domain.ClonePriority
+		wantSuggestion string
 	}{
+		{
+			name: "property control-flow label states its reason and keeps category and priority",
+			input: domain.CloneClassification{
+				Category:   domain.CategoryConditional,
+				Priority:   domain.PriorityMedium,
+				Suggestion: suggestStrategy,
+			},
+			label: PatternPropertyControlFlow,
+
+			wantCategory:   domain.CategoryConditional,
+			wantPriority:   domain.PriorityMedium,
+			wantSuggestion: propertyReasonControlFlow,
+		},
+		{
+			name: "property roi label states its reason and keeps category and priority",
+			input: domain.CloneClassification{
+				Category:   domain.CategoryCall,
+				Priority:   domain.PriorityMedium,
+				Suggestion: suggestSharedTestUtility,
+			},
+			label: PatternPropertyROI,
+
+			wantCategory:   domain.CategoryCall,
+			wantPriority:   domain.PriorityMedium,
+			wantSuggestion: propertyReasonROI,
+		},
+		{
+			name: "property parameterizable label states its reason and keeps category and priority",
+			input: domain.CloneClassification{
+				Category:   domain.CategoryAssignment,
+				Priority:   domain.PriorityHigh,
+				Suggestion: suggestAssignment,
+			},
+			label: PatternPropertyParameterizable,
+
+			wantCategory:   domain.CategoryAssignment,
+			wantPriority:   domain.PriorityHigh,
+			wantSuggestion: propertyReasonParameterized,
+		},
+		{
+			name: "property engine label states its reason and keeps category and priority",
+			input: domain.CloneClassification{
+				Category:   domain.CategoryAssignment,
+				Priority:   domain.PriorityHigh,
+				Suggestion: suggestAssignment,
+			},
+			label: PatternPropertyEngine,
+
+			wantCategory:   domain.CategoryAssignment,
+			wantPriority:   domain.PriorityHigh,
+			wantSuggestion: propertyReasonGeneral,
+		},
 		{
 			name:         "testdata label upgrades to test-fixture category",
 			input:        domain.CloneClassification{Category: domain.CategoryFunction},
@@ -338,22 +391,31 @@ func TestApplyPatternLabel(t *testing.T) {
 			wantPriority: domain.PriorityLow,
 		},
 		{
-			name:         "data-dominated keeps category but lowers priority",
-			input:        domain.CloneClassification{Category: domain.CategoryFunction, Priority: domain.PriorityHigh},
+			name: "data-dominated keeps category but lowers priority",
+			input: domain.CloneClassification{
+				Category: domain.CategoryFunction,
+				Priority: domain.PriorityHigh,
+			},
 			label:        PatternDataDominated,
 			wantCategory: domain.CategoryFunction,
 			wantPriority: domain.PriorityLow,
 		},
 		{
-			name:         "bool accumulator initializer lowers priority",
-			input:        domain.CloneClassification{Category: domain.CategoryFunction, Priority: domain.PriorityHigh},
+			name: "bool accumulator initializer lowers priority",
+			input: domain.CloneClassification{
+				Category: domain.CategoryFunction,
+				Priority: domain.PriorityHigh,
+			},
 			label:        PatternBoolAccumulatorInitializer,
 			wantCategory: domain.CategoryFunction,
 			wantPriority: domain.PriorityLow,
 		},
 		{
-			name:         "no label keeps original classification",
-			input:        domain.CloneClassification{Category: domain.CategoryFunction, Priority: domain.PriorityHigh},
+			name: "no label keeps original classification",
+			input: domain.CloneClassification{
+				Category: domain.CategoryFunction,
+				Priority: domain.PriorityHigh,
+			},
 			label:        PatternNone,
 			wantCategory: domain.CategoryFunction,
 			wantPriority: domain.PriorityHigh,
@@ -369,6 +431,14 @@ func TestApplyPatternLabel(t *testing.T) {
 
 			if result.Priority != tc.wantPriority {
 				t.Errorf("priority = %q, want %q", result.Priority, tc.wantPriority)
+			}
+
+			if tc.wantSuggestion != "" && result.Suggestion != tc.wantSuggestion {
+				t.Errorf(
+					"suggestion = %q, want the property's reason %q",
+					result.Suggestion,
+					tc.wantSuggestion,
+				)
 			}
 		})
 	}
@@ -525,7 +595,14 @@ func mustDataDominatedSequence() []*domain.CloneNode {
 		{
 			BaseType: golang.CompositeLit,
 			Filename: "config_test.go",
-			Children: mustKeyValueExprFields("Name", "Reason", "Severity", "Version", "Category", "Action"),
+			Children: mustKeyValueExprFields(
+				"Name",
+				"Reason",
+				"Severity",
+				"Version",
+				"Category",
+				"Action",
+			),
 		},
 	}
 }
