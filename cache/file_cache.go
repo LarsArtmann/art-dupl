@@ -24,16 +24,9 @@
 package cache
 
 import (
-	"bytes"
-	"crypto/sha256"
-	"encoding/gob"
-	"encoding/hex"
 	"fmt"
 	"os"
 	"path/filepath"
-	"sort"
-	"strconv"
-	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -45,37 +38,6 @@ import (
 const (
 	// DefaultCacheDir is the default directory name for the cache.
 	DefaultCacheDir = ".cache/art-dupl"
-
-	// CacheVersion is incremented when cache format changes.
-	// v2 → v3: KeyWithParams changed the cache key format (now includes
-	// detection mode, maxChildren, and typeAwareTag), orphaning all v2 entries.
-	// v3 → v4: nested-statement token emission changed the serialized node
-	// stream (composite statements now additionally emit nested block
-	// statements as individual tokens), so v3 entries would reproduce the old
-	// masked token stream and stale detection results.
-	// v4 → v5: expression-aware templ detection changed the serialized stream
-	// for .templ files (embedded Go expressions now emit child tokens,
-	// else branches are structured, declaration names hash the declared name
-	// only, CSS declarations are statement composites). v4 entries would
-	// reproduce the old expression-blind streams for templ files.
-	// v5 → v6: identTypeString now resolves aliases via types.Unalias, so
-	// type-aware ('ta') hashes and suggest-generics ('sg') VarType strings
-	// changed for alias-using files; IndexExpr/IndexListExpr nodes of generic
-	// instantiations now carry the instantiation marker hash and instantiated
-	// type on VarType (types.Info.Instances wiring). v5 entries would replay
-	// alias-spelled type strings and pre-fix hashes.
-	// v6 → v7: templ constant attribute values now participate in the node
-	// type hash (markup identity: differing class/id/href values no longer
-	// match; semantic mode sorts class-list tokens). v6 entries would replay
-	// the old value-blind attribute hashes for .templ files.
-	// v7 → v8: static markup text now participates in the node type hash as a
-	// TextContent node (markup identity, issue #14: `<span>Active</span>` no
-	// longer matches `<span>Inactive</span>`; semantic mode collapses
-	// whitespace runs). v7 entries would replay the text-blind streams.
-	// v8 → v9: constant CSS property VALUES now participate in the node type
-	// hash (markup identity: `color: red` no longer matches `color: blue`).
-	// v8 entries would replay the value-blind CSS property hashes.
-	CacheVersion = 9
 
 	// Directory permissions.
 	cacheDirPerms = 0o750
@@ -94,15 +56,6 @@ type FileCache struct {
 	cacheDir string
 	metadata Metadata
 	mem      *lru
-}
-
-// Metadata contains cache metadata.
-type Metadata struct {
-	Version   int       `json:"version"`
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
-	HitCount  int64     `json:"hitCount"`  // Accessed atomically
-	MissCount int64     `json:"missCount"` // Accessed atomically
 }
 
 // Stats returns cache statistics.
@@ -150,15 +103,6 @@ func NewFileCacheWithMemoryEntries(cacheDir string, memoryEntries int) *FileCach
 	fc.loadMetadata()
 
 	return fc
-}
-
-// newMetadata creates a new Metadata with current timestamps.
-func newMetadata() Metadata {
-	return Metadata{
-		Version:   CacheVersion,
-		CreatedAt: time.Now(),
-		UpdatedAt: time.Now(),
-	}
 }
 
 // withCachePath runs fn while holding the read lock and passing it the
@@ -363,222 +307,4 @@ func (fc *FileCache) Stats() Stats {
 	}
 
 	return stats
-}
-
-// Prune removes the oldest cache entries using hysteresis to avoid sorting on
-// every call. Pruning is triggered when the cache exceeds 110% of maxEntries
-// (high water mark) and evicts down to 90% of maxEntries (low water mark).
-// This amortizes the O(n log n) sort cost across many cache misses instead of
-// paying it on every miss.
-//
-// Entries are evicted by modification time (oldest first). Evicted entries are
-// also removed from the in-memory LRU.
-//
-// If maxEntries <= 0, no pruning occurs.
-func (fc *FileCache) Prune(maxEntries int) (int, error) {
-	if maxEntries <= 0 {
-		return 0, nil
-	}
-
-	fc.mu.Lock()
-	defer fc.mu.Unlock()
-
-	filesDir := filepath.Join(fc.cacheDir, "files")
-
-	entries, err := os.ReadDir(filesDir)
-	if err != nil {
-		return 0, nil // Directory might not exist yet
-	}
-
-	// Hysteresis: only prune when entries exceed 110% of maxEntries.
-	// This avoids the O(n log n) sort on every cache miss.
-	highWater := maxEntries + maxEntries/10
-	if len(entries) <= highWater {
-		return 0, nil
-	}
-
-	// Evict down to 90% of maxEntries (low water mark).
-	lowWater := max(maxEntries-maxEntries/10, 0)
-
-	type entryInfo struct {
-		name    string
-		modTime time.Time
-	}
-
-	infos := make([]entryInfo, 0, len(entries))
-	for _, entry := range entries {
-		info, err := entry.Info()
-		if err != nil {
-			continue
-		}
-
-		infos = append(infos, entryInfo{name: entry.Name(), modTime: info.ModTime()})
-	}
-
-	sort.Slice(infos, func(i, j int) bool {
-		return infos[i].modTime.Before(infos[j].modTime)
-	})
-
-	evicted := 0
-
-	for i := range len(infos) - lowWater {
-		path := filepath.Join(filesDir, infos[i].name)
-
-		if err := os.Remove(path); err == nil {
-			// Strip the ".gob" suffix to recover the content hash for LRU eviction.
-			hash := strings.TrimSuffix(infos[i].name, ".gob")
-			fc.mem.remove(hash)
-
-			evicted++
-		}
-	}
-
-	return evicted, nil
-}
-
-// cachePath returns the full path for a cache entry.
-func (fc *FileCache) cachePath(contentHash string) string {
-	return filepath.Join(fc.cacheDir, "files", contentHash+".gob")
-}
-
-// serialize converts nodes to bytes using gob encoding.
-func (fc *FileCache) serialize(nodes []*syntax.Node) ([]byte, error) {
-	// Create a wrapper that includes version info
-	wrapper := &cacheEntry{
-		Version: CacheVersion,
-		Nodes:   nodes,
-	}
-
-	var buf bytes.Buffer
-
-	enc := gob.NewEncoder(&buf)
-
-	err := enc.Encode(wrapper)
-	if err != nil {
-		return nil, fmt.Errorf("failed to serialize %d nodes: %w", len(nodes), err)
-	}
-
-	return buf.Bytes(), nil
-}
-
-// deserialize converts bytes back to nodes.
-func (fc *FileCache) deserialize(data []byte) ([]*syntax.Node, error) {
-	buf := bytes.NewBuffer(data)
-	dec := gob.NewDecoder(buf)
-
-	var wrapper cacheEntry
-
-	err := dec.Decode(&wrapper)
-	if err != nil {
-		return nil, fmt.Errorf(
-			"failed to deserialize nodes (dataSize=%d bytes): %w",
-			len(data),
-			err,
-		)
-	}
-
-	// Check version compatibility
-	if wrapper.Version != CacheVersion {
-		return nil, errors.NewValidationError(
-			fmt.Sprintf("cache version mismatch: got %d, want %d", wrapper.Version, CacheVersion),
-			nil,
-		)
-	}
-
-	return wrapper.Nodes, nil
-}
-
-// loadMetadata loads cache metadata from disk.
-func (fc *FileCache) loadMetadata() {
-	metadataPath := filepath.Join(fc.cacheDir, "metadata.json")
-	// #nosec G304 -- Path constructed from controlled cache directory
-	data, err := os.ReadFile(metadataPath)
-	if err != nil {
-		return
-	}
-
-	_ = errors.SafeUnmarshal(data, &fc.metadata, "cache metadata")
-
-	if fc.metadata.Version != 0 && fc.metadata.Version != CacheVersion {
-		fmt.Fprintf(os.Stderr,
-			"warning: cache version mismatch (metadata: got %d, want %d) — stale entries will be evicted on access\n",
-			fc.metadata.Version, CacheVersion)
-	}
-}
-
-// saveMetadata saves cache metadata to disk.
-// The hit/miss counters are read atomically: Get increments them without
-// holding fc.mu, so a plain struct copy would be a data race.
-func (fc *FileCache) saveMetadata() error {
-	metadataPath := filepath.Join(fc.cacheDir, "metadata.json")
-
-	snapshot := Metadata{
-		Version:   fc.metadata.Version,   // immutable after loadMetadata
-		CreatedAt: fc.metadata.CreatedAt, // mutated only under fc.mu
-		UpdatedAt: fc.metadata.UpdatedAt, // mutated only under fc.mu
-		HitCount:  atomic.LoadInt64(&fc.metadata.HitCount),
-		MissCount: atomic.LoadInt64(&fc.metadata.MissCount),
-	}
-
-	data, err := errors.SafeMarshalIndent(snapshot, "", "  ", "cache metadata")
-	if err != nil {
-		return errors.Wrap(err, errors.CacheError, "failed to marshal cache metadata")
-	}
-
-	err = os.WriteFile(metadataPath, data, cacheFilePerms)
-	if err != nil {
-		return errors.WrapFile(err, metadataPath, "write")
-	}
-
-	return nil
-}
-
-// cacheEntry is the serialized format for cached AST nodes.
-type cacheEntry struct {
-	Version int
-	Nodes   []*syntax.Node
-}
-
-// Key generates a cache key from file content using SHA-256.
-func Key(content []byte) string {
-	return KeyWithParams(content, "")
-}
-
-// KeyWithParams generates a cache key from file content AND a params string.
-// The params string encodes detection-affecting configuration (e.g., detection
-// mode, maxChildren, type-aware mode) so that ASTs serialized under different
-// configurations get separate cache entries. This prevents cross-mode cache
-// contamination where a cached semantic-mode AST is incorrectly reused for an
-// exact-mode run.
-//
-// The content length is written as a prefix to prevent hash ambiguity:
-// without it, content="ab"+params="cd" would hash the same stream as
-// content="a"+params="bcd".
-func KeyWithParams(content []byte, params string) string {
-	h := sha256.New()
-	// Length-prefix prevents concatenation ambiguity between content and params.
-	if _, err := h.Write([]byte(strconv.Itoa(len(content)))); err != nil {
-		panic(fmt.Sprintf("sha256 Write failed (infallible): %v", err))
-	}
-
-	if _, err := h.Write([]byte{':'}); err != nil {
-		panic(fmt.Sprintf("sha256 Write failed (infallible): %v", err))
-	}
-
-	if _, err := h.Write(content); err != nil {
-		panic(fmt.Sprintf("sha256 Write failed (infallible): %v", err))
-	}
-
-	if _, err := h.Write([]byte(params)); err != nil {
-		panic(fmt.Sprintf("sha256 Write failed (infallible): %v", err))
-	}
-
-	return hex.EncodeToString(h.Sum(nil))
-}
-
-//nolint:gochecknoinits // Required for gob registration of types used in cache serialization
-func init() {
-	// Register types for gob encoding (zero-values are intentional for registration)
-	gob.Register(&syntax.Node{})
-	gob.Register(&cacheEntry{})
 }
