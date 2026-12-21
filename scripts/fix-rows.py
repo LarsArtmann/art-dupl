@@ -141,13 +141,19 @@ def resolve(
 
     for number, (anchor, verdict) in sorted(verdicts.items()):
         candidates = rows.get(number, [])
-        described = f"row {number} (anchor {anchor!r})" if anchor is not None else f"row {number}"
+        described = (
+            f"row {number} (anchor {anchor!r})"
+            if anchor is not None
+            else f"row {number}"
+        )
 
         if anchor is not None:
             candidates = [row for row in candidates if anchor in lines[row[0]]]
 
         if len(candidates) != 1:
-            errors.append(f"{described}: {len(candidates)} candidate rows, exactly one is required")
+            errors.append(
+                f"{described}: {len(candidates)} candidate rows, exactly one is required"
+            )
             continue
 
         index, struck = candidates[0]
@@ -179,7 +185,11 @@ def run(argv: list[str]) -> int:
 
     spec_path = Path(spec_argument)
     try:
-        raw = json.loads(spec_path.read_text(encoding="utf-8") if spec_path.is_file() else spec_argument)
+        raw = json.loads(
+            spec_path.read_text(encoding="utf-8")
+            if spec_path.is_file()
+            else spec_argument
+        )
     except (OSError, ValueError) as error:
         print(f"fix-rows: cannot read the spec: {error}")
         return EXIT_USAGE
@@ -202,7 +212,9 @@ def run(argv: list[str]) -> int:
         lines[index] = rewrite_row(lines[index], number, verdict)
 
     if dry_run:
-        print(f"{path}: dry run, {len(targets)} would be applied, {len(already)} already struck; nothing was written")
+        print(
+            f"{path}: dry run, {len(targets)} would be applied, {len(already)} already struck; nothing was written"
+        )
         return EXIT_OK
 
     try:
@@ -219,25 +231,21 @@ def self_test() -> int:
     """Run hermetic probes on a fixture file in a temporary directory."""
     fixture_directory = Path(tempfile.mkdtemp(prefix="fix-rows-selftest-"))
     fixture = fixture_directory / "report.md"
-    original = "\n".join(
-        [
-            "# Report",
-            "",
-            "| Item | Status | Note |",
-            "| --- | --- | --- |",
-            "| 3 | open | first table |",
-            "| 4 | open | other |",
-            "",
-            "## Second",
-            "",
-            "| Item | Status | Note |",
-            "| --- | --- | --- |",
-            "| 3 | open | second table |",
-            "| ~~5~~ **done** | was fixed |",
-            "| ~~ | 6 | broken shape |",
-            "",
-        ]
-    )
+    original = """# Report
+
+| Item | Status | Note |
+| --- | --- | --- |
+| 3 | open | first table |
+| 4 | open | other |
+
+## Second
+
+| Item | Status | Note |
+| --- | --- | --- |
+| 3 | open | second table |
+| ~~5~~ **done** | was fixed |
+| ~~ | 6 | broken shape |
+"""
     spec_file = fixture_directory / "spec.json"
     passed = 0
 
@@ -265,7 +273,10 @@ def self_test() -> int:
     rewritten = "| ~~3~~ **done** | ~~open~~ | ~~second table~~ |"
     check("an anchor resolves the right row", code == EXIT_OK and rewritten in after)
     check("the other row with that number stays", "| 3 | open | first table |" in after)
-    check("a cell that already carries a strike is not struck twice", after.count("~~3~~ **done**") == 1)
+    check(
+        "a cell that already carries a strike is not struck twice",
+        after.count("~~3~~ **done**") == 1,
+    )
 
     code, out, after = attempt(["--dry-run", str(fixture), '{"4": "fixed"}'])
     check("a dry run exits 0", code == EXIT_OK)
@@ -273,18 +284,31 @@ def self_test() -> int:
     check("a dry run says so", "nothing was written" in out)
 
     code, out, after = attempt([str(fixture), '{"5": "done again"}'])
-    check("an already struck row is not an error", code == EXIT_OK and "1 already struck" in out)
-    check("an already struck row is untouched", "| ~~5~~ **done** | was fixed |" in after)
+    check(
+        "an already struck row is not an error",
+        code == EXIT_OK and "1 already struck" in out,
+    )
+    check(
+        "an already struck row is untouched", "| ~~5~~ **done** | was fixed |" in after
+    )
 
     code, _, after = attempt([str(fixture), '{"99": "done"}'])
-    check("a missing row number is refused", code == EXIT_UNRESOLVED and after == original)
+    check(
+        "a missing row number is refused", code == EXIT_UNRESOLVED and after == original
+    )
 
-    fixture.write_text(original.replace("| 4 | open | other |", "| 3 | open | first table too |"), encoding="utf-8")
+    fixture.write_text(
+        original.replace("| 4 | open | other |", "| 3 | open | first table too |"),
+        encoding="utf-8",
+    )
     captured = io.StringIO()
     with contextlib.redirect_stdout(captured):
         code = run([str(fixture), '{"3": ["first table", "done"]}'])
     check("an anchor on two rows is refused", code == EXIT_UNRESOLVED)
-    check("a refused anchored spec writes nothing", "first table too" in fixture.read_text(encoding="utf-8"))
+    check(
+        "a refused anchored spec writes nothing",
+        "first table too" in fixture.read_text(encoding="utf-8"),
+    )
 
     code, _, after = attempt([str(fixture), '{"6": "fixed"}'])
     broken = "| ~~6~~ **fixed** | ~~6~~ | ~~broken shape~~ |"
@@ -292,10 +316,16 @@ def self_test() -> int:
 
     spec_file.write_text('{"4": "fixed"}', encoding="utf-8")
     code, _, after = attempt([str(fixture), str(spec_file)])
-    check("a spec file path works like inline JSON", code == EXIT_OK and "| ~~4~~ **fixed** |" in after)
+    check(
+        "a spec file path works like inline JSON",
+        code == EXIT_OK and "| ~~4~~ **fixed** |" in after,
+    )
 
     code, _, after = attempt([str(fixture), '{"4": "fixed", "99": "done"}'])
-    check("one unresolved verdict holds back the resolved one", code == EXIT_UNRESOLVED and after == original)
+    check(
+        "one unresolved verdict holds back the resolved one",
+        code == EXIT_UNRESOLVED and after == original,
+    )
 
     code, _, _ = attempt([str(fixture), '{"4": ["only an anchor"]}'])
     check("a malformed verdict is a usage error", code == EXIT_USAGE)
