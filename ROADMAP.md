@@ -105,10 +105,10 @@ Shipped 2026-09-14: nested-block statements (loop/if/switch/select bodies, else-
 From the public-presence sprints (`docs/status/2026-07-13_21-18`, `_22-14`) - still open after the 2026-08-10 site rebuild:
 
 - **OG image + `og:` meta tags**: no social preview image exists (`website/public`); repeated in three reports. Graduated to `TODO_LIST.md` on 2026-12-17 (plan A30a).
-- **Lighthouse CI + `lighthouserc.json`**: performance/a11y budgets never wired.
+- ~~**Lighthouse CI + `lighthouserc.json`**: performance/a11y budgets never wired.~~ Done 2026-12-21 (plan A30b): `website/lighthouserc.json` and the workflow `.github/workflows/lighthouse.yml`.
 - **Sitemap + Google Search Console submission**; canonical URLs. Graduated to `TODO_LIST.md` on 2026-12-17 (plan A30a).
 - **Firebase PR preview channels** and a `website-dev` flake app.
-- **Dependabot for website deps** (Astro/pnpm are manually bumped). Graduated to `TODO_LIST.md` on 2026-12-17 (plan A30b).
+- ~~**Dependabot for website deps** (Astro/pnpm are manually bumped).~~ Dependabot has updated `/website` weekly since 2026-10-04 (`.github/dependabot.yml`, four ecosystems); verified 2026-12-21 (plan A30b).
 
 ## Documentation and Adoption
 
