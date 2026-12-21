@@ -45,13 +45,14 @@ from pathlib import Path
 
 NUMBER_CELL = re.compile(r"^(\d+)$")
 STRUCK_NUMBER_CELL = re.compile(r"^~~(\d+)~~")
+USAGE = "usage: fix-rows.py [--dry-run] <file> <spec>   |   fix-rows.py --self-test"
 EXIT_OK = 0
 EXIT_USAGE = 1
 EXIT_UNRESOLVED = 2
 
 
-def parse_row(line: str) -> tuple[int, bool, int] | None:
-    """Return (number, struck, index of the number cell) for a numbered table row.
+def parse_row(line: str) -> tuple[int, bool] | None:
+    """Return (number, struck) for a numbered table row, else None.
 
     Three shapes are numbered rows: ``| 3 | ...``, ``| ~~3~~ **v** | ...`` and
     the fleet's broken ``| ~~ | 3 | ...`` (the strike landed in its own cell).
@@ -67,24 +68,27 @@ def parse_row(line: str) -> tuple[int, bool, int] | None:
     first = cells[0].strip()
     struck = STRUCK_NUMBER_CELL.match(first)
     if struck:
-        return int(struck.group(1)), True, 0
+        return int(struck.group(1)), True
 
-    clean = NUMBER_CELL.match(first)
-    if clean:
-        return int(clean.group(1)), False, 0
+    if NUMBER_CELL.match(first):
+        return int(first), False
 
-    if first == "~~":
-        second = NUMBER_CELL.match(cells[1].strip())
-        if second:
-            return int(second.group(1)), False, 1
+    second = cells[1].strip()
+    if first == "~~" and NUMBER_CELL.match(second):
+        return int(second), False
 
     return None
 
 
 def rewrite_row(line: str, number: int, verdict: str) -> str:
-    """Return the row with every cell struck and the verdict on the number cell."""
+    """Return the row with every cell struck and the verdict on the first cell.
+
+    The broken shape (its number sits in the second cell) is normalized into
+    the house grammar: the verdict takes the first cell and the stray number
+    cell is struck like any other cell.
+    """
     cells = line.split("|")[1:-1]
-    cells[number_cell] = f" ~~{number}~~ **{verdict}** "
+    cells[0] = f" ~~{number}~~ **{verdict}** "
 
     struck = [""]
     struck += [cell if "~~" in cell else f" ~~{cell.strip()}~~ " for cell in cells]
@@ -121,17 +125,17 @@ def normalize_spec(raw: object) -> dict[int, tuple[str | None, str]] | str:
 
 def resolve(
     lines: list[str], verdicts: dict[int, tuple[str | None, str]]
-) -> tuple[dict[int, tuple[int, int, str]], list[int], list[str]]:
+) -> tuple[dict[int, tuple[int, str]], list[int], list[str]]:
     """Map each verdict to its line index; report struck rows and errors."""
-    rows: dict[int, list[tuple[int, bool, int]]] = {}
+    rows: dict[int, list[tuple[int, bool]]] = {}
 
     for index, line in enumerate(lines):
         parsed = parse_row(line)
         if parsed is not None:
-            number, struck, number_cell = parsed
-            rows.setdefault(number, []).append((index, struck, number_cell))
+            number, struck = parsed
+            rows.setdefault(number, []).append((index, struck))
 
-    targets: dict[int, tuple[int, int, str]] = {}
+    targets: dict[int, tuple[int, str]] = {}
     already: list[int] = []
     errors: list[str] = []
 
@@ -146,12 +150,12 @@ def resolve(
             errors.append(f"{described}: {len(candidates)} candidate rows, exactly one is required")
             continue
 
-        index, struck, number_cell = candidates[0]
+        index, struck = candidates[0]
         if struck:
             already.append(number)
             continue
 
-        targets[index] = (number, number_cell, verdict)
+        targets[index] = (number, verdict)
 
     return targets, already, errors
 
@@ -162,7 +166,7 @@ def run(argv: list[str]) -> int:
     args = [arg for arg in argv if arg != "--dry-run"]
 
     if len(args) != 2:
-        print(__doc__.strip().split("\n\n")[2])
+        print(USAGE)
         return EXIT_USAGE
 
     path, spec_argument = Path(args[0]), args[1]
@@ -188,13 +192,13 @@ def run(argv: list[str]) -> int:
     lines = text.split("\n")
     targets, already, errors = resolve(lines, verdicts)
 
-    for error in errors:
-        print(f"UNRESOLVED {error}")
+    for unresolved in errors:
+        print(f"UNRESOLVED {unresolved}")
     if errors:
         print(f"{path}: {len(errors)} unresolved verdict(s); nothing was written")
         return EXIT_UNRESOLVED
 
-    for index, (_, _, verdict) in sorted(targets.items()):
+    for index, (number, verdict) in sorted(targets.items()):
         lines[index] = rewrite_row(lines[index], number, verdict)
 
     if dry_run:
@@ -276,8 +280,8 @@ def self_test() -> int:
     check("a missing row number is refused", code == EXIT_UNRESOLVED and after == original)
 
     fixture.write_text(original.replace("| 4 | open | other |", "| 3 | open | first table too |"), encoding="utf-8")
-    out = io.StringIO()
-    with contextlib.redirect_stdout(out):
+    captured = io.StringIO()
+    with contextlib.redirect_stdout(captured):
         code = run([str(fixture), '{"3": ["first table", "done"]}'])
     check("an anchor on two rows is refused", code == EXIT_UNRESOLVED)
     check("a refused anchored spec writes nothing", "first table too" in fixture.read_text(encoding="utf-8"))
