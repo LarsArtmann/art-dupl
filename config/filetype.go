@@ -18,7 +18,7 @@ const (
 	FileTypeAll FileType = ""
 )
 
-//nolint:gochecknoglobals // Lookup table for valid file types, initialized once at package load
+// Lookup table for valid file types, initialized once at package load
 var validFileTypes = map[FileType]bool{
 	FileTypeGo:    true,
 	FileTypeTempl: true,
