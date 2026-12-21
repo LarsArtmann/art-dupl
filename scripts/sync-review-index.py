@@ -26,8 +26,6 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-LIBS_DIR = REPO / "docs" / "review" / "libs"
-README = REPO / "docs" / "review" / "README.md"
 
 TAG_RE = re.compile(r"\b(?:toolsdk/)?v\d+\.\d+\.\d+(?:[-.\w]*-g[0-9a-f]{7,})?")
 SHA_RE = re.compile(r"\b[0-9a-f]{7,40}\b")

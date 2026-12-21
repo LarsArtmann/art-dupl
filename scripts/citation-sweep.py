@@ -310,6 +310,7 @@ def self_test() -> int:
 
             m1 = CITE_RE.search("a.go:7")
             m2 = CITE_RE.search("a.go:7-9 ~tok")
+            assert m1 is not None and m2 is not None
             check(
                 "CITE_RE groups intact",
                 m1.group(2) == "7"
