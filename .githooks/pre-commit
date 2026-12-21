@@ -14,15 +14,19 @@
 # the tracked hook sat here un-run, and the jsonv2 class reached recurrence
 # #21 with the blocker in the tree but not on the path.
 #
-# Layering with BuildFlow: its pre-commit mode is deliberately NOT chained.
-# Its findings gate exits non-zero on pre-existing conditions (file-size-check
-# on old test files, docs-gates, a nix-fmt roundtrip error), which bricks
-# manual commits, and it spends up to its 60s budget per commit. The one piece
-# of it that is fast and deterministic, the disabled-linters guard, runs here
-# in --check mode. `scripts/check-boundary.sh` and CI remain the full quality
-# gates.
+# Layering with BuildFlow: its pre-commit mode IS chained (check 5, since
+# 2026-12-21, plan A26b.5). Until then it was deliberately NOT chained (plan
+# A5): its findings gate exited non-zero on conditions that already existed
+# (file-size-check on old test files, docs-gates), which bricked every manual
+# commit. Those conditions are recorded decisions in `.buildflow-baseline.json`
+# now (AGENTS.md "Findings baseline"), so the gate fails only on a NEW error
+# finding, which is what a gate is for. The daemon commits without hooks, so
+# the cost (seconds, up to about a minute on a loaded machine) falls on manual
+# commits only. The fast deterministic piece, the disabled-linters guard,
+# still runs here in --check mode (check 3). `scripts/check-boundary.sh` and
+# CI remain the full quality gates.
 #
-# Four checks, all fail-closed once they run:
+# Five checks, all fail-closed once they run:
 # 1. jsonv2gate. Recurrences #1-#21 are all the same class (a daemon or
 #    foreign edit re-migrates internal/jsonutil, config/config_migrate.go,
 #    pkg/enum or baseline to direct encoding/json/v2 imports, which breaks
@@ -43,10 +47,15 @@
 #    step. It reads the WORKTREE, so it stops a manual commit made while the
 #    file is gone; the auto-commit daemon's path bypasses git hooks and is
 #    covered by the suite gate and scripts/session-start.sh.
+# 5. The BuildFlow findings gate in pre-commit mode on the staged files
+#    (2026-12-21, plan A26b.5). `core.hooksPath` switches BuildFlow's own
+#    `.git/hooks/pre-commit` off, so this is the only place its gate runs.
+#    A manual commit while another pipeline is running fails on the state
+#    database (docs/buildflow-run-policy.md): wait, then commit again.
 #
-# Fail-open only when the go binary is missing (keeps the daemon from bricking
-# on a bare environment); the pin and linter checks need nothing but sed and
-# grep and always run.
+# Fail-open only when a needed binary is missing: go (keeps the daemon from
+# bricking on a bare environment) and buildflow. The pin and linter checks
+# need nothing but sed and grep and always run.
 
 set -e
 
@@ -71,5 +80,25 @@ fi
 
 echo "[pre-commit] disabled-linters guard (exhaustruct and tagliatelle stay disabled)"
 bash scripts/check-disabled-linters.sh --check .golangci.yml
+
+echo "[pre-commit] BuildFlow findings gate (pre-commit mode, staged files only)"
+buildflow_report="$(mktemp)"
+trap 'rm -f "$buildflow_report"' EXIT
+
+if command -v buildflow >/dev/null 2>&1; then
+	if buildflow --build-mode pre-commit --staged-only --color never >"$buildflow_report" 2>&1; then
+		echo "[pre-commit] BuildFlow findings gate: OK"
+	else
+		echo "[pre-commit] BLOCKED by the BuildFlow findings gate. Nothing was committed." >&2
+		echo "  Its report:" >&2
+		sed 's/^/  /' "$buildflow_report" >&2
+		echo "  Fix the findings it names, or accept a reviewed one with 'buildflow baseline add <id>'" >&2
+		echo "  (AGENTS.md \"Findings baseline\"). If another pipeline is running, wait for it:" >&2
+		echo "  docs/buildflow-run-policy.md." >&2
+		exit 1
+	fi
+else
+	echo "[pre-commit] WARNING: buildflow not in PATH, the findings gate SKIPPED" >&2
+fi
 
 echo "[pre-commit] OK"
