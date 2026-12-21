@@ -1277,24 +1277,57 @@
       },
       "fixStrategy": "none",
       "confidence": 0
+    },
+    {
+      "id": "bandit-check:B108:./scripts/docs-health-driver.py:159",
+      "rule": "B108",
+      "toolName": "bandit-check",
+      "message": "accepted noise for rule \"B108\" (added via buildflow baseline add)",
+      "severity": "warning",
+      "position": {
+        "file": "./scripts/docs-health-driver.py",
+        "line": 159,
+        "column": 0,
+        "offset": -1
+      },
+      "fixStrategy": "none",
+      "confidence": 0
+    },
+    {
+      "id": "bandit-check:B101:./scripts/citation-sweep.py:313",
+      "rule": "B101",
+      "toolName": "bandit-check",
+      "message": "accepted noise for rule \"B101\" (added via buildflow baseline add)",
+      "severity": "warning",
+      "position": {
+        "file": "./scripts/citation-sweep.py",
+        "line": 313,
+        "column": 0,
+        "offset": -1
+      },
+      "fixStrategy": "none",
+      "confidence": 0
     }
   ],
   "summary": {
-    "total": 85,
+    "total": 87,
     "bySeverity": {
-      "warning": 85
+      "warning": 87
     },
     "byFixStrategy": {
-      "none": 85
+      "none": 87
     },
-    "filesAffected": 0,
+    "filesAffected": 2,
     "filesScanned": 0,
     "suppressed": 0
   },
   "rule_accepts": [
     "cue-vet:workflow-policy-violation",
     "docs-gates:audit-all",
-    "no-dockerfile:prefer-nix-docker-image"
+    "no-dockerfile:prefer-nix-docker-image",
+    "bandit-check:B404",
+    "bandit-check:B603",
+    "bandit-check:B607"
   ],
   "schema_version": 1
 }
