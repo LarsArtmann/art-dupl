@@ -69,6 +69,29 @@ sweeps for the markup-identity work. Both record the exact command, the pinned
 corpus revisions, and the removed groups, so a later session can tell an
 intended precision change from a regression.
 
+## Suffix-Tree Micro-Benchmarks (2026-12-21)
+
+Three benchmarks in `suffixtree/micro_bench_test.go` look inside one search
+walk, where the older benchmarks measured whole runs only. All three are
+guarded by the allocation gate (`scripts/alloc-budgets.txt`).
+
+| Benchmark                      | What it measures                                                                                                | First capture (Go 1.27.4, 2026-12-21)                                                            |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `BenchmarkWalkTransAllocs`     | One full walk over a tree of two duplicated blocks (502 and 2,002 tokens); reports `matches` and `allocs/match` | 619 and 2,451 allocs/op: about 1.2 objects per token in the tree, whatever the number of matches |
+| `BenchmarkStackBufferFallback` | `contextList.getAll` below and above the stack buffer threshold of 32 keys                                      | 1 allocs/op up to 32 keys, 2 above it (128 B against 288 B)                                      |
+| `BenchmarkContextListPool`     | One acquire-and-release cycle of the `contextList` pool at three walk depths, against an unpooled list          | Pooled 0 allocs/op at depth 1, 16 and 256; unpooled 2, 32 and 512                                |
+
+What they say: the pool does its job at every depth (two allocations saved
+per context list), the stack buffer saves exactly one allocation per emitted
+match below the threshold, and the walk itself allocates about 1.2 objects per
+token for the leaf position slices and their growth. On a tree of millions of
+tokens that is millions of allocations per search, the next candidate for the
+allocation work (`TODO_LIST.md`).
+
+```bash
+go test ./suffixtree/ -run '^$' -bench 'WalkTransAllocs|StackBufferFallback|ContextListPool' -benchmem -count=3
+```
+
 ## Timing Benchmarks: Pin the Cores (Required)
 
 The dev machine (AMD Ryzen AI MAX+ 395) is thermally noisy and has 2 L3 domains.
@@ -95,6 +118,51 @@ Rules of thumb (measured 2026-08-16, revised 2026-09-22, see `CPU_TOPOLOGY.md`):
 - Compare only pinned-vs-pinned or unpinned-vs-unpinned runs; `benchstat`
   cannot normalize affinity. Interleave A/B rounds (never compare runs taken
   hours apart) and normalize the `-GOMAXPROCS` suffix before benchstat.
+
+## Interleaved A/B of Two Builds: `scripts/bench-ab.sh`
+
+`scripts/bench-ab.sh` compares two art-dupl builds on one corpus through the
+timing report:
+
+```bash
+scripts/bench-ab.sh --before-ref v0.10.0 --after-ref worktree \
+  --corpus ~/projects/.corpus-pins/go-cqrs-lite@10c9f987 \
+  --args "-t 5 --type-aware --type-load-workers 8" --runs 6 --calm-load 4 \
+  --benchstat ~/go/bin/benchstat --out ~/.cache/art-dupl-ab/type-load
+```
+
+It builds both arms (a git ref in a detached worktree, `worktree` for the
+working tree, or `--before-bin` and `--after-bin` for ready binaries), runs
+them in alternating rounds (odd rounds before first, even rounds after first)
+with a pause between runs, and writes to the output directory:
+
+- `before.txt` and `after.txt`: one benchstat line per run for every stage of
+  the `--timing` report, plus `wall`, `alloc-objects` (the count from the
+  allocation line) and `peak-memory`. A stage the report prints as `<1ms` is
+  recorded as 1 ms.
+- `summary.txt`: the benchstat comparison, or a median table when no benchstat
+  is named.
+- `meta.txt` (host, load, flags, both versions), and per run the `.out`,
+  `.err`, the `.json` sidecar, `.wall`, `.load` and `.digest` files.
+
+Three rules it enforces, from this file's own guidance: the arms are
+interleaved, never hours apart; `--pin` applies one CPU set to both arms; and
+each run's clone set is digested from the JSON sidecar, because a timing
+difference between arms that find different clones is a difference in work.
+A corpus with no clone group at the chosen flags is reported as such, since an
+equal digest of nothing proves nothing.
+
+`--calm-load N` waits for a 1-minute load below N in three samples 30 s
+apart; the session reports of 2026-12 had hand-written that wait three times.
+One binary used as both arms gets a notice when a stage's medians differ by
+more than a tenth: the machine is too noisy then. `--self-test` builds the
+working tree once, uses it as both arms on a tiny corpus and checks the
+output.
+
+Read a result this way: the CLI's total allocation count moves by a few
+percent between runs of one binary (2,672 to 2,758 objects in four runs on a
+two-file corpus), so compare medians over at least six runs; `benchstat` needs
+six samples for a confidence interval.
 
 ## Generating a New Baseline
 
