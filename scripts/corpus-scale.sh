@@ -397,117 +397,102 @@ write_meta() {
 	} > "$1"
 }
 
-CHECKS=0
-
-# note_result counts one check; the caller passes the command's exit status.
-note_result() {
-	if [[ "$2" -eq 0 ]]; then
-		echo "ok: $1"
-	else
-		echo "FAILED: $1"
-		FAILED=$((FAILED + 1))
-	fi
-
-	CHECKS=$((CHECKS + 1))
-}
-
-# expect_exit succeeds when the command exits with the given code.
-expect_exit() {
-	local want="$1" got=0
-	shift
-	"$@" > /dev/null 2>&1 && got=0 || got=$?
-	[[ "$got" -eq "$want" ]]
-}
-
 self_test() {
 	local tmp_help tmp fixture got full_sha=0000000000000000000000000000000000000000
+	local checks=0 failures=0 rc
 
-	FAILED=0
-	CHECKS=0
 	tmp_help="$(mktemp)"
 	SELF_TEST_TMP="$tmp_help"
 	trap 'rm -rf "$SELF_TEST_TMP"' EXIT
 
-	# A failing check is recorded, never fatal: the run must reach its report.
-	set +e
+	note() {
+		local name="$1" good="$2"
+		checks=$((checks + 1))
+		if ((good)); then
+			echo "ok: $name"
+		else
+			echo "FAILED: $name"
+			failures=$((failures + 1))
+		fi
+	}
+	# exits_with CODE NAME CMD...: the command must exit with CODE.
+	exits_with() {
+		local code="$1" name="$2"
+		rc=0
+		shift 2
+		"$@" > /dev/null 2>&1 || rc=$?
+		note "$name" "$((rc == code))"
+	}
+	# same NAME GOT WANT: two strings must be equal.
+	same() {
+		local name="$1" good=1
+		[[ "$2" == "$3" ]] || good=0
+		note "$name" "$good"
+	}
+	# differs NAME A B: two strings must not be equal.
+	differs() {
+		local name="$1" good=1
+		[[ "$2" != "$3" ]] || good=0
+		note "$name" "$good"
+	}
+	# table_says TEXT: the table of the fixture runs must contain TEXT.
+	table_says() {
+		grep -qF -- "$1" <<< "$(collect_table "$fixture")"
+	}
 
-	bash "$0" --help > "$tmp_help" 2>&1
-	note_result "--help exits 0 and prints the usage" "$?"
+	rc=0
+	bash "$0" --help > "$tmp_help" 2>&1 || rc=$?
+	note "--help exits 0 and prints the usage" "$((rc == 0 && $(grep -c 'corpus-scale.sh fetch <owner/repo> <sha>' "$tmp_help") >= 1))"
 
-	grep -q 'corpus-scale.sh fetch <owner/repo> <sha>' "$tmp_help"
-	note_result "--help names the modes" "$?"
+	exits_with 2 "an unknown mode is a usage error (exit 2)" bash "$0" --no-such-mode
+	exits_with 2 "fetch without a sha is a usage error (exit 2)" bash "$0" fetch owner/repo
+	exits_with 2 "a short sha is refused (exit 2)" bash "$0" fetch owner/repo b63bb470f
+	exits_with 2 "a malformed repository is refused (exit 2)" bash "$0" fetch "not a repo" "$full_sha"
+	exits_with 2 "run without a worker count is a usage error (exit 2)" bash "$0" run owner/repo "$full_sha"
+	exits_with 2 "a worker count that is not a number is a usage error (exit 2)" bash "$0" run owner/repo "$full_sha" eight
+	exits_with 2 "a sweep refuses a worker count that is not a number (exit 2)" bash "$0" sweep owner/repo "$full_sha" x
 
-	expect_exit 2 bash "$0" --no-such-mode
-	note_result "an unknown mode is a usage error (exit 2)" "$?"
+	exits_with 0 "a full lowercase hash is a valid sha" sha_is_full b63bb470f5a1c4b2c8f0a6e7d3b2c1a0f9e8d7c6
+	exits_with 1 "an upper-case hash is not a valid sha" sha_is_full B63BB470F5A1C4B2C8F0A6E7D3B2C1A0F9E8D7C6
+	exits_with 0 "0 is a valid worker count" workers_is_valid 0
+	exits_with 0 "8 is a valid worker count" workers_is_valid 8
+	exits_with 1 "a word is not a worker count" workers_is_valid eight
+	exits_with 1 "a negative number is not a worker count" workers_is_valid -1
 
-	expect_exit 2 bash "$0" fetch owner/repo
-	note_result "fetch without a sha is a usage error (exit 2)" "$?"
+	exits_with 1 "a missing checkout is not verified" verify_checkout "/nonexistent-corpus-$RANDOM" "$full_sha"
 
-	expect_exit 2 bash "$0" fetch owner/repo b63bb470f
-	note_result "a short sha is refused (exit 2)" "$?"
+	same "the checkout lives under CORPUS_ROOT, named after the repository" \
+		"$(CORPUS_ROOT=/tmp/x checkout_dir kubernetes/kubernetes)" "/tmp/x/kubernetes"
+	same "runs are kept per repository and the first eight hash characters" \
+		"$(CORPUS_ROOT=/tmp/x runs_dir kubernetes/kubernetes b63bb470f5a1c4b2c8f0a6e7d3b2c1a0f9e8d7c6)" "/tmp/x/runs/kubernetes@b63bb470"
 
-	expect_exit 2 bash "$0" fetch "not a repo" "$full_sha"
-	note_result "a malformed repository is refused (exit 2)" "$?"
-
-	expect_exit 2 bash "$0" run owner/repo "$full_sha" eight
-	note_result "a worker count that is not a number is a usage error (exit 2)" "$?"
-
-	sha_is_full b63bb470f5a1c4b2c8f0a6e7d3b2c1a0f9e8d7c6 && ! sha_is_full B63BB470F5A1C4B2C8F0A6E7D3B2C1A0F9E8D7C6
-	note_result "only a full lowercase hash is a valid sha" "$?"
-
-	workers_is_valid 8 && workers_is_valid 0 && ! workers_is_valid eight && ! workers_is_valid -1
-	note_result "the worker count must be a non-negative whole number" "$?"
-
-	! verify_checkout "/nonexistent-$RANDOM" "$full_sha"
-	note_result "a missing checkout is not verified" "$?"
-
-	[[ "$(CORPUS_ROOT=/tmp/x checkout_dir kubernetes/kubernetes)" == "/tmp/x/kubernetes" ]]
-	note_result "the checkout lives under CORPUS_ROOT, named after the repository" "$?"
-
-	[[ "$(CORPUS_ROOT=/tmp/x runs_dir kubernetes/kubernetes b63bb470f5a1c4b2c8f0a6e7d3b2c1a0f9e8d7c6)" == "/tmp/x/runs/kubernetes@b63bb470" ]]
-	note_result "runs are kept per repository and the first eight hash characters" "$?"
-
-	[[ "$(format_seconds 628ms)" == 0 && "$(format_seconds 171ms)" == 0 ]]
-	note_result "millisecond durations count as zero whole seconds" "$?"
-
-	[[ "$(format_seconds 2h7m12.887s)" == 7632 && "$(format_seconds 1h3m6.619s)" == 3786 ]]
-	note_result "hour-minute-second durations become whole seconds" "$?"
-
-	[[ "$(format_seconds 44s)" == 44 ]]
-	note_result "a bare seconds duration is read" "$?"
-
-	[[ "$(format_seconds '<1ms')" == 0 && "$(format_seconds nonsense)" == '?' ]]
-	note_result "a sub-millisecond and an unreadable duration are told apart" "$?"
-
-	[[ "$(format_seconds 12s)" == 12 ]]
-	note_result "a seconds value without decimals is read" "$?"
+	same "millisecond durations count as zero whole seconds" "$(format_seconds 628ms)" 0
+	same "2h7m12.887s becomes 7632 seconds" "$(format_seconds 2h7m12.887s)" 7632
+	same "1h3m6.619s becomes 3786 seconds" "$(format_seconds 1h3m6.619s)" 3786
+	same "a bare seconds duration is read" "$(format_seconds 44s)" 44
+	same "a sub-millisecond duration is zero" "$(format_seconds '<1ms')" 0
+	same "an unreadable duration reads as ?" "$(format_seconds nonsense)" "?"
+	same "an empty duration reads as ?" "$(format_seconds "")" "?"
 
 	tmp="$(mktemp -d)"
 	SELF_TEST_TMP="$tmp $tmp_help"
 
 	printf ' crawl 2.872s wall; includes back-pressure\n type-load 2h7m12.887s wall; go/packages type check\n total 2h53m56.144s wall\n peak memory: 485 MiB resident (process high-water mark)\n' > "$tmp/err"
 
-	[[ "$(extract_stage_wall "$tmp/err" type-load)" == 2h7m12.887s && "$(extract_stage_wall "$tmp/err" total)" == 2h53m56.144s ]]
-	note_result "stage durations are read from a timing report" "$?"
-
-	[[ "$(extract_stage_wall "$tmp/err" missing)" == "" ]]
-	note_result "a missing stage reads as nothing" "$?"
-
-	[[ "$(extract_peak_mib "$tmp/err")" == 485 ]]
-	note_result "the peak memory is read" "$?"
+	same "the type-load duration is read from a timing report" "$(extract_stage_wall "$tmp/err" type-load)" 2h7m12.887s
+	same "the total duration is read from a timing report" "$(extract_stage_wall "$tmp/err" total)" 2h53m56.144s
+	same "a missing stage reads as nothing" "$(extract_stage_wall "$tmp/err" missing)" ""
+	same "the peak memory is read" "$(extract_peak_mib "$tmp/err")" 485
 
 	printf 'Found total 1 clone group. [art-dupl dev]\n' > "$tmp/out"
-	[[ "$(extract_footer "$tmp/out")" == 'Found total 1 clone group. [art-dupl dev]' ]]
-	note_result "the report's summary line is read" "$?"
+	same "the report's summary line is read" "$(extract_footer "$tmp/out")" "Found total 1 clone group. [art-dupl dev]"
 
 	printf '{"clone_groups": [{"hash": "bbb"}, {"hash": "aaa"}]}\n' > "$tmp/a.json"
 	printf '{"clone_groups": [{"hash": "aaa"}, {"hash": "bbb"}]}\n' > "$tmp/b.json"
-	[[ "$(result_digest "$tmp/a.json")" == "$(result_digest "$tmp/b.json")" && -n "$(result_digest "$tmp/a.json")" ]]
-	note_result "the result digest ignores group order" "$?"
-
 	printf '{"clone_groups": [{"hash": "aaa"}, {"hash": "ccc"}]}\n' > "$tmp/c.json"
-	[[ "$(result_digest "$tmp/a.json")" != "$(result_digest "$tmp/c.json")" ]]
-	note_result "the result digest changes with a group" "$?"
+
+	same "the result digest ignores group order" "$(result_digest "$tmp/a.json")" "$(result_digest "$tmp/b.json")"
+	differs "the result digest changes with a group" "$(result_digest "$tmp/a.json")" "$(result_digest "$tmp/c.json")"
 
 	fixture="$tmp/runs/fixture@12345678"
 	mkdir -p "$fixture"
@@ -518,37 +503,29 @@ self_test() {
 	write_meta "$fixture/w2.meta" 2 300 640 1400 aaaa
 
 	got="$(collect_table "$fixture")"
-	[[ "$(grep -c '^| [0-9]' <<< "$got")" -eq 4 ]]
-	note_result "the table has one row per recorded run" "$?"
 
-	grep -q '^| 1 | 0 | 600 | 900 | 1000 | 11 | aaaa |$' <<< "$got"
-	note_result "a row carries workers, exit, stage and total seconds, peak memory, load and digest" "$?"
-
-	[[ "$(grep '^| [0-9]' <<< "$got" | cut -d '|' -f2 | tr -d ' ' | paste -sd, -)" == "1,2,4,12" ]]
-	note_result "rows are ordered by worker count, not by file name" "$?"
-
-	grep -q 'result across 4 runs: identical' <<< "$got"
-	note_result "equal digests read as identical" "$?"
+	same "the table has one row per recorded run" "$(grep -c '^| [0-9]' <<< "$got")" 4
+	exits_with 0 "a row carries workers, exit, stage and total seconds, peak memory, load and digest" \
+		grep -q '^| 1 | 0 | 600 | 900 | 1000 | 11 | aaaa |$' <<< "$got"
+	same "rows are ordered by worker count, not by file name" \
+		"$(grep '^| [0-9]' <<< "$got" | cut -d '|' -f2 | tr -d ' ' | paste -sd, -)" "1,2,4,12"
+	exits_with 0 "equal digests read as identical" table_says "result across 4 runs: identical"
 
 	write_meta "$fixture/w12.meta" 12 40 340 3000 bbbb
-	grep -q 'result across 4 runs: DIFFERENT' <<< "$(collect_table "$fixture")"
-	note_result "one differing digest reads as DIFFERENT" "$?"
+	exits_with 0 "one differing digest reads as DIFFERENT" table_says "result across 4 runs: DIFFERENT"
 
 	write_meta "$fixture/w12.meta" 12 40 340 3000 ""
-	grep -q 'INCOMPLETE' <<< "$(collect_table "$fixture")"
-	note_result "a run without a result digest reads as INCOMPLETE" "$?"
+	exits_with 0 "a run without a result digest reads as INCOMPLETE" table_says "INCOMPLETE"
 
-	expect_exit 1 collect_table "$tmp/runs/empty"
-	note_result "a directory without runs says so and exits 1" "$?"
+	exits_with 1 "a directory without runs says so and exits 1" collect_table "$tmp/runs/empty"
 
 	rm -rf "$tmp" "$tmp_help"
+	SELF_TEST_TMP=""
 
-	set -e
-
-	if [[ "$FAILED" -eq 0 ]]; then
-		echo "corpus-scale self-test passed ($CHECKS checks)"
+	if ((failures == 0)); then
+		echo "corpus-scale self-test passed ($checks checks)"
 	else
-		echo "corpus-scale self-test FAILED ($FAILED of $CHECKS checks)" >&2
+		echo "corpus-scale self-test FAILED ($failures of $checks checks)" >&2
 		exit 1
 	fi
 }
