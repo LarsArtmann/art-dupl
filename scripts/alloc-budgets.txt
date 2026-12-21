@@ -56,3 +56,27 @@ BenchmarkFindDuplOverParallel/seq/tokens_10000	30742
 BenchmarkFindDuplOverParallel/par2/tokens_10000	30798
 BenchmarkFindDuplOverParallel/par4/tokens_10000	30798
 BenchmarkFindDuplOverParallel/par32/tokens_10000	30803
+# 2026-12-21: the micro-benchmark trio requested by three 2026-08-16
+# reports (ROADMAP), built by plan A29b, first capture on Go 1.27.4.
+# BenchmarkWalkTransAllocs: one full walk over a tree of two duplicated
+# blocks (502 and 2002 tokens); the walk allocates about 1.2 objects per
+# token (one position slice per leaf and the append growth), whatever the
+# number of matches.
+BenchmarkWalkTransAllocs/tokens_500	619
+BenchmarkWalkTransAllocs/tokens_2000	2451
+# BenchmarkStackBufferFallback: getAll allocates the result slice only (1)
+# up to the stack buffer threshold of 32 keys, and the key list too (2)
+# above it.
+BenchmarkStackBufferFallback/keys_1	1
+BenchmarkStackBufferFallback/keys_8	1
+BenchmarkStackBufferFallback/keys_32	1
+BenchmarkStackBufferFallback/keys_33	2
+BenchmarkStackBufferFallback/keys_64	2
+# BenchmarkContextListPool: a pooled acquire-and-release cycle allocates
+# nothing at any walk depth; the unpooled list allocates two per level.
+BenchmarkContextListPool/pooled_depth_1	0
+BenchmarkContextListPool/pooled_depth_16	0
+BenchmarkContextListPool/pooled_depth_256	0
+BenchmarkContextListPool/unpooled_depth_1	2
+BenchmarkContextListPool/unpooled_depth_16	32
+BenchmarkContextListPool/unpooled_depth_256	512
