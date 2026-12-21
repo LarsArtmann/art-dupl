@@ -128,7 +128,7 @@ self_test() {
 	if ((rc == 0)) && [[ $out == check-boundary.sh* ]]; then good=1; else good=0; fi
 	note_result "--help exits 0 and prints this header" "$good"
 
-	out="$(grep -c -- '-timeout 15m' "$0")"
+	out="$(grep -c -E 'go test -count=1 -race -timeout 15m \./' "$0")"
 	note_result "both go test runs carry the explicit timeout" "$((out == 2))"
 
 	if ((failures > 0)); then
