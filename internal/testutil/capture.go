@@ -25,13 +25,13 @@ import (
 // touches os.Stdout or os.Stderr directly. The same applies to any test that
 // reassigns os.Stdout/os.Stderr by hand.
 //
-//nolint:gochecknoglobals // mutex must be package-level to serialize captures
+// mutex must be package-level to serialize captures
 var captureMu sync.Mutex
 
 // copyToBuffer is the copy step CaptureStdoutStderr uses to drain the capture
 // pipes; it is a variable so tests can replace it to inject a copy failure.
 //
-//nolint:gochecknoglobals // seam: tests replace it to inject a copy failure
+// seam: tests replace it to inject a copy failure
 var copyToBuffer = CopyToBuffer
 
 // CaptureStdoutStderr runs fn with os.Stdout and os.Stderr temporarily replaced
