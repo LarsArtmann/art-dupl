@@ -82,6 +82,15 @@ None of the four parts below was isolated by a measurement yet.
 
 A profile of one module's load (go trace, or timings around `go list` and
 `packages.Load`) separates (b) from (c) and is the prototype's first step.
+**First profile (2026-12-21, plan A28.3).** The listing half of part (b),
+measured on go-appkit `8f7e8f29` (16 modules, warm Go build cache, machine
+under a load of about 12): `go list -deps -e -json=ImportPath,Dir ./...` per
+module, in sequence, takes 1.66 s in total for 4,395 package entries with
+their transitive dependencies (the slowest module, `cqrs`, 347 ms). Against
+the type-load of 330 s at one worker and 36 s at eight, the floor of a cached
+run on this tree is under two seconds of listing plus the hashing of the
+files. Not measured yet: the same listing on the kubernetes root module, and
+how the 36 s split between listing, export-data compilation and type-checking.
 
 ## 3. Cache key (A28.2a)
 
