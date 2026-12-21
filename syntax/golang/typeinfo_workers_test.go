@@ -282,6 +282,7 @@ func TestLoadTypeAwareDataWithOptions_CanceledContextMidLoadReturnsCanceled(t *t
 
 	stubModuleLoad(t, func(ctx context.Context, _ string, _ []string, _ bool, _ TypeAwareData) error {
 		started <- struct{}{}
+
 		<-ctx.Done()
 
 		return ctx.Err()
