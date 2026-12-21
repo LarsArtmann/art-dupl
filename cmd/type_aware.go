@@ -176,7 +176,11 @@ func loadTypeAwareData(
 
 	typeLoadStart := time.Now()
 
-	typeData, err := golang.LoadTypeAwareDataWithObserver(ctx, goFiles, opts.eraseHash, progress.observer)
+	typeData, err := golang.LoadTypeAwareDataWithOptions(ctx, goFiles, golang.TypeLoadOptions{
+		EraseHash: opts.eraseHash,
+		Observer:  progress.observer,
+		Workers:   opts.workers,
+	})
 
 	job.RecordStage(ctx, job.PhaseTypeLoad, time.Since(typeLoadStart))
 	if err != nil {

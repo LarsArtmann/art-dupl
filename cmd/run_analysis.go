@@ -167,6 +167,7 @@ func buildSuffixTreeIncremental(params buildParams) treeBuildResult {
 		typeInfos, filesChan = loadTypeAwareData(params.ctx, filesChan, params.stderr, typeLoadOptions{
 			eraseHash: params.cfg.SuggestGenerics,
 			verbose:   params.cfg.Verbose,
+			workers:   params.cfg.TypeLoadWorkers,
 		})
 
 		if err := params.ctx.Err(); err != nil {
@@ -245,6 +246,7 @@ func buildSuffixTreeStandard(params buildParams) treeBuildResult {
 		typeInfos, filesChan = loadTypeAwareData(params.ctx, filesChan, params.stderr, typeLoadOptions{
 			eraseHash: params.cfg.SuggestGenerics,
 			verbose:   params.cfg.Verbose,
+			workers:   params.cfg.TypeLoadWorkers,
 		})
 
 		if err := params.ctx.Err(); err != nil {
