@@ -17,6 +17,7 @@ dupl
 .env
 *.exe
 .firebase/
+.lighthouseci/
 # Firebase
 # Go binaries
 *.html
