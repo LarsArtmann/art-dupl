@@ -184,9 +184,10 @@ type Options struct {
 	MaxFileSize int64    `json:"max_file_size"` // Maximum file size to process
 
 	// Performance tuning
-	MaxWorkers    int           `json:"max_workers"`    // Maximum concurrent workers
-	SearchWorkers int           `json:"search_workers"` // Suffix tree search workers (0=sequential, >1=parallel)
-	Timeout       time.Duration `json:"timeout"`        // Maximum analysis time
+	MaxWorkers      int           `json:"max_workers"`       // Maximum concurrent workers
+	SearchWorkers   int           `json:"search_workers"`    // Suffix tree search workers (0=sequential, >1=parallel)
+	TypeLoadWorkers int           `json:"type_load_workers"` // Modules whose type information loads at once (0/1=one at a time, >1=that many)
+	Timeout         time.Duration `json:"timeout"`           // Maximum analysis time
 
 	// Output customization
 	IncludeFragments  bool `json:"include_fragments"`    // Include actual code fragments

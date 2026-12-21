@@ -137,7 +137,10 @@ func (d *detector) loadTypeAwareDataIfEnabled(ctx context.Context, files []strin
 		return golang.TypeAwareData{}
 	}
 
-	typeData, err := golang.LoadTypeAwareData(ctx, goFiles, d.cfg.SuggestGenerics)
+	typeData, err := golang.LoadTypeAwareDataWithOptions(ctx, goFiles, golang.TypeLoadOptions{
+		EraseHash: d.cfg.SuggestGenerics,
+		Workers:   d.cfg.TypeLoadWorkers,
+	})
 	if err != nil {
 		if ctx.Err() == nil {
 			d.logger.Warn("Type-aware mode failed, falling back to syntax-only", "err", err)

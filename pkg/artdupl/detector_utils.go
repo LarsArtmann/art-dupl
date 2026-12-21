@@ -42,6 +42,7 @@ type detectorConfig struct {
 	SuggestGenerics   bool
 	MaxChildrenSerial int
 	SearchWorkers     int
+	TypeLoadWorkers   int
 }
 
 // toDetectionMode maps the SDK's Semantic bool to a golang.DetectionMode.
@@ -65,5 +66,6 @@ func convertOptionsToConfig(opts *Options) *detectorConfig {
 		TypeAware:        opts.TypeAware,
 		SuggestGenerics:  opts.SuggestGenerics,
 		SearchWorkers:    opts.SearchWorkers,
+		TypeLoadWorkers:  opts.TypeLoadWorkers,
 	}
 }
