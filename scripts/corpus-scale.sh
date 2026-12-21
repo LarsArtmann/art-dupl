@@ -169,8 +169,10 @@ mem_available_kib() {
 # mem_floor_ok says whether a run may start with AVAILABLE_KIB free under a
 # floor of FLOOR_GIB GiB. A run that begins near the limit pushes the machine
 # into swap, and the kernel's out-of-memory killer picks its own victim.
+# Like every predicate here it returns a status and never exits: 0 the run
+# may start, 1 the floor is not met, 2 the floor is not a whole number.
 mem_floor_ok() {
-	[[ "$1" =~ ^[0-9]+$ ]] || die 2 "CORPUS_MEM_FLOOR_GIB must be a whole number of GiB, got '$1'"
+	[[ "$1" =~ ^[0-9]+$ ]] || return 2
 	[[ "$1" -eq 0 || "$2" -ge $(($1 * 1048576)) ]]
 }
 
@@ -201,7 +203,7 @@ result_digest() {
 
 cmd_run() {
 	local repo="$1" sha="$2" workers="$3" force="${4:-}" dir out base bin
-	local start end exit_code load_at_start mem_at_start
+	local start end exit_code load_at_start mem_at_start rc
 
 	require_repo_and_sha "$repo" "$sha"
 	workers_is_valid "$workers" || die 2 "the worker count must be a whole number, got '$workers'"
@@ -222,7 +224,14 @@ cmd_run() {
 	load_at_start="$(load1)"
 	mem_at_start="$(mem_available_kib)"
 
-	if ! mem_floor_ok "$CORPUS_MEM_FLOOR_GIB" "$mem_at_start"; then
+	rc=0
+	mem_floor_ok "$CORPUS_MEM_FLOOR_GIB" "$mem_at_start" || rc=$?
+
+	if ((rc == 2)); then
+		die 2 "CORPUS_MEM_FLOOR_GIB must be a whole number of GiB, got '$CORPUS_MEM_FLOOR_GIB'"
+	fi
+
+	if ((rc != 0)); then
 		die 5 "only $mem_at_start KiB available, a run wants $CORPUS_MEM_FLOOR_GIB GiB free (CORPUS_MEM_FLOOR_GIB; 0 turns the check off)"
 	fi
 
