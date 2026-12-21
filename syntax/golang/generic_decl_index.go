@@ -21,7 +21,21 @@ func CollectGenericDecls(td TypeAwareData) map[string]int {
 	index := make(map[string]int)
 
 	for _, pre := range td {
-		if pre == nil || pre.File == nil {
+		if pre == nil {
+			continue
+		}
+
+		// An entry read from the type-load cache has no AST; its generic
+		// declarations were recorded with it.
+		if pre.Cached != nil {
+			for name, count := range pre.Cached.GenericDecls {
+				index[name] = count
+			}
+
+			continue
+		}
+
+		if pre.File == nil {
 			continue
 		}
 

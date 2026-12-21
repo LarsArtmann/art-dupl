@@ -42,6 +42,18 @@ type PreloadedAST struct {
 	// clones with different concrete types still match, while the type info is
 	// preserved for post-detection generics-extraction classification.
 	EraseHash bool
+
+	// Record, when non-nil, receives the type-derived data the transformer
+	// reads for this file, for the type-load cache writer. Reading it after
+	// the transform and freezing it with NewCachedTypes yields the file's
+	// cache entry.
+	Record *CachedTypes
+
+	// Cached is the file's type-derived data read from the type-load cache.
+	// When set, File, TypeInfo and Fset are nil: the file is parsed by the
+	// regular parser and the transformer looks positions up here instead of
+	// reading go/types.
+	Cached *CachedTypes
 }
 
 // TypeAwareData is a map from absolute file path to its pre-loaded AST and type info.

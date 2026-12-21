@@ -178,8 +178,15 @@ func (t *transformer) trans(
 		// available, check if this method satisfies a same-package interface.
 		// The flag flows to the actionability layer to suppress
 		// interface-contract boilerplate beyond the static stdlib name list.
-		if t.typeInfo != nil {
+		switch {
+		case t.cached != nil:
+			o.InterfaceMethod = t.cached.IsInterfaceMethodAt(t.offset(n.Pos()))
+		case t.typeInfo != nil:
 			o.InterfaceMethod = IsInterfaceMethod(t.typeInfo, n)
+
+			if o.InterfaceMethod && t.record != nil {
+				t.record.RecordInterfaceMethod(t.offset(n.Pos()))
+			}
 		}
 
 		t.addWithNilCheck(o, n.Recv)
@@ -422,8 +429,24 @@ func (t *transformer) trans(
 // on the node for post-detection classification, but the type is NOT encoded
 // into the hash so that clones with different concrete types still match —
 // enabling generics-extraction candidate detection.
+//
+// A cached transformer reads the recorded type by offset; a recording one
+// writes down what it read, so the next run can.
 func (t *transformer) encodeTypeIfAware(nameForHash string, n *ast.Ident, o *syntax.Node) string {
-	if t.typeInfo == nil || !t.norm.isLocal(n.Name) {
+	if !t.norm.isLocal(n.Name) {
+		return nameForHash
+	}
+
+	if t.cached != nil {
+		typeStr, ok := t.cached.IdentTypeAt(t.offset(n.Pos()))
+		if !ok {
+			return nameForHash
+		}
+
+		return t.applyType(nameForHash, typeStr, o)
+	}
+
+	if t.typeInfo == nil {
 		return nameForHash
 	}
 
@@ -432,12 +455,27 @@ func (t *transformer) encodeTypeIfAware(nameForHash string, n *ast.Ident, o *syn
 		return nameForHash
 	}
 
+	if t.record != nil {
+		t.record.RecordIdentType(t.offset(n.Pos()), typeStr)
+	}
+
+	return t.applyType(nameForHash, typeStr, o)
+}
+
+// applyType stores the type string on the node and appends it to the hash
+// input unless the hash is erased.
+func (t *transformer) applyType(nameForHash, typeStr string, o *syntax.Node) string {
 	o.VarType = typeStr
 	if !t.typeEraseHash {
 		return nameForHash + "\x00" + typeStr
 	}
 
 	return nameForHash
+}
+
+// offset returns the byte offset of pos in the transformed file.
+func (t *transformer) offset(pos token.Pos) uint32 {
+	return uint32(t.fileset.File(pos).Offset(pos)) // #nosec G115 -- a source file is far below 4 GiB
 }
 
 // instantiationMarker is the semantic token that distinguishes a generic
@@ -450,10 +488,6 @@ const instantiationMarker = "instantiation"
 // identifier form (Box[int]) and the selector form (pkg.Box[int]) — go/types
 // keys Instances by the identifier denoting the instantiated generic.
 func (t *transformer) instantiationType(expr ast.Expr) (string, bool) {
-	if t.typeInfo == nil {
-		return "", false
-	}
-
 	var genericIdent *ast.Ident
 
 	switch x := expr.(type) {
@@ -465,11 +499,25 @@ func (t *transformer) instantiationType(expr ast.Expr) (string, bool) {
 		return "", false
 	}
 
-	if inst, ok := t.typeInfo.Instances[genericIdent]; ok && inst.Type != nil {
-		return types.Unalias(inst.Type).String(), true
+	if t.cached != nil {
+		return t.cached.InstanceTypeAt(t.offset(genericIdent.Pos()))
 	}
 
-	return "", false
+	if t.typeInfo == nil {
+		return "", false
+	}
+
+	inst, ok := t.typeInfo.Instances[genericIdent]
+	if !ok || inst.Type == nil {
+		return "", false
+	}
+
+	typeStr := types.Unalias(inst.Type).String()
+	if t.record != nil {
+		t.record.RecordInstanceType(t.offset(genericIdent.Pos()), typeStr)
+	}
+
+	return typeStr, true
 }
 
 // extractReceiverTypeName extracts the type name from a method receiver.

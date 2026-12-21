@@ -61,8 +61,14 @@ func ParseWithLineCountConfig(filename string, cfg ParseConfig) (*syntax.Node, i
 
 // parsePreloaded transforms a pre-loaded AST with type-checking results.
 // The AST comes from go/packages so the *types.Info maps use the same node pointers.
+// An entry read from the type-load cache (Cached set) has no AST and no type
+// table: parseCached parses the file and replays the recorded data instead.
 func parsePreloaded(filename string, cfg ParseConfig) (*syntax.Node, int, error) {
 	pre := cfg.Preloaded
+
+	if pre.Cached != nil {
+		return parseCached(filename, cfg)
+	}
 
 	t := &transformer{
 		fileset:       pre.Fset,
@@ -71,6 +77,7 @@ func parsePreloaded(filename string, cfg ParseConfig) (*syntax.Node, int, error)
 		norm:          newNormalizer(cfg.Mode.NormalizesLocals()),
 		typeInfo:      pre.TypeInfo,
 		typeEraseHash: pre.EraseHash,
+		record:        pre.Record,
 	}
 	if pre.File == nil || pre.Fset == nil {
 		return nil, 0, fmt.Errorf("%w: %s", ErrIncompletePreloadedAST, filename)
@@ -91,6 +98,33 @@ func parsePreloaded(filename string, cfg ParseConfig) (*syntax.Node, int, error)
 	return t.trans(pre.File), lineCount, nil
 }
 
+// parseCached transforms a file whose type-derived data came from the
+// type-load cache. The file is parsed here, with its own file set, and the
+// transformer reads the recorded strings by byte offset, so the result equals
+// the one from a run that loaded the type information.
+func parseCached(filename string, cfg ParseConfig) (*syntax.Node, int, error) {
+	pre := cfg.Preloaded
+
+	fset := token.NewFileSet()
+
+	file, err := parser.ParseFile(fset, filename, nil, 0)
+	if err != nil {
+		return nil, 0, fmt.Errorf("failed to parse %s: %w", filename, err)
+	}
+
+	t := &transformer{
+		fileset:       fset,
+		filename:      syntax.InternFilename(filename),
+		config:        cfg,
+		norm:          newNormalizer(cfg.Mode.NormalizesLocals()),
+		typeEraseHash: pre.EraseHash,
+		cached:        pre.Cached,
+	}
+	lineCount := fset.File(file.Pos()).LineCount()
+
+	return t.trans(file), lineCount, nil
+}
+
 type transformer struct {
 	fileset                  *token.FileSet
 	filename                 string
@@ -101,6 +135,8 @@ type transformer struct {
 	typeEraseHash            bool
 	enclosingReturnArity     int32
 	enclosingInterfaceMethod bool
+	cached                   *CachedTypes
+	record                   *CachedTypes
 }
 
 // funcReturnArity returns the number of return values in a function type.
