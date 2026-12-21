@@ -7,25 +7,25 @@ scale corpus).
 
 ## Setup
 
-| Item     | Value                                                                                              |
-| -------- | -------------------------------------------------------------------------------------------------- |
-| Host     | `evo-x2`, AMD Ryzen AI MAX+ 395, 32 CPUs, 123 GiB RAM                                               |
-| Machine  | calm: 1-minute load 8.6 to 11.9 at the start of each run, 28 to 32 GiB available                   |
-| Tree     | `kubernetes/kubernetes` at `b63bb470f728d1215ebf2aa9c11c91ca3cdcd210` (2026-12-09), 9,603 Go files |
-| Modules  | 40 with their own `go.mod`; 6,133 of 9,603 files typed (the rest are `_test.go` files or built for another platform) |
-| Binary   | `v0.10.1-0.20261221150712-f90b9f6e91dd-f90b9f6`, built from a frozen worktree at `f90b9f6e`        |
-| Flags    | `--sort total-tokens --suggest-generics --type-aware --timing --json-out <file> --type-load-workers N` |
-| Script   | `scripts/corpus-scale.sh` (`fetch`, `run`, `sweep`, `collect`); runs are sequential by design       |
-| Caches   | AST cache warm from the run of 2026-12-16; Go build cache trimmed at 02:57 that day (see finding 4) |
+| Item    | Value                                                                                                                |
+| ------- | -------------------------------------------------------------------------------------------------------------------- |
+| Host    | `evo-x2`, AMD Ryzen AI MAX+ 395, 32 CPUs, 123 GiB RAM                                                                |
+| Machine | calm: 1-minute load 8.6 to 11.9 at the start of each run, 28 to 32 GiB available                                     |
+| Tree    | `kubernetes/kubernetes` at `b63bb470f728d1215ebf2aa9c11c91ca3cdcd210` (2026-12-09), 9,603 Go files                   |
+| Modules | 40 with their own `go.mod`; 6,133 of 9,603 files typed (the rest are `_test.go` files or built for another platform) |
+| Binary  | `v0.10.1-0.20261221150712-f90b9f6e91dd-f90b9f6`, built from a frozen worktree at `f90b9f6e`                          |
+| Flags   | `--sort total-tokens --suggest-generics --type-aware --timing --json-out <file> --type-load-workers N`               |
+| Script  | `scripts/corpus-scale.sh` (`fetch`, `run`, `sweep`, `collect`); runs are sequential by design                        |
+| Caches  | AST cache warm from the run of 2026-12-16; Go build cache trimmed at 02:57 that day (see finding 4)                  |
 
 ## Sweep
 
-| Workers | Exit | Type-load | Total   | Peak resident | Load at start | Result digest        |
-| ------- | ---- | --------- | ------- | ------------- | ------------- | -------------------- |
-| 1       | 0    | 16m07s    | 57m10s  | 9.3 GiB       | 10.06         | `45cce95e709167c3`   |
-| 2       | 0    | 5m44s     | 46m47s  | 9.3 GiB       | 11.87         | `45cce95e709167c3`   |
-| 4       | 0    | 4m46s     | 42m53s  | 9.0 GiB       | 9.89          | `45cce95e709167c3`   |
-| 8       | 0    | 4m44s     | 42m49s  | 8.8 GiB       | 8.63          | `45cce95e709167c3`   |
+| Workers | Exit | Type-load | Total  | Peak resident | Load at start | Result digest      |
+| ------- | ---- | --------- | ------ | ------------- | ------------- | ------------------ |
+| 1       | 0    | 16m07s    | 57m10s | 9.3 GiB       | 10.06         | `45cce95e709167c3` |
+| 2       | 0    | 5m44s     | 46m47s | 9.3 GiB       | 11.87         | `45cce95e709167c3` |
+| 4       | 0    | 4m46s     | 42m53s | 9.0 GiB       | 9.89          | `45cce95e709167c3` |
+| 8       | 0    | 4m44s     | 42m49s | 8.8 GiB       | 8.63          | `45cce95e709167c3` |
 
 The runs started at 18:27, 19:24, 20:11 and 20:54 and ended at 21:37. The
 digest is a SHA-256 over the sorted group hashes of the JSON document, so an
@@ -41,33 +41,32 @@ repeat on a calm machine is queued and replaces the row when it has run.
 Wall times as the `--timing` report prints them; phases overlap, so they do
 not add up to the total.
 
-| Stage     | 1 worker  | 2 workers | 4 workers | 8 workers |
-| --------- | --------- | --------- | --------- | --------- |
-| crawl     | 1.0s      | 1.0s      | 1.8s      | 1.4s      |
-| parse     | active time summed over workers, 15.4s at 8 workers                 |
-| type-load | 16m07s    | 5m44s     | 4m46s     | 4m44s     |
-| search    | 58m17s    | 58m58s    | 53m28s    | 53m53s    |
-| print     | 2.5s      | 2.8s      | 2.0s      | 2.5s      |
-| total     | 57m10s    | 46m47s    | 42m53s    | 42m49s    |
+| Stage     | 1 worker                                            | 2 workers | 4 workers | 8 workers |
+| --------- | --------------------------------------------------- | --------- | --------- | --------- |
+| crawl     | 1.0s                                                | 1.0s      | 1.8s      | 1.4s      |
+| parse     | active time summed over workers, 15.4s at 8 workers |           |           |           |
+| type-load | 16m07s                                              | 5m44s     | 4m46s     | 4m44s     |
+| search    | 58m17s                                              | 58m58s    | 53m28s    | 53m53s    |
+| print     | 2.5s                                                | 2.8s      | 2.0s      | 2.5s      |
+| total     | 57m10s                                              | 46m47s    | 42m53s    | 42m49s    |
 
 ## Per module
 
-Typed files out of requested, and the load time. Ten of the 40 modules are
-listed; the rows are the report's own.
+Typed files out of requested, and the load time. Nine of the 40 modules are
+listed; the report prints ten rows per run and counts the rest as "and 30
+more".
 
-| Module                        | Typed / requested | 1 worker | 8 workers |
-| ----------------------------- | ----------------- | -------- | --------- |
-| root                          | 3,270 / 5,299     | 10m11s   | 4m44s     |
-| staging `apiserver`           | 738 / 1,169       | 45s      | 1m58s     |
-| staging `kubectl`             | 254 / 427         | 34s      | 1m24s     |
-| staging `client-go`           | 277 / 441         | 19s      | 1m22s     |
-| staging `api`                 | 200 / 209         | 16s      | 1m20s     |
-| staging `apiextensions-apiserver` | 127 / 206     | 19s      | 1m18s     |
-| staging `cloud-provider`      | 73 / 88           | 17s      | 1m07s     |
-| `dynamic-resource-allocation` | 84 / 131          | 26s      | 1m04s     |
-| staging `apimachinery`         | 309 / 506         | 14s      | 1m00s     |
-| `component-base`              | 122 / 187         | n/a      | 54s       |
-| 30 more modules               |                   |          |           |
+| Module                            | Typed / requested | 1 worker | 8 workers |
+| --------------------------------- | ----------------- | -------- | --------- |
+| root                              | 3,270 / 5,299     | 10m11s   | 4m44s     |
+| staging `apiserver`               | 738 / 1,169       | 45s      | 1m58s     |
+| staging `kubectl`                 | 254 / 427         | 34s      | 1m24s     |
+| staging `client-go`               | 277 / 441         | 19s      | 1m22s     |
+| staging `api`                     | 200 / 209         | 16s      | 1m20s     |
+| staging `apiextensions-apiserver` | 127 / 206         | 19s      | 1m18s     |
+| staging `cloud-provider`          | 73 / 88           | 17s      | 1m07s     |
+| `dynamic-resource-allocation`     | 84 / 131          | 26s      | 1m04s     |
+| staging `apimachinery`            | 309 / 506         | 14s      | 1m00s     |
 
 ## Findings
 
