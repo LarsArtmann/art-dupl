@@ -353,6 +353,16 @@
               touch $out
             '';
 
+            # Task-boundary gate script (2026-12-21, plan A20b.5): its hermetic
+            # self-test (load preflight, explicit test timeouts, mode handling).
+            # The gate's own steps need Go and BuildFlow and stay out of the
+            # sandbox.
+            boundary-gate = pkgs.runCommand "art-dupl-boundary-gate" { } ''
+              cd ${pkgs.lib.cleanSource ./.}
+              bash scripts/check-boundary.sh --self-test
+              touch $out
+            '';
+
             # actionlint gate (2026-11-24, harvested from the 2026-09-23
             # self-review item 16): 9 hand-edited workflow files had zero
             # local validation; workflow YAML/shellcheck errors now fail the
