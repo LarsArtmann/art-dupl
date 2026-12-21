@@ -85,7 +85,7 @@ Shipped 2026-09-14: nested-block statements (loop/if/switch/select bodies, else-
 
 - **Incremental type checking**: Only re-check changed packages in type-aware mode. Currently type-aware mode loads all files for `go/packages`.
 - **Caching for type-checking results**: Similar to the AST cache, cache `go/types` results keyed by content hash and detection mode. Spike tracked in `TODO_LIST.md` since 2026-12-17 (plan A28).
-- **Suffix-tree micro-benchmark trio**: `BenchmarkWalkTransAllocs`, `BenchmarkStackBufferFallback`, `BenchmarkContextListPool` - requested across three 2026-08-16 reports, never built. Also commit the pinned A/B runner scripts (`scripts/bench/`) and consider a load-waiting wrapper that fires benchmark suites only when machine load < 4. Graduated to `TODO_LIST.md` on 2026-12-17 (plan A29b).
+- ~~**Suffix-tree micro-benchmark trio**: `BenchmarkWalkTransAllocs`, `BenchmarkStackBufferFallback`, `BenchmarkContextListPool` - requested across three 2026-08-16 reports, never built. Also commit the pinned A/B runner scripts (`scripts/bench/`) and consider a load-waiting wrapper that fires benchmark suites only when machine load < 4.~~ Graduated to `TODO_LIST.md` on 2026-12-17 (plan A29b); done 2026-12-21: the trio is in `suffixtree/micro_bench_test.go` and guarded by the allocation gate, the runner is `scripts/bench-ab.sh` with `--calm-load` for the load wait. The allocation lead the benchmark found is the TODO row "Cut the allocations of one search walk".
 - ~~**`scripts/ledger-diff.sh`**: auto-surface new `-t 1` groups vs `docs/SELF_CLEAN_LEDGER.md` after each self-scan.~~ Graduated to `TODO_LIST.md` on 2026-12-17 (plan A29a); done 2026-12-19.
 
 ## UX and Defaults
