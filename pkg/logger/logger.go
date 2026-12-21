@@ -123,5 +123,5 @@ var (
 
 // Default returns a no-op logger by default.
 //
-//nolint:gochecknoglobals // Default logger instance for convenience
+// Default logger instance for convenience.
 var Default = &NoOpLogger{}

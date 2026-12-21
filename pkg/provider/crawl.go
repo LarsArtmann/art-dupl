@@ -13,7 +13,7 @@ import (
 // excludedDirs are directory names never analyzed, mirroring the CLI's
 // default exclusions (vendor/node_modules/examples/demo/demos); dot-
 // directories (.git, .direnv, ...) are skipped wholesale.
-var excludedDirs = map[string]struct{}{ //nolint:gochecknoglobals // fixed exclusion set, read-only
+var excludedDirs = map[string]struct{}{ // fixed exclusion set, read-only
 	"vendor":       {},
 	"node_modules": {},
 	"examples":     {},

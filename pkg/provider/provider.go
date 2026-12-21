@@ -83,7 +83,7 @@ const providerOptionEmitSuppressedAccepted = "emit-suppressed-accepted"
 // registration; keeping it as a package-level var (per the toolsdk contract)
 // makes the blank import in BuildFlow the entire wiring step.
 //
-//nolint:gochecknoglobals // toolsdk self-registration by design (see package doc)
+// toolsdk self-registration by design (see package doc).
 var Provider = toolsdk.Register(toolsdk.Spec{
 	Name: finding.ToolName,
 	Description: "Code duplication detection: suffix-tree + AST-hash clones " +
