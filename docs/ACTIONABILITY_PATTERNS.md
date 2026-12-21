@@ -145,6 +145,19 @@ The engine produces a confidence score (0.0-1.0) that maps to three tiers:
 
 The `low-confidence` tier is shown in `--explain` output and included as `confidence` in JSON.
 
+### The Labels and Their Reason Line
+
+When a property fails, the group carries one of four labels, and `--explain` prints the label's reason after `why:`:
+
+| Label                      | Printed reason                                                                                              |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `property-control-flow`    | Returns early from the enclosing function: a helper cannot return, break or continue on the caller's behalf |
+| `property-roi`             | Extraction would save little: the clone is small, or one call expression is most of it                      |
+| `property-parameterizable` | The instances differ only in literal values that are domain data: the variation is intentional              |
+| `property-engine`          | The extractability analysis found nothing harmful to remove                                                 |
+
+Until 2026-12-21 the four labels had no entry in the reason table, so a suppressed group printed its category's extraction advice as the reason (`why: Consider extracting to shared test utility`), a recommendation on a group the tool had just decided not to show. On kubernetes that was 299 of 340 suppressed groups (`docs/benchmarks/kubernetes-precision-2026-12-21.md`).
+
 ### Architecture
 
 The property engine runs **after** the pattern table (not as a pre-filter). Patterns are specific and well-tested; the property engine catches what they miss. This prevents the engine from stealing labels from existing patterns.

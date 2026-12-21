@@ -128,3 +128,7 @@ samples are under `~/.cache/art-dupl-a9/` (`sweep.log`, `load.log`,
 - **Not done in this sweep:** a run with the build cache emptied (finding 4
   rests on one warm-up and the trimmed-cache timestamp), and the one-worker
   repeat.
+
+## Related measurement
+
+What the report of this tree hides, judged on 50 groups with their source read: [kubernetes-precision-2026-12-21.md](kubernetes-precision-2026-12-21.md).
