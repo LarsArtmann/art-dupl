@@ -39,6 +39,12 @@ skip_steps:
   # Reversible one-liner pending owner Q1 (upstream exclusion mechanism or
   # policy migration). Ledger: AGENTS.md recurrence #17/#18.
   - go-auto-upgrade
+  # pytest-test SKIPPED 2026-12-21: this repository has no pytest test files
+  # and no pytest configuration; its Python scripts carry their own
+  # `--self-test` flags, which the flake's checks run (citation-sweep,
+  # docs-freshness). The step collected nothing on every run and reported a
+  # warning whose whole text was pytest's session header.
+  - pytest-test
 
 # Findings the gate accepts as reviewed decisions (2026-12-21). The file holds
 # exact finding IDs (the file-size-check rows accepted while the oversized
