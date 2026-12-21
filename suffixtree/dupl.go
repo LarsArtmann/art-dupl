@@ -32,7 +32,7 @@ const maxStackKeys = 32
 // top-level goroutine). The map is cleared on release but retains its
 // internal hash table capacity, avoiding growth allocations on reuse.
 //
-//nolint:gochecknoglobals // sync.Pool is inherently global
+// sync.Pool is inherently global.
 var contextListPool = sync.Pool{
 	New: func() any {
 		return &contextList{lists: make(map[TokenValue][]Pos, 4)}
