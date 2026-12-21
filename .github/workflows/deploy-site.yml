@@ -44,9 +44,12 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: pnpm audit
-        run: pnpm audit --audit-level=high --omit=dev
-        continue-on-error: true
+      # No `continue-on-error` on a gate: from the pnpm migration (2026-08-15)
+      # until 2026-12-21 this step carried npm's `--omit=dev`, which pnpm
+      # rejects, so it failed on every run while the workflow stayed green.
+      # pnpm's spellings are `--prod` (production only) or none (all).
+      - name: pnpm audit (high or above, all dependencies)
+        run: pnpm audit --audit-level=high
 
       - run: pnpm exec astro check
 
@@ -54,7 +57,6 @@ jobs:
 
       - name: HTML Validation
         run: pnpm exec html-validate --config .htmlvalidate.json "dist/**/*.html"
-        continue-on-error: true
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
