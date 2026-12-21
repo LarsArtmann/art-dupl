@@ -185,7 +185,7 @@ func (t *STree) update() {
 // a c-transition. If not, then state (exs, (start, end)) is made
 // explicit (if not already so).
 //
-//nolint:nonamedreturns
+//nolint:nonamedreturns // the names say what the two results of the split test mean
 func (t *STree) testAndSplit(s *state, start, end Pos) (exs *state, endPoint bool) {
 	c := t.data[t.end]
 	if start <= end {
