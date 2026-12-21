@@ -15,7 +15,7 @@ import (
 // in the suffix tree. Without sentinels, short files (especially .templ with
 // statement-level tokenization) can fail to produce maximal repeats because
 // overlapping suffixes from adjacent files collapse into the same context.
-var sentinelCounter atomic.Int32 //nolint:gochecknoglobals // unique sentinel node ID counter
+var sentinelCounter atomic.Int32 // unique sentinel node ID counter
 
 // BadNodeType is a node type value that never appears in real parsed nodes.
 const BadNodeType int32 = -1
