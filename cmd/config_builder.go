@@ -172,6 +172,11 @@ func applyChangedIntFlags(cmd *cobra.Command, cfg *config.Config) {
 		cfg.SearchWorkers = val
 	}
 
+	if cmd.Flags().Changed("type-load-workers") {
+		val, _ := cmd.Flags().GetInt("type-load-workers")
+		cfg.TypeLoadWorkers = val
+	}
+
 	if cmd.Flags().Changed("test-threshold") {
 		val, _ := cmd.Flags().GetInt("test-threshold")
 		cfg.TestThreshold = val

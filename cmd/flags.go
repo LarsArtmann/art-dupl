@@ -137,6 +137,10 @@ func AddFlags(rootCmd *cobra.Command) {
 	rootCmd.Flags().
 		Int("search-workers", 0, "number of concurrent workers for suffix tree search (0 or 1 = sequential, >1 = parallel)")
 
+	// Root-only: modules whose type information loads at once
+	rootCmd.Flags().
+		Int("type-load-workers", 1, "number of modules whose type information loads at once (0 or 1 = one at a time, >1 = that many at once)")
+
 	// Root-only: diff mode flag for HTML output
 	rootCmd.Flags().
 		String("diff", "", "enable diff visualization for HTML output (values: side-by-side, inline, or true for side-by-side)")

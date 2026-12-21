@@ -25,6 +25,9 @@ type typeLoadOptions struct {
 	// verbose lists the files that got no type information once the load
 	// ends.
 	verbose bool
+
+	// workers is how many modules load their type information at once.
+	workers int
 }
 
 // typeLoadProgress turns the loader's per-module reports into stderr output:
