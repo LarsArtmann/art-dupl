@@ -17,6 +17,7 @@ import (
 	"strings"
 	"time"
 
+	"golang.org/x/sync/errgroup"
 	"golang.org/x/tools/go/packages"
 )
 
@@ -161,8 +162,26 @@ type TypeLoadObserver func(TypeLoadReport)
 //
 // This is significantly slower than parsing alone (10-100x) because it runs the
 // full Go type checker with import resolution.
+//
+// Several modules can load at once through LoadTypeAwareDataWithOptions
+// (TypeLoadOptions.Workers).
 func LoadTypeAwareData(ctx context.Context, files []string, eraseHash bool) (TypeAwareData, error) {
-	return LoadTypeAwareDataWithObserver(ctx, files, eraseHash, nil)
+	return LoadTypeAwareDataWithOptions(ctx, files, TypeLoadOptions{EraseHash: eraseHash})
+}
+
+// TypeLoadOptions configures LoadTypeAwareDataWithOptions.
+type TypeLoadOptions struct {
+	// EraseHash sets PreloadedAST.EraseHash on every loaded file (see
+	// LoadTypeAwareData).
+	EraseHash bool
+
+	// Workers is the number of modules whose type information is loaded at
+	// once. 0 and 1 load one module at a time.
+	Workers int
+
+	// Observer, when non-nil, is called once per finished module load, in
+	// sorted module-root order (see LoadTypeAwareDataWithObserver).
+	Observer TypeLoadObserver
 }
 
 // LoadTypeAwareDataWithObserver is LoadTypeAwareData with progress reporting:
@@ -175,6 +194,41 @@ func LoadTypeAwareDataWithObserver(
 	eraseHash bool,
 	observer TypeLoadObserver,
 ) (TypeAwareData, error) {
+	return LoadTypeAwareDataWithOptions(ctx, files, TypeLoadOptions{
+		EraseHash: eraseHash,
+		Observer:  observer,
+	})
+}
+
+// loadModuleFunc is the per-module load. It is a variable so tests can stand in
+// a failing or a slow module without building a broken Go module on disk.
+//
+//nolint:gochecknoglobals // seam: tests replace it to inject a failing or slow module
+var loadModuleFunc = loadModuleTypeAware
+
+// moduleLoad is one module's outcome of a load.
+type moduleLoad struct {
+	data     TypeAwareData
+	duration time.Duration
+}
+
+// LoadTypeAwareDataWithOptions is LoadTypeAwareData with the settings in opts.
+//
+// With Workers of 0 or 1 the modules load one after another, which is the
+// original behavior. With Workers of 2 or more, at most that many modules load
+// at once: one goroutine per module inside a bounded errgroup, each writing
+// into its own result map, so no two goroutines share a map. The maps are
+// merged after the load, in sorted module-root order, and the observer runs in
+// that same order, so the reports do not depend on which module finished first.
+//
+// A failing module ends the load: the errgroup's context cancels the sibling
+// loads and the first error is returned, as the sequential path returns the
+// first failing module's error.
+//
+// Every module's type information is retained until the load ends whatever the
+// worker count is, but several type checks are in flight at once, so peak
+// memory rises with Workers.
+func LoadTypeAwareDataWithOptions(ctx context.Context, files []string, opts TypeLoadOptions) (TypeAwareData, error) {
 	if len(files) == 0 {
 		return TypeAwareData{}, nil
 	}
@@ -200,8 +254,24 @@ func LoadTypeAwareDataWithObserver(
 
 	result := make(TypeAwareData, len(absFiles))
 	groups := groupFilesByModule(absFiles)
+	moduleDirs := slices.Sorted(maps.Keys(groups))
 
-	for _, moduleDir := range slices.Sorted(maps.Keys(groups)) {
+	if opts.Workers < 2 {
+		return loadModulesOneAtATime(ctx, groups, moduleDirs, opts, result)
+	}
+
+	return loadModulesSideBySide(ctx, groups, moduleDirs, opts, result)
+}
+
+// loadModulesOneAtATime loads the modules in sorted order, one after another.
+func loadModulesOneAtATime(
+	ctx context.Context,
+	groups map[string][]string,
+	moduleDirs []string,
+	opts TypeLoadOptions,
+	result TypeAwareData,
+) (TypeAwareData, error) {
+	for _, moduleDir := range moduleDirs {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
@@ -209,25 +279,82 @@ func LoadTypeAwareDataWithObserver(
 		moduleFiles := groups[moduleDir]
 		start := time.Now()
 
-		err := loadModuleTypeAware(ctx, moduleDir, moduleFiles, eraseHash, result)
-		if err != nil {
+		if err := loadModuleFunc(ctx, moduleDir, moduleFiles, opts.EraseHash, result); err != nil {
 			return nil, err
 		}
 
-		if observer != nil {
-			skipped := skippedTypeFiles(moduleFiles, result)
-
-			observer(TypeLoadReport{
-				ModuleDir: moduleDir,
-				Files:     len(moduleFiles),
-				Loaded:    len(moduleFiles) - len(skipped),
-				Skipped:   skipped,
-				Duration:  time.Since(start),
-			})
-		}
+		reportModuleLoad(opts.Observer, moduleDir, moduleFiles, result, time.Since(start))
 	}
 
 	return result, nil
+}
+
+// loadModulesSideBySide loads at most opts.Workers modules at once.
+func loadModulesSideBySide(
+	ctx context.Context,
+	groups map[string][]string,
+	moduleDirs []string,
+	opts TypeLoadOptions,
+	result TypeAwareData,
+) (TypeAwareData, error) {
+	loads := make([]moduleLoad, len(moduleDirs))
+	group, groupCtx := errgroup.WithContext(ctx)
+	group.SetLimit(opts.Workers)
+
+	for i, moduleDir := range moduleDirs {
+		moduleFiles := groups[moduleDir]
+
+		group.Go(func() error {
+			if err := groupCtx.Err(); err != nil {
+				return err
+			}
+
+			part := make(TypeAwareData, len(moduleFiles))
+			start := time.Now()
+			if err := loadModuleFunc(groupCtx, moduleDir, moduleFiles, opts.EraseHash, part); err != nil {
+				return err
+			}
+
+			loads[i] = moduleLoad{data: part, duration: time.Since(start)}
+
+			return nil
+		})
+	}
+
+	if err := group.Wait(); err != nil {
+		return nil, err
+	}
+
+	for i, moduleDir := range moduleDirs {
+		maps.Copy(result, loads[i].data)
+		reportModuleLoad(opts.Observer, moduleDir, groups[moduleDir], result, loads[i].duration)
+	}
+
+	return result, nil
+}
+
+// reportModuleLoad calls observer, when set, with the outcome of one loaded
+// module. result must already hold that module's files.
+func reportModuleLoad(
+	observer TypeLoadObserver,
+	moduleDir string,
+	moduleFiles []string,
+	result TypeAwareData,
+	duration time.Duration,
+) {
+	if observer == nil {
+		return
+	}
+
+	skipped := skippedTypeFiles(moduleFiles, result)
+
+	observer(TypeLoadReport{
+		ModuleDir: moduleDir,
+		Files:     len(moduleFiles),
+		Loaded:    len(moduleFiles) - len(skipped),
+		Skipped:   skipped,
+		Duration:  duration,
+	})
 }
 
 // skippedTypeFiles lists the module's requested files that produced no type
