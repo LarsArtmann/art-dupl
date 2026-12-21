@@ -203,7 +203,7 @@ func LoadTypeAwareDataWithObserver(
 // loadModuleFunc is the per-module load. It is a variable so tests can stand in
 // a failing or a slow module without building a broken Go module on disk.
 //
-//nolint:gochecknoglobals // seam: tests replace it to inject a failing or slow module
+// seam: tests replace it to inject a failing or slow module
 var loadModuleFunc = loadModuleTypeAware
 
 // moduleLoad is one module's outcome of a load.

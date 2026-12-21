@@ -269,7 +269,7 @@ func isSnippetLocalName(name string) bool {
 
 // predeclaredSnippetIdentifiers lists Go's universe-scope identifiers, which
 // never refer to templ-local bindings.
-var predeclaredSnippetIdentifiers = map[string]bool{ //nolint:gochecknoglobals // static universe-scope lookup
+var predeclaredSnippetIdentifiers = map[string]bool{ // static universe-scope lookup
 	"append": true, "bool": true, "byte": true, "cap": true, "clear": true,
 	"close": true, "complex": true, "complex64": true, "complex128": true,
 	"copy": true, "delete": true, "error": true, "false": true,
