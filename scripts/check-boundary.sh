@@ -143,8 +143,14 @@ mode="fast"
 case "${1:-}" in
 "") ;;
 --full) mode="full" ;;
---self-test) self_test ;;
--h | --help) help_text ;;
+--self-test)
+	self_test
+	exit $?
+	;;
+-h | --help)
+	help_text
+	exit 0
+	;;
 *)
 	echo "unknown argument: $1 (supported: --full, --self-test, --help)" >&2
 	exit 2
