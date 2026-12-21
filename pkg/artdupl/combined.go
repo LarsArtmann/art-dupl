@@ -38,7 +38,9 @@ func (d *detector) loadCombinedTypeData(
 		return nil, nil
 	}
 
-	typeData, err := golang.LoadTypeAwareDataWithOptions(ctx, goFiles, golang.TypeLoadOptions{Workers: d.cfg.TypeLoadWorkers})
+	typeData, err := golang.LoadTypeAwareDataWithOptions(ctx, goFiles, golang.TypeLoadOptions{
+		Workers: d.cfg.TypeLoadWorkers,
+	})
 	if err != nil {
 		if ctx.Err() == nil {
 			d.logger.Warn("Combined mode type loading failed, falling back to syntax-only", "err", err)
