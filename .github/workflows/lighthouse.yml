@@ -44,3 +44,6 @@ jobs:
         with:
           name: lighthouse-ci
           path: website/.lighthouseci/
+          # The report directory starts with a dot, and this action leaves hidden
+          # files out by default. The reports hold page metrics and no secrets.
+          include-hidden-files: true
