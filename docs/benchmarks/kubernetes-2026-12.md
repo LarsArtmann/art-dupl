@@ -33,8 +33,16 @@ identical digest means an identical set of groups. Every run printed:
 
 `Detected 2016 clone groups, 657 shown (340 non-actionable, 1019 filtered suppressed).`
 
-**The one-worker row is not final.** It contains a warm-up (finding 4); a
-repeat on a calm machine is queued and replaces the row when it has run.
+**The one-worker row is not final.** It contains a warm-up (finding 4). A
+first repeat (2026-12-21, 22:29 to 23:19) reproduced the digest and took
+8m58s of type loading in 50m05s, but its first four minutes overlapped this
+session's own work: two lint runs, a binary build, two type-aware probes and
+the boundary gate. The one-minute load reached 76, and the crawl took 30 s
+where every other run took 1 s. Those four minutes are the phase the row
+exists to measure, so the row waits for a second repeat. That one starts
+only after the measurement chain has ended and the session has declared its
+Go work finished (`rerun-w1-clean.sh`), samples the load from before the run
+starts, and replaces the row.
 
 ## Stages
 
@@ -81,8 +89,11 @@ more".
 4. **The one-worker run paid a build-cache warm-up.** Its root module took
    10m11s; every later run took 4m44s for the same module. The Go build cache
    had been trimmed at 02:57 that morning, and the first run recompiled part
-   of what the trimming removed. About 5.5 minutes of the 16 are warm-up; the
-   repeat will give the clean number.
+   of what the trimming removed. About 5.5 minutes of the 16 are warm-up. The
+   first repeat put the root module at 3m47s, faster than the 4m44s of every
+   later run, and the whole type load at 8m58s; a disturbance can only slow a
+   load, so that is an upper bound. Its first four minutes were disturbed
+   (see the sweep table), and the clean number comes from the second repeat.
 5. **More workers do not shorten the search.** The `search` row is 53 to 59
    minutes in every run and overlaps the other phases; the run's total is 43
    minutes at eight workers, against 57 at one.
@@ -108,7 +119,10 @@ Under `~/.cache/art-dupl-corpus/runs/kubernetes@b63bb470/`: `w{1,2,4,8}.out`
 (the report), `.err` (the timing report), `.json` (the JSON document) and
 `.meta` (start, load, memory, digest). The sweep log and the watcher's load
 samples are under `~/.cache/art-dupl-a9/` (`sweep.log`, `load.log`,
-`watchdog.log`).
+`watchdog.log`). The first repeat left `w1-first.*` (the sweep's one-worker
+run) beside `w1.*` (the repeat), with `rerun-w1.log` and its load samples in
+`rerun-w1.load`; the second repeat is `rerun-w1-clean.sh` with
+`rerun-w1-clean.log` and `rerun-w1-clean.load`.
 
 ## Method notes
 
@@ -126,8 +140,11 @@ samples are under `~/.cache/art-dupl-a9/` (`sweep.log`, `load.log`,
   script's default root, which is why the evidence is under
   `art-dupl-corpus` and not under `art-dupl-k8s`.
 - **Not done in this sweep:** a run with the build cache emptied (finding 4
-  rests on one warm-up and the trimmed-cache timestamp), and the one-worker
-  repeat.
+  rests on one warm-up and the trimmed-cache timestamp), and an undisturbed
+  one-worker repeat. The first repeat (2026-12-21, 22:29 to 23:19) overlapped
+  the session's own lint runs, build, probes and gate in its first four
+  minutes; the second waits for the chain and for the session's `go-work-done`
+  file before it tests for a calm machine.
 
 ## Related measurement
 
