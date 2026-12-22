@@ -61,6 +61,29 @@ pending owner decision). Validate detection changes at the default `-t 5`
 AND at a low threshold (`-t 3`, webphone's working threshold): the
 2026-11-22 session showed junk classes that are invisible at `-t 5`.
 
+## A Whole Tree at Several Worker Counts: `scripts/corpus-scale.sh`
+
+A sweep of a large tree needs a fixed flag set and one run at a time, which
+`scripts/corpus-scale.sh` holds to:
+
+```bash
+scripts/corpus-scale.sh fetch LarsArtmann/kubernetes <40-character sha>
+scripts/corpus-scale.sh sweep LarsArtmann/kubernetes <sha>   # 1 2 4 8 workers
+scripts/corpus-scale.sh collect LarsArtmann/kubernetes <sha>
+scripts/corpus-scale.sh --self-test                           # no network
+```
+
+- The commit is the full 40-character hash: GitHub serves a fetch by full
+  hash, and a short hash can match more than one commit. A checkout at
+  another commit is refused with exit 3; `--force` replaces it.
+- Every run has the same flags and differs in `--type-load-workers` only, so
+  the walls compare and the result digest must not. A digest that moves
+  between two worker counts is a defect, not a measurement.
+- The `.meta` file of each run holds the load and the free memory at the
+  start. Read it before trusting a wall.
+- The checkout, the binary and the runs live under `~/.cache/art-dupl-corpus`
+  (`CORPUS_ROOT`).
+
 ## Before/After Corpus Reports
 
 `templ-text-precision-2026-11-06.md` (issue #14, markup text) and
