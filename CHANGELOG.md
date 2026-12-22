@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A performance guide built on measured runs** (2026-12-22, plan A29c): `docs/PERFORMANCE.md` is rewritten
+  around three trees (333, 3,443 and 9,603 files analyzed): the wall of every stage, what each flag is worth
+  (`--workers`, `--search-workers`, `--type-load-workers`, `--incremental`, `--cache-dir`, `--timing`,
+  `--json-out`), and a list of what was not measured. The old guide promised a tree of 5,000 files in under a
+  minute; the measured tree of 9,603 files takes 19m58s with defaults and 42m49s in combined mode. It also
+  called `--incremental` incompatible with `--type-aware`, which has been wrong since the incremental parser
+  took type data. The website's performance page carries the same tables, `HOW_TO_USE.md` links both, and the
+  README's performance section no longer recommends a parse-cache flag that slowed every measured run.
 - **Three micro-benchmarks of the suffix-tree search walk, and a runner for before/after comparisons** (2026-12-21, plan A29b): `BenchmarkWalkTransAllocs`, `BenchmarkStackBufferFallback` and `BenchmarkContextListPool` in `suffixtree/micro_bench_test.go`, guarded by the allocation gate; they show that the pool saves two allocations per context list at every walk depth and that a walk allocates about 1.2 objects per token in the tree. `scripts/bench-ab.sh` compares two builds on one corpus in alternating rounds, writes one benchstat file per arm from the timing report, digests every run's clone set, and can wait for a calm machine (`--calm-load`); `--self-test` checks it.
 - **`scripts/fix-rows.py` strikes table rows only when the row is unambiguous** (2026-12-21, plan A21a): the documentation tool that rewrites a table row into `| ~~3~~ **verdict** | ~~cell~~ |` now requires a bare row number to sit on exactly one row of the file and an anchored verdict (`{"3": ["anchor text", "verdict"]}`) to match exactly one row carrying the anchor; otherwise it exits 2 and writes nothing. `--dry-run` reports without writing. The session tool it replaces matched by row number alone and struck the first match, which over-struck seven rows in a pass. 19 hermetic probes under `--self-test`, run by the flake check `fix-rows`. Prose strikes were the second session tool; they go through `scripts/annotate-status-items.py` (`N@anchor` keys, `--verify` to preview), and both old call forms still work through forwarders.
 - **The pipeline's findings gate runs on manual commits** (2026-12-21, plan A26b.3 to A26b.6): `.buildflow-baseline.json` records the reviewed findings (three whole-rule accepts with their reasons in AGENTS.md, and 85 exact identifiers of the file-size check), `.buildflow.yml` names it, and `buildflow --build-mode pre-commit` exits 0 with no error finding. `.githooks/pre-commit` chains that gate as its fifth check on the staged files; since 2026-12-17 it was deliberately not chained because it failed on findings that already existed. `docs/buildflow-run-policy.md` states the one-pipeline-at-a-time rule. The `pytest-test` step is skipped: the repository has no pytest tests.
@@ -53,67 +61,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The boundary gate fails on an untidy module file** (2026-12-19): `scripts/check-boundary.sh` runs `go mod tidy` and fails when `go.mod` or `go.sum` change, leaving the tidied files in the tree. The CI Lint job ran that check and the local gate did not, which is how the dependency refresh went red on 2026-12-18.
 - **Reports and baselines record which git tree was scanned** (2026-12-19): text footers read `[art-dupl <version>, tree <sha>]` (`tree <sha> dirty` with uncommitted changes), JSON reports carry a `tree` field, HTML reports show a tree badge, and `art-dupl baseline` stores the tree in the baseline file, which `check` records but never compares; outside a git repository the output is unchanged. Closes #19.
 - **`scripts/ledger-diff.sh` lists the clone groups a `-t 1` self-scan shows that `docs/SELF_CLEAN_LEDGER.md` has not recorded** (2026-12-19): groups are keyed by their content hash, which survives a move. The script exits 1 while there is a group to judge, and `--record` appends one `ledger-group` line per new group. Its `--self-test` (19 checks on a throwaway fixture) runs as the flake's `ledger-diff` check. The first run found one group nobody had judged; it is extracted (see Chore).
-# Changelog
 
-All notable changes to art-dupl will be documented in this file.
+### Changed
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
-## [Unreleased]
-
-- **A performance guide built on measured runs** (2026-12-22, plan A29c): `docs/PERFORMANCE.md` is rewritten
-  around three trees (333, 3,443 and 9,603 files analyzed): the wall of every stage, what each flag is worth
-  (`--workers`, `--search-workers`, `--type-load-workers`, `--incremental`, `--cache-dir`, `--timing`,
-  `--json-out`), and a list of what was not measured. The old guide promised a tree of 5,000 files in under a
-  minute; the measured tree of 9,603 files takes 19m58s with defaults and 42m49s in combined mode. It also
-  called `--incremental` incompatible with `--type-aware`, which has been wrong since the incremental parser
-  took type data. The website's performance page carries the same tables, `HOW_TO_USE.md` links both, and the
-  README's performance section no longer recommends a parse-cache flag that slowed every measured run.
-- **Three micro-benchmarks of the suffix-tree search walk- **Three micro-benchmarks of the suffix-tree search walk, and a runner for before/after comparisons** (2026-12-21, plan A29b): `BenchmarkWalkTransAllocs`, `BenchmarkStackBufferFallback` and `BenchmarkContextListPool` in `suffixtree/micro_bench_test.go`, guarded by the allocation gate; they show that the pool saves two allocations per context list at every walk depth and that a walk allocates about 1.2 objects per token in the tree. `scripts/bench-ab.sh` compares two builds on one corpus in alternating rounds, writes one benchstat file per arm from the timing report, digests every run's clone set, and can wait for a calm machine (`--calm-load`); `--self-test` checks it.
-- **`scripts/fix-rows.py` strikes table rows only when the row is unambiguous** (2026-12-21, plan A21a): the documentation tool that rewrites a table row into `| ~~3~~ **verdict** | ~~cell~~ |` now requires a bare row number to sit on exactly one row of the file and an anchored verdict (`{"3": ["anchor text", "verdict"]}`) to match exactly one row carrying the anchor; otherwise it exits 2 and writes nothing. `--dry-run` reports without writing. The session tool it replaces matched by row number alone and struck the first match, which over-struck seven rows in a pass. 19 hermetic probes under `--self-test`, run by the flake check `fix-rows`. Prose strikes were the second session tool; they go through `scripts/annotate-status-items.py` (`N@anchor` keys, `--verify` to preview), and both old call forms still work through forwarders.
-- **The pipeline's findings gate runs on manual commits** (2026-12-21, plan A26b.3 to A26b.6): `.buildflow-baseline.json` records the reviewed findings (three whole-rule accepts with their reasons in AGENTS.md, and 85 exact identifiers of the file-size check), `.buildflow.yml` names it, and `buildflow --build-mode pre-commit` exits 0 with no error finding. `.githooks/pre-commit` chains that gate as its fifth check on the staged files; since 2026-12-17 it was deliberately not chained because it failed on findings that already existed. `docs/buildflow-run-policy.md` states the one-pipeline-at-a-time rule. The `pytest-test` step is skipped: the repository has no pytest tests.
-- **`scripts/corpus-scale.sh`: repeatable runs on a large corpus** (2026-12-21, plan A9.1 to A9.4): `fetch` clones into `~/.cache/`, verifies the sha and refuses a moved sha without an override; `run` records one run with fixed flags and `--timing` to files plus a meta file; `sweep` runs 1, 2, 4 and 8 type-load workers and waits for a calm machine; `collect` prints one table with the result digest of each run. The peak memory is kept with its unit (`9.3 GiB`): the first version printed the number and said MiB whatever the report said. Self-test: 43 hermetic checks, the flake check `corpus-scale`. First use: kubernetes `b63bb470` on 2026-12-21, four runs with one result digest.
-- **The website's social preview is complete and cannot go stale unnoticed** (2026-12-20, plan A30a): the landing page's card now carries the page title as `og:title` and `twitter:title`, the image's width, height and alt text, and `og:site_name`; documentation pages (Starlight) gained `og:image` with the same three companions and `twitter:image`; the preview image was recaptured from the corrected page; and the new `scripts/og-image.sh` stamps the image against the eight sources it shows (flake check `og-image`, `--regen` to recapture). Verified with a build: every tag renders exactly once, the sitemap lists 14 URLs, `robots.txt` names it, canonical URLs are absolute, and the live site serves the image.
-- **Parallel type loading for trees with many modules** (2026-12-21, plan A8, issue #16): `--type-load-workers N` loads the type information of up to N modules at once in `--type-aware`, `--suggest-generics` and combined runs; the default of 1 keeps the one-module-at-a-time behavior. The result is the same as with one worker. Several type checks run at once, so memory use rises with the number of workers. The SDK mirrors the setting as `Options.TypeLoadWorkers`.
-- **Lighthouse CI measures the live website** (2026-12-21, plan A30b): a `Lighthouse` workflow runs after every successful deploy and on demand, collects three Lighthouse runs each for the landing page, the installation guide and the output-formats guide, and asserts the median run against `website/lighthouserc.json`. The reports are uploaded as a workflow artifact, never to a public URL. The budgets come from the first run (three pages: performance 1, accessibility 1 and twice 0.96, best practices 1, search engine optimization 1): performance and best practices must stay at 0.95 or above, accessibility and search engine optimization at 1, and a missed budget fails the workflow. The landing page's first of three runs is cold (0.84 and 0.95 in two runs where the second and third scored 1), so performance keeps a margin and the median of three runs is asserted.
-- **The task-boundary gate tells the truth on a loaded machine** (2026-12-21, plan A20b.5): `scripts/check-boundary.sh` prints a note when the one-minute load is more than twice the CPU count, runs its two `go test` commands with an explicit `-timeout 15m`, and shows the last 40 lines of BuildFlow's output when the lint step fails instead of discarding it. `--self-test` runs eight hermetic checks (the flake check `boundary-gate`), `--help` prints the header, and both modes exit instead of falling through into the gate.
-- **Empty-snapshot guard in the docs-freshness gate** (2026-12-20, plan A20b, "guard C" of the empty-snapshot proposal): `scripts/check-docs-freshness.sh` now lists every `docs/status/*.md` that has no H1 or no content line beside stamps, banners and HTML comments, so a snapshot that a session left empty is seen instead of being archived by hand later. It warns by default and fails `--strict`. The script gained `--self-test` (six checks on a throwaway tree), which runs as the flake check `docs-freshness`.
-- **Kubernetes generated files are filtered: marker-less `deepcopy.go` and `types_swagger_doc_generated.go`**
-  (2026-12-17, gogenfilter v3.8.0, gogenfilter#104): kubernetes/kubernetes writes both under a license-only
-  boilerplate, so they carry no "Code generated" line and polluted every scan (67 such files at `b63bb470`).
-  Both are now detected by shape: a `deepcopy.go` whose top-level functions are all `DeepCopy`, `DeepCopyInto`
-  or `DeepCopyObject`, and a `_swagger_doc_generated.go` carrying the `AUTO-GENERATED FUNCTIONS` banner. Two
-  `--include-generated` categories restore them, `deepcopy` and `swagger-doc`, and `all` includes both. A
-  hand-written `deepcopy.go` that declares anything else stays in the analysis.
-- **`--json-out FILE`: a second render target from the same analysis** (2026-12-16, #15): `--html` puts the human
-  report on stdout and carried nothing machine-readable, so the triage list (`hash`, `size`, `category`,
-  occurrences, `generics_candidate`) cost a second `--json` scan of the same tree — 54.6 s wall and 771 MB of
-  allocations on a 301-file consumer repo. `--json-out` renders the JSON document from the SAME analysis (the
-  match stream is buffered once and replayed to both renderers, so crawl and detection never run twice) and
-  keeps the sidecar identical to what `--json` alone emits for the same matches, suppression, and `--sort`
-  order, including the `anchor_id` values the HTML report deep-links to. It creates missing parent directories
-  (like `--html-out`) and refuses combinations that would silently drop the file (`--all`, `--dump-tokens`,
-  `--list-patterns`, `--recommend-threshold`, `--diff-report`) or overwrite the HTML report (shared path).
-- **`--json-out` on `check` and `stats`** (2026-12-17): both subcommands write the sidecar from the groups they
-  already built, so `check --json-out triage.json` yields the `check --json` document (the new groups plus the
-  `baseline` block) beside the text report, and `stats --json-out stats.json` the statistics document of
-  `stats --format json`. Both used to reject the flag as unknown. `check` refuses a path that names its baseline
-  file, `stats` one that names `--output-file`, and every command refuses `--json-out -` (stdout carries the
-  primary report).
-- **`--timing` tells a type-aware run where the time goes** (2026-12-17, closes #17): `type-load` lists one row
-  per Go module, slowest first, with `N/M files typed`; the former `print` row is split into `search-wait` (the
-  time the output phase waited for the search) and `print` (formatting after the last match arrived); a
-  `peak memory` row gives the high-water mark of the process's resident memory (Linux and macOS).
-- **The type load shows progress and reports what it skipped** (2026-12-17): `--type-aware` and
-  `--suggest-generics` print one line per module as its types load (`N/M files typed in X`). Under `--verbose`
-  every file without type information is listed with its reason: a test file (the load covers no tests), a file
-  built for another platform, a 0-byte file, or one removed after the crawl.
-- **`scripts/ci-green.sh`: a per-commit CI-green check over every gate workflow** (2026-12-19): one line per workflow and the exit code 0 when all are green, 1 when not, 2 on a usage error or a commit without runs; flags `--sha`, `--wait`, `--retry` and `--all`. It replaces the hand-rolled `gh run list` poll.
-- **The Clone Detection workflow is a real gate** (2026-12-19): it builds art-dupl from the commit it checks (it installed `@latest`), requires the committed baseline, runs a `check` command that exists, writes the JSON report with `--json-out` for the failure artifact, and triggers on `fork`. Before, the step passed `--output-dir`, which `check` does not know, so it always failed behind `|| true`, and no baseline file existed. `.art-dupl-baseline.json` is now committed, recorded at `-t 15` with zero clone groups. To accept new clones: `go run ./cmd/art-dupl baseline . -t 15` and commit the file with the change that added them.
-- **The boundary gate fails on an untidy module file** (2026-12-19): `scripts/check-boundary.sh` runs `go mod tidy` and fails when `go.mod` or `go.sum` change, leaving the tidied files in the tree. The CI Lint job ran that check and the local gate did not, which is how the dependency refresh went red on 2026-12-18.
-- **Reports and baselines record which git tree was scanned** (2026-12-19): text footers read `[art-dupl <version>, tree <sha>]` (`tree <sha> dirty` with uncommitted changes), JSON reports carry a `tree` field, HTML reports show a tree badge, and `art-dupl baseline` stores the tree in the baseline file, which `check` records but never compares; outside a git repository the output is unchanged. Closes #19.
-- **`scripts/ledger-diff.sh` lists the clone groups a `-t 1` self-scan shows that `docs/SELF_CLEAN_LEDGER.md` has not recorded** (2026-12-19): groups are keyed by their content hash, which survives a move. The script exits 1 while there is a group to judge, and `--record` appends one `ledger-group` line per new group. Its `--self-test` (19 checks on a throwaway fixture) runs as the flake's `ledger-diff` check. The first run found one group nobody had judged; it is extracted (see Chore).
+- **The test-file rules of the suppression filter apply to groups that live in test files only** (2026-12-22):
+  `--test-threshold` and `--suppress-test-low` read the test mark and the priority of a group's first clone.
+  A group with one member in production code was shown or suppressed by the order of its clones, and with a
+  fixed order by which file name sorted first. A group with any member outside a test file is a production
+  finding now and is never hidden by these two rules, and the low-priority rule needs every clone to be low
+  priority. Pinned by `TestShouldSuppressGroup_TestRulesNeedTestOnlyGroups`, the first test of either rule.
+- **A group's clones have one order** (2026-12-22): groups are assembled with their clones ordered by file and
+  position, on the command line and in the SDK. The first clone decides what the statistics report says about
+  a group, and the order used to be the order in which the search delivered the fragments. The shown groups
+  do not change; the order of clones inside a group in a report can.
 
 ### Fixed
 
