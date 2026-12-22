@@ -32,7 +32,13 @@ import (
 //	                               no stream equality: only the first run against
 //	                               the entries and the warm runs are measured
 //
-//	go test -tags typecachebench -run TestTypeCacheWallOnTree -count=1 -v ./syntax/golang/
+// A large tree needs go test's -timeout. Four cached loads of kubernetes
+// (about 10,000 files) take 35 minutes at one worker and 18 at eight, and a
+// full pass there is seven loads. Without the flag go test stops the test at
+// its default of ten minutes, after the entries are written and before one
+// line of the report.
+//
+//	go test -tags typecachebench -run TestTypeCacheWallOnTree -count=1 -v -timeout 120m ./syntax/golang/
 func TestTypeCacheWallOnTree(t *testing.T) {
 	tree := os.Getenv("ARTDUPL_TYPECACHE_TREE")
 	dir := os.Getenv("ARTDUPL_TYPECACHE_DIR")
