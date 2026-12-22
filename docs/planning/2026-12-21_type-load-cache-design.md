@@ -197,7 +197,7 @@ Alternative considered and set aside: one `go.work` over all modules, one
 load. It changes the package graph (workspace mode) for every consumer and
 does nothing for the kubernetes root, which is the floor by itself.
 
-## 7. Prototype (A28.3), state on 2026-12-22 at 01:50
+## 7. Prototype (A28.3), state on 2026-12-22 at 03:25
 
 **Compiled and tested, measured on the small tree only.** The prototype was
 written while a measurement chain owned the machine. Its first compile, made
@@ -265,6 +265,52 @@ Two facts of the runs:
 - At eight workers the listing is summed over parallel listings (19.5 s of
   process time inside a 4.4 s wall), so the column is process time, not wall
   time.
+
+### Measured on the large tree (2026-12-22, kubernetes `b63bb470`)
+
+10,198 Go files in 40 modules, 10,048 entries of 64 MiB. Only the cached half
+was measured (`ARTDUPL_TYPECACHE_CACHED_ONLY=1`, four cached loads per pass);
+the fresh walls are the worker sweep's five runs of the same tree
+(`docs/benchmarks/kubernetes-2026-12.md`), not interleaved pairs. The machine
+was shared (one-minute load 26 to 130), which is why the comparison rests on
+how close the two sides are, not on a percentage.
+
+| Type-load workers | Fresh type check (the sweep)    | Cached, median of 3 | Listing per cached run | The last cached run                        |
+| ----------------- | ------------------------------- | ------------------- | ---------------------- | ------------------------------------------ |
+| 1                 | 8m58s (16m07s in the first run) | 8m39s               | 8m43s                  | 41 modules hit, 0 loaded, 10,048 file hits |
+| 8                 | 4m44s                           | 4m36s               | 30m00s (process time)  | 41 modules hit, 0 loaded, 10,048 file hits |
+
+**The cache saves nothing on the large tree either.** Every module hits and
+every file hits on every run (0 misses, 0 write errors), and a cached load
+still costs what a full load costs.
+
+### What the numbers say
+
+1. **The cached path is the listing.** A cached load does no type-checking:
+   it lists the packages of every module to compute the keys, reads the
+   entries and replays them. That listing is 8m43s of an 8m39s wall at one
+   worker (the listing runs inside the wall, so the two are one measurement
+   up to noise) and 30 minutes of process time inside a 4m36s wall at eight.
+2. **The type-load wall is the listing.** A full load costs 8m58s where the
+   listing alone costs 8m43s, and 4m44s where it costs 4m36s. With a warm
+   build cache the type-checking itself is a small tail. The first one-worker
+   run of the sweep (16m07s) is the cold build cache, not the checking.
+3. **A cache keyed by the package listing cannot beat a load that is itself
+   the package listing.** The prototype reads every type it needs from disk
+   and still waits as long as before.
+4. One file of the small tree never gets an entry and makes its module a
+   miss on every run (15 of 16 modules hit). On the large tree no module
+   misses.
+
+### Verdict
+
+No-go for this design. The decision record is
+`docs/adr/0030-type-load-cache-no-go.md`. A second attempt has to cache the
+listing itself (its key: the module file, the sum file, the toolchain and the
+build inputs, checked against directory modification times), so that a cached
+run runs no `go list` at all; then the entries are worth reading. The worker
+flag (`--type-load-workers`) gives the same saving today without a cache
+directory, an invalidation surface or a second on-disk format.
 
 Where the prototype differs from sections 3 and 4:
 
