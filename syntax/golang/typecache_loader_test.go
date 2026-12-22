@@ -319,4 +319,3 @@ func withModuleLoader(t *testing.T, loader moduleLoadFunc) {
 
 	t.Cleanup(func() { loadModuleFunc = previous })
 }
-
