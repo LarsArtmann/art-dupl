@@ -39,6 +39,7 @@ func TestTypeCachePutGetRoundTrip(t *testing.T) {
 
 func TestTypeCacheRejectsNonHexKey(t *testing.T) {
 	dir := t.TempDir()
+
 	store, err := NewTypeCache(dir, 0)
 	if err != nil {
 		t.Fatalf("NewTypeCache failed: %v", err)
