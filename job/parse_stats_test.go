@@ -145,6 +145,30 @@ func twoFiles(setup *testutil.TestFileSetup) chan string {
 	return fchan
 }
 
+func TestSetTypeAwareDataPicksTheCacheKeyTag(t *testing.T) {
+	// The tag keeps the cache keys of the two hash dispositions apart.
+	tests := []struct {
+		eraseHash bool
+		want      string
+	}{
+		{false, "ta"},
+		{true, "sg"},
+	}
+
+	for _, tt := range tests {
+		parser := NewIncrementalParser(t.TempDir(), false, golang.DetectionModeSemantic, 0, 0, 0)
+		if parser.typeAwareTag != "" {
+			t.Fatalf("a new parser carries no tag, got %q", parser.typeAwareTag)
+		}
+
+		parser.SetTypeAwareData(golang.TypeAwareData{"a.go": {EraseHash: tt.eraseHash}})
+
+		if got := parser.typeAwareTag; got != tt.want {
+			t.Errorf("erase hash %t tags the cache key %q, got %q", tt.eraseHash, tt.want, got)
+		}
+	}
+}
+
 func TestProfileConvertsTheUnitsOfTheRuntime(t *testing.T) {
 	// A collection makes the pause total non-zero.
 	runtime.GC()
