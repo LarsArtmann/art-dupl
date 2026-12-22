@@ -1,0 +1,129 @@
+package job
+
+import (
+	"math"
+	"runtime"
+	"testing"
+
+	"github.com/LarsArtmann/art-dupl/internal/testutil"
+	"github.com/LarsArtmann/art-dupl/syntax/golang"
+)
+
+// Survivors of the mutation run of 2026-12-22 asked for these tests: a count
+// that only one file contributed to, a unit conversion nobody read, a
+// boundary that would turn one worker into many, and a sentinel whose value
+// nothing pinned.
+
+const statsTestSecondFile = `package main
+
+// one comment line
+func main() {
+	println("hello")
+	println("world")
+}
+`
+
+func TestParseStatsSumTheLinesOfEveryFile(t *testing.T) {
+	setup := testutil.NewTestFileSetup(t)
+
+	err := setup.CreateTestFile("first.go", testContentSimple)
+	if err != nil {
+		t.Fatalf("failed to create the first file: %v", err)
+	}
+
+	err = setup.CreateTestFile("second.go", statsTestSecondFile)
+	if err != nil {
+		t.Fatalf("failed to create the second file: %v", err)
+	}
+
+	first := countLines([]byte(testContentSimple))
+	second := countLines([]byte(statsTestSecondFile))
+	if first == second {
+		t.Fatalf("fixture: the two files must differ in length, both have %d lines", first)
+	}
+
+	wantLines := first + second
+	files := func() chan string {
+		fchan := make(chan string, 2)
+		fchan <- setup.GetFilePath("first.go")
+		fchan <- setup.GetFilePath("second.go")
+		close(fchan)
+
+		return fchan
+	}
+	assertCounts := func(t *testing.T, stats ParseStatsMixin) {
+		t.Helper()
+
+		if stats.FilesCount != 2 || stats.LinesCount != wantLines {
+			t.Errorf("two files of %d and %d lines: got %d files and %d lines", first, second, stats.FilesCount, stats.LinesCount)
+		}
+	}
+
+	t.Run("sequential", func(t *testing.T) {
+		schan, statsChan := Parse(t.Context(), files(), golang.DetectionModeSemantic, 0, nil)
+
+		for range schan {
+		}
+
+		assertCounts(t, (<-statsChan).ParseStatsMixin)
+	})
+
+	t.Run("parallel", func(t *testing.T) {
+		schan, statsChan := ParseParallel(t.Context(), files(), 2, golang.DetectionModeSemantic, 0, nil)
+
+		for range schan {
+		}
+
+		assertCounts(t, (<-statsChan).ParseStatsMixin)
+	})
+
+	t.Run("incremental and parallel", func(t *testing.T) {
+		parser := NewIncrementalParser(setup.TmpDir+"/cache", false, golang.DetectionModeSemantic, 0, 0, 0)
+		schan, statsChan := parser.ParseIncrementalParallel(t.Context(), files(), 2)
+
+		for range schan {
+		}
+
+		assertCounts(t, (<-statsChan).ParseStatsMixin)
+	})
+}
+
+func TestProfileConvertsTheUnitsOfTheRuntime(t *testing.T) {
+	// A collection makes the pause total non-zero.
+	runtime.GC()
+
+	result := Profile()
+	m := ReadMemStats()
+
+	cases := []struct {
+		name string
+		got  float64
+		want float64
+	}{
+		{"TotalAllocMB", result.TotalAllocMB, float64(m.TotalAlloc) / 1024 / 1024},
+		{"SysMB", result.SysMB, float64(m.Sys) / 1024 / 1024},
+		{"PauseTotalMS", result.PauseTotalMS, float64(m.PauseTotalNs) / 1000000},
+	}
+
+	for _, c := range cases {
+		if c.want <= 0 || math.Abs(c.got/c.want-1) > 0.5 {
+			t.Errorf("%s: got %g, the runtime reports %g", c.name, c.got, c.want)
+		}
+	}
+}
+
+func TestNormalizeWorkerCountKeepsOneWorkerSequential(t *testing.T) {
+	if runtime.GOMAXPROCS(0) < 2 {
+		t.Skip("one CPU: a request for one worker and the default are the same")
+	}
+
+	if got := normalizeWorkerCount(1); got != 1 {
+		t.Errorf("one worker means sequential: got %d", got)
+	}
+}
+
+func TestBadNodeTypeIsOutsideTheNodeTypeRange(t *testing.T) {
+	if BadNodeType >= 0 {
+		t.Errorf("the bad-node sentinel must not be a real node type: %d", BadNodeType)
+	}
+}
