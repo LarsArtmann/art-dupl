@@ -10,7 +10,7 @@ import (
 
 // Version information - can be overridden during build.
 var (
-	Version = "dev"     // Build-time variables meant to be overridden
+	Version = "dev" // Build-time variables meant to be overridden
 	Commit  = "unknown"
 	Date    = "unknown"
 )
