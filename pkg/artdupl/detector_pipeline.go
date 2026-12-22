@@ -258,6 +258,8 @@ func (d *detector) streamCloneGroups(
 }
 
 // collectMatchesIntoGroups collects matches from a channel and groups them by hash.
+// The fragments of a group are then ordered by file and position, as the CLI
+// orders them, so both surfaces show a group's clones in the same order.
 func collectMatchesIntoGroups(
 	ctx context.Context,
 	matchesChan <-chan syntax.Match,
@@ -277,6 +279,10 @@ func collectMatchesIntoGroups(
 				groups[match.Hash] = append(groups[match.Hash], frag)
 			}
 		}
+	}
+
+	for _, frags := range groups {
+		syntax.SortGroupFragments(frags)
 	}
 
 	return groups, nil
