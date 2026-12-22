@@ -70,12 +70,12 @@ func TestFindDuplOverReportsACloneOfExactlyTheThresholdLength(t *testing.T) {
 }
 
 func TestFindDuplOverNeedsTwoDifferentTokensBeforeAClone(t *testing.T) {
-	// a b a b: "a" and "a b" start at 0 and 2, once at the start of the
-	// stream and once after "b". "b" starts at 1 and 3 and is not a clone:
-	// both occurrences follow "a", so the repeat could be extended to the
-	// left.
+	// a b a b: "a b" starts at 0 and 2, once at the start of the stream and
+	// once after "b", so it is a clone. "b" starts at 1 and 3 and is not
+	// one: both occurrences follow "a", so the repeat could be extended to
+	// the left.
 	got := matchesOf(t, []TokenValue{1, 2, 1, 2}, 1)
-	want := []Match{{Ps: []Pos{0, 2}, Len: 1}, {Ps: []Pos{0, 2}, Len: 2}}
+	want := []Match{{Ps: []Pos{0, 2}, Len: 2}}
 
 	if !sameMatches(got, want) {
 		t.Fatalf("threshold 1 on a b a b: got %v, want %v", got, want)
