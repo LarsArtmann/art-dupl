@@ -189,7 +189,76 @@ Open questions:
 - Q3: is it worth it? Decided in A28.4 on the prototype's numbers. Proposed
   acceptance: a second-run type-load wall under 30 seconds on kubernetes
   with identical output in the five scenarios.
+- Q4 (added by the prototype, section 7): one entry per file makes one small
+  file per Go file. Is 9,603 files on kubernetes a cost, and is an entry per
+  package worth its shared-key complexity?
 
 Alternative considered and set aside: one `go.work` over all modules, one
 load. It changes the package graph (workspace mode) for every consumer and
 does nothing for the kubernetes root, which is the floor by itself.
+
+## 7. Prototype (A28.3), state on 2026-12-21 at 23:10
+
+**Written, not yet compiled.** The code below was written while a
+measurement chain owned the machine, so it has only been type-checked by the
+editor's language server and formatted; no test of it has run. The
+auto-commit daemon committed part of it uncompiled (`1664a907`, `2ee219fc`);
+nothing was pushed. The first compile, the tests and the numbers follow
+once the machine is quiet, and this section is then replaced by their
+result. A compile that a queued benchmark step made at 23:24 failed with
+five errors in the two new files (an identifier node used as a string, a
+variadic call in a form Go rejects, and three fields the package library
+has no field for: the standard-library mark and the cgo file list); they
+are fixed, and a package is now keyed by its original Go sources and its
+non-Go sources, because the generated cgo files live in a directory that
+changes its name on every load. No compile has confirmed the fix.
+
+What exists:
+
+- `syntax/golang/typecache.go`: the entry (`CachedTypes`: identifier types,
+  instantiation types and interface-method flags by byte offset, the package
+  path and the generic declarations), the store interface, the cached module
+  load and its statistics.
+- `syntax/golang/typecache_keys.go`: the key computation and the package
+  listing.
+- `cache/typecache.go`: the file store, one document per key, with the
+  pruning gap of the AST cache (110 and 90 percent of a budget).
+- Tests: the replay against a fresh transform in both hash dispositions and
+  a JSON round trip (`typecache_test.go`); the scenarios on a temporary
+  module (`typecache_loader_test.go`): unchanged, a leaf file changed, the
+  imported file changed, a corrupt entry, both hash dispositions.
+- The measurement (`typecache_tree_test.go`, build tag `typecachebench`):
+  type-load wall of a real tree without the cache, on the first run with it
+  and on later runs, three runs each, and the token stream of every file
+  compared between a load and a cached load.
+
+Where the prototype differs from sections 3 and 4:
+
+- The entry holds more than section 3 lists. Building the record found a
+  third read of the type table: the instantiated type of a generic use
+  (`Box[int]`), which distinguishes an instantiation from an index. The
+  generic-declaration index (`CollectGenericDecls`) reads the preloaded tree
+  as well, so the entry carries the declarations by package path.
+- Entries are stored per file, named by the file's key, in one directory,
+  not per package under a module directory. A tree of 9,603 files makes
+  9,603 small files; whether that is a problem is open (Q4).
+- An import from outside the tree is keyed by the module path and version
+  the package listing reports, with its replacement when it has one, not by
+  hashing the files that pin it. A version bump in `go.sum` changes the
+  reported version, which is scenario 4 without hashing every `go.sum`.
+  A module without a version (the main module, a checkout, a local
+  replacement) is keyed by the content of its files, as designed.
+- The standard library is covered by the toolchain key alone; a modified
+  `GOROOT` source file is not seen (Q2).
+- The package listing comes from `go/packages` in listing mode, the library
+  the loader already uses, not from a separate `go list` call.
+
+Not done:
+
+- Scenarios 4 (a dependency's version in `go.sum`) and 5 (the toolchain) are
+  covered by the key's construction but by no test.
+- No flag switches the cache on. The measurement goes through the build-tag
+  test; the flags, their documentation and the count gate belong to the
+  decision of A28.4.
+- The entry size on the kubernetes tree and the second-run wall (A28.3c)
+  are unmeasured.
