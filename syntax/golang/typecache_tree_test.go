@@ -72,16 +72,6 @@ func TestTypeCacheWallOnTree(t *testing.T) {
 	}
 
 	options := TypeLoadOptions{Workers: workers}
-	cachedOptions := TypeLoadOptions{Cache: store, Workers: workers}
-
-	var fresh []time.Duration
-
-	var freshData map[string]*PreloadedAST
-
-	if typeChecks > 0 {
-		fresh = loadWalls(t, files, options, typeChecks)
-		freshData = loadTree(t, files, options)
-	}
 
 	coldStats := &TypeCacheStats{}
 	coldStart := time.Now()
@@ -89,11 +79,30 @@ func TestTypeCacheWallOnTree(t *testing.T) {
 	cold := time.Since(coldStart)
 
 	warmStats := &TypeCacheStats{}
-	cached := loadWalls(t, files, TypeLoadOptions{Cache: store, Workers: workers, CacheStats: warmStats}, 3)
-	cachedData := loadTree(t, files, cachedOptions)
+	cachedOptions := TypeLoadOptions{Cache: store, Workers: workers, CacheStats: warmStats}
+
+	// A fresh load and a cached load alternate, so a change in the machine's
+	// load during the pass weighs on both sides alike.
+	const pairs = 3
+
+	var fresh, cached []time.Duration
+
+	var freshData, cachedData TypeAwareData
+
+	for range pairs {
+		if typeChecks > 0 {
+			freshStart := time.Now()
+			freshData = loadTree(t, files, options)
+			fresh = append(fresh, time.Since(freshStart))
+		}
+
+		cachedStart := time.Now()
+		cachedData = loadTree(t, files, cachedOptions)
+		cached = append(cached, time.Since(cachedStart))
+	}
 
 	entries := countEntries(t, store)
-	listingPerRun := warmStats.Listing / 3
+	listingPerRun := warmStats.Listing / pairs
 
 	t.Logf(
 		"tree %s: %d Go files, %d type-load workers; %d entries of %s",
@@ -104,15 +113,19 @@ func TestTypeCacheWallOnTree(t *testing.T) {
 		bytesOf(store.bytes()),
 	)
 	t.Logf("first run with the cache, which writes the entries: %s (listing %s)", cold, coldStats.Listing)
-	t.Logf("then %s, of which listing is %s per run", median(cached), listingPerRun)
+	t.Logf("cached, median of %d runs: %s, of which listing is %s per run", pairs, median(cached), listingPerRun)
+
+	if typeChecks > 0 {
+		t.Logf("fresh, median of %d runs: %s", pairs, median(fresh))
+		t.Logf("pairs, fresh then cached: %s", wallsPaired(fresh, cached))
+	}
+
 	t.Logf("the last cached run hit %d and loaded %d modules: %d file hits, %d file misses, %d write errors",
 		warmStats.ModulesHit, warmStats.ModulesLoaded, warmStats.FileHits, warmStats.FileMisses, warmStats.WriteErrors)
 
 	if typeChecks == 0 {
 		return
 	}
-
-	t.Logf("type-load wall, median of %d runs: without the cache %s", typeChecks, median(fresh))
 
 	if mismatches := streamMismatches(t, files, freshData, cachedData); len(mismatches) > 0 {
 		t.Fatalf(
@@ -121,6 +134,18 @@ func TestTypeCacheWallOnTree(t *testing.T) {
 			strings.Join(mismatches[:min(len(mismatches), 5)], ", "),
 		)
 	}
+}
+
+// wallsPaired renders each fresh wall beside the cached wall that followed
+// it.
+func wallsPaired(fresh, cached []time.Duration) string {
+	pairs := make([]string, len(fresh))
+
+	for i := range fresh {
+		pairs[i] = fresh[i].Round(time.Millisecond).String() + " / " + cached[i].Round(time.Millisecond).String()
+	}
+
+	return strings.Join(pairs, ", ")
 }
 
 // fileStore is a TypeCacheStore on disk, the shape cache.TypeCache has
@@ -208,22 +233,6 @@ func goFilesOfTree(t *testing.T, tree string) []string {
 	slices.Sort(files)
 
 	return files
-}
-
-// loadWalls loads the tree's type information `runs` times and returns the
-// walls.
-func loadWalls(t *testing.T, files []string, opts TypeLoadOptions, runs int) []time.Duration {
-	t.Helper()
-
-	walls := make([]time.Duration, 0, runs)
-
-	for range runs {
-		start := time.Now()
-		loadTree(t, files, opts)
-		walls = append(walls, time.Since(start))
-	}
-
-	return walls
 }
 
 // loadTree loads the type information of the files and fails the test on an
