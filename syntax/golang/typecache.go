@@ -1,8 +1,13 @@
 package golang
 
 import (
+	"context"
+	"encoding/json"
 	"go/ast"
 	"slices"
+	"time"
+
+	"github.com/LarsArtmann/art-dupl/internal/jsonutil"
 )
 
 // CachedTypes holds what a later run needs in place of a file's type
@@ -138,4 +143,168 @@ func NewCachedTypes(record *CachedTypes, pre *PreloadedAST) *CachedTypes {
 	record.GenericDecls = genericDeclsOfFile(pre)
 
 	return record
+}
+
+// TypeCacheStats counts what the type-load cache did in one run.
+type TypeCacheStats struct {
+	// ModulesHit were served from the cache without a type-check.
+	ModulesHit int
+	// ModulesLoaded missed and were type-checked; their entries were then
+	// written.
+	ModulesLoaded int
+	// FileHits and FileMisses count the requested files of the hit attempts.
+	FileHits   int
+	FileMisses int
+	// WriteErrors counts entries the store refused; the analysis is not
+	// affected.
+	WriteErrors int
+	// Listing is the wall time spent listing package graphs, which a hit
+	// still pays.
+	Listing time.Duration
+}
+
+// cachedModuleLoader returns a module load that serves a module from the
+// cache when every requested file has an entry, and otherwise loads it as
+// before and writes its entries. A module whose package graph cannot be
+// listed is loaded without the cache, so a listing failure never costs a
+// run its type information.
+func cachedModuleLoader(store TypeCacheStore, next moduleLoadFunc, stats *TypeCacheStats) moduleLoadFunc {
+	return func(ctx context.Context, moduleDir string, files []string, eraseHash bool, result TypeAwareData) error {
+		keyer := newTypeCacheKeyer()
+
+		start := time.Now()
+		graph, err := listPackageGraph(ctx, moduleDir, files)
+		addListing(stats, time.Since(start))
+
+		if err != nil {
+			return next(ctx, moduleDir, files, eraseHash, result)
+		}
+
+		if cached, complete := lookupModule(store, keyer, graph, files, eraseHash, stats); complete {
+			for path, pre := range cached {
+				result[path] = pre
+			}
+
+			if stats != nil {
+				stats.ModulesHit++
+			}
+
+			return nil
+		}
+
+		if err := next(ctx, moduleDir, files, eraseHash, result); err != nil {
+			return err
+		}
+
+		writeModule(store, keyer, graph, result, stats)
+
+		if stats != nil {
+			stats.ModulesLoaded++
+		}
+
+		return nil
+	}
+}
+
+func addListing(stats *TypeCacheStats, spent time.Duration) {
+	if stats != nil {
+		stats.Listing += spent
+	}
+}
+
+// lookupModule returns the cached entries of the requested files. complete
+// is false when a requested file that belongs to a package has no readable
+// entry: the module is then loaded as a whole. A requested file that belongs
+// to no package gets no type information today either and is reported as
+// skipped by the loader.
+func lookupModule(
+	store TypeCacheStore,
+	keyer *typeCacheKeyer,
+	graph *packageGraph,
+	files []string,
+	eraseHash bool,
+	stats *TypeCacheStats,
+) (TypeAwareData, bool) {
+	cached := make(TypeAwareData, len(files))
+
+	for _, file := range files {
+		pkg := graph.byFile[file]
+		if pkg == nil {
+			continue
+		}
+
+		document, ok := store.Get(keyer.fileKey(file, pkg))
+
+		var entry CachedTypes
+		if !ok || json.Unmarshal(document, &entry) != nil {
+			countHit(stats, false)
+
+			return nil, false
+		}
+
+		countHit(stats, true)
+		cached[file] = &PreloadedAST{Cached: &entry, EraseHash: eraseHash}
+	}
+
+	return cached, true
+}
+
+func countHit(stats *TypeCacheStats, hit bool) {
+	if stats == nil {
+		return
+	}
+
+	if hit {
+		stats.FileHits++
+	} else {
+		stats.FileMisses++
+	}
+}
+
+// writeModule stores an entry for every file of a loaded module that got
+// type information. A store that refuses an entry costs the next run a load,
+// nothing else.
+func writeModule(
+	store TypeCacheStore,
+	keyer *typeCacheKeyer,
+	graph *packageGraph,
+	result TypeAwareData,
+	stats *TypeCacheStats,
+) {
+	for path, pre := range result {
+		if pre == nil || pre.File == nil {
+			continue
+		}
+
+		pkg := graph.byFile[path]
+		if pkg == nil {
+			continue
+		}
+
+		document, err := jsonutil.Marshal(recordedEntry(pre))
+		if err != nil || store.Put(keyer.fileKey(path, pkg), document) != nil {
+			if stats != nil {
+				stats.WriteErrors++
+			}
+		}
+	}
+}
+
+// recordedEntry runs a recording transform over the preloaded file and
+// returns its cache entry: the transform reads what the real one will read,
+// and the record holds it by byte offset.
+func recordedEntry(pre *PreloadedAST) *CachedTypes {
+	record := &CachedTypes{}
+	t := &transformer{
+		fileset:  pre.Fset,
+		filename: pre.File.Name.Name,
+		config:   DefaultParseConfig(),
+		norm:     newNormalizer(true),
+		typeInfo: pre.TypeInfo,
+		record:   record,
+	}
+
+	_ = t.trans(pre.File)
+
+	return NewCachedTypes(record, pre)
 }
