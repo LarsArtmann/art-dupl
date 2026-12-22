@@ -3,7 +3,6 @@ package printer
 import (
 	"cmp"
 	"slices"
-	"sort"
 
 	"github.com/LarsArtmann/art-dupl/config"
 	"github.com/LarsArtmann/art-dupl/syntax"
@@ -43,6 +42,13 @@ type cloneRange struct {
 //
 // Algorithm: process fragments largest-first, accept each unless its range
 // is strictly contained within an already-accepted fragment's range.
+//
+// The order is total (token count, file, start, end, group hash, position
+// in the group), so neither the walk order of the groups map nor the arrival
+// order of the matches decides anything. An unstable sort leaves a tie in
+// input order, and two fragments with the same token count and the same
+// start are a tie unless the end decides: the one that ends first goes first,
+// the other does not fit inside it, and both are kept.
 func EliminateOverlaps(groups map[string][][]*syntax.Node) map[string][][]*syntax.Node {
 	type fragRef struct {
 		hash string
@@ -74,12 +80,15 @@ func EliminateOverlaps(groups map[string][][]*syntax.Node) map[string][][]*synta
 		}
 	}
 
-	sort.Slice(allFrags, func(i, j int) bool {
-		if allFrags[i].size != allFrags[j].size {
-			return allFrags[i].size > allFrags[j].size
-		}
-
-		return allFrags[i].rng.start < allFrags[j].rng.start
+	slices.SortFunc(allFrags, func(a, b fragRef) int {
+		return cmp.Or(
+			cmp.Compare(b.size, a.size),
+			cmp.Compare(a.rng.filename, b.rng.filename),
+			cmp.Compare(a.rng.start, b.rng.start),
+			cmp.Compare(a.rng.end, b.rng.end),
+			cmp.Compare(a.hash, b.hash),
+			cmp.Compare(a.idx, b.idx),
+		)
 	})
 
 	accepted := make(map[string][]cloneRange)
