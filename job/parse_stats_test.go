@@ -77,6 +77,16 @@ func TestParseStatsSumTheLinesOfEveryFile(t *testing.T) {
 		assertCounts(t, (<-statsChan).ParseStatsMixin)
 	})
 
+	t.Run("incremental", func(t *testing.T) {
+		parser := NewIncrementalParser(setup.TmpDir+"/cache", false, golang.DetectionModeSemantic, 0, 0, 0)
+		schan, statsChan := parser.ParseIncremental(t.Context(), files())
+
+		for range schan {
+		}
+
+		assertCounts(t, (<-statsChan).ParseStatsMixin)
+	})
+
 	t.Run("incremental and parallel", func(t *testing.T) {
 		parser := NewIncrementalParser(setup.TmpDir+"/cache", false, golang.DetectionModeSemantic, 0, 0, 0)
 		schan, statsChan := parser.ParseIncrementalParallel(t.Context(), files(), 2)
@@ -86,6 +96,53 @@ func TestParseStatsSumTheLinesOfEveryFile(t *testing.T) {
 
 		assertCounts(t, (<-statsChan).ParseStatsMixin)
 	})
+}
+
+func TestIncrementalParserPrunesTheCacheOnlyWithALimit(t *testing.T) {
+	setup := testutil.NewTestFileSetup(t)
+
+	err := setup.CreateTestFile("first.go", testContentSimple)
+	if err != nil {
+		t.Fatalf("failed to create the first file: %v", err)
+	}
+
+	err = setup.CreateTestFile("second.go", statsTestSecondFile)
+	if err != nil {
+		t.Fatalf("failed to create the second file: %v", err)
+	}
+
+	t.Run("limit of one entry", func(t *testing.T) {
+		parser := NewIncrementalParser(setup.TmpDir+"/limited", false, golang.DetectionModeSemantic, 0, 1, 0)
+		schan, _ := parser.ParseIncrementalParallel(t.Context(), twoFiles(setup), 2)
+
+		for range schan {
+		}
+
+		if got := parser.cache.Stats().Size; got != 1 {
+			t.Errorf("two files and a limit of one entry: the cache holds %d entries", got)
+		}
+	})
+
+	t.Run("no limit", func(t *testing.T) {
+		parser := NewIncrementalParser(setup.TmpDir+"/unlimited", false, golang.DetectionModeSemantic, 0, 0, 0)
+		schan, _ := parser.ParseIncrementalParallel(t.Context(), twoFiles(setup), 2)
+
+		for range schan {
+		}
+
+		if got := parser.cache.Stats().Size; got != 2 {
+			t.Errorf("two files and no limit: the cache holds %d entries", got)
+		}
+	})
+}
+
+func twoFiles(setup *testutil.TestFileSetup) chan string {
+	fchan := make(chan string, 2)
+	fchan <- setup.GetFilePath("first.go")
+	fchan <- setup.GetFilePath("second.go")
+	close(fchan)
+
+	return fchan
 }
 
 func TestProfileConvertsTheUnitsOfTheRuntime(t *testing.T) {
