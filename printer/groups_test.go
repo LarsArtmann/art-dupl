@@ -165,8 +165,11 @@ func TestBuildCloneGroups_OrdersFragmentsByFile(t *testing.T) {
 
 	ch := make(chan syntax.Match, 3)
 	ch <- syntax.Match{Hash: "abc", Frags: [][]*syntax.Node{lateFile}}
+
 	ch <- syntax.Match{Hash: "abc", Frags: [][]*syntax.Node{sameFileLater}}
+
 	ch <- syntax.Match{Hash: "abc", Frags: [][]*syntax.Node{earlyFile}}
+
 	close(ch)
 
 	groups := BuildCloneGroups(ch)
