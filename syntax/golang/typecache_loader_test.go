@@ -116,6 +116,7 @@ func TestTypeCacheServesUnchangedModuleWithoutLoading(t *testing.T) {
 	}
 
 	loads := 0
+
 	withModuleLoader(t, func(_ context.Context, _ string, _ []string, _ bool, _ TypeAwareData) error {
 		loads++
 
@@ -395,22 +396,22 @@ func TestTypeCacheKeyFollowsVersionAndToolchain(t *testing.T) {
 		},
 	}
 
-	before := newTypeCacheKeyer().fileKey(source, root)
+	before := newTypeCacheKeyer(context.Background()).fileKey(source, root)
 
-	if again := newTypeCacheKeyer().fileKey(source, root); again != before {
+	if again := newTypeCacheKeyer(context.Background()).fileKey(source, root); again != before {
 		t.Fatalf("the same inputs gave two keys: %s and %s", before, again)
 	}
 
 	dependency := root.Imports["example.com/dep"]
 	dependency.Module = &packages.Module{Path: "example.com/dep", Version: "v1.1.0"}
 
-	if bumped := newTypeCacheKeyer().fileKey(source, root); bumped == before {
+	if bumped := newTypeCacheKeyer(context.Background()).fileKey(source, root); bumped == before {
 		t.Fatal("a dependency at another version kept the file's key")
 	}
 
 	dependency.Module = &packages.Module{Path: "example.com/dep", Version: "v1.0.0"}
 
-	otherToolchain := newTypeCacheKeyer()
+	otherToolchain := newTypeCacheKeyer(context.Background())
 	otherToolchain.toolchain = "another go version"
 
 	if key := otherToolchain.fileKey(source, root); key == before {

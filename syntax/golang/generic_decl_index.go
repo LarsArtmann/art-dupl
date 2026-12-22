@@ -3,6 +3,7 @@ package golang
 import (
 	"fmt"
 	"go/ast"
+	"maps"
 	"strings"
 )
 
@@ -21,49 +22,63 @@ func CollectGenericDecls(td TypeAwareData) map[string]int {
 	index := make(map[string]int)
 
 	for _, pre := range td {
-		if pre == nil {
-			continue
-		}
-
-		// An entry read from the type-load cache has no AST; its generic
-		// declarations were recorded with it.
-		if pre.Cached != nil {
-			for name, count := range pre.Cached.GenericDecls {
-				index[name] = count
-			}
-
-			continue
-		}
-
-		if pre.File == nil {
-			continue
-		}
-
-		for _, decl := range pre.File.Decls {
-			switch d := decl.(type) {
-			case *ast.FuncDecl:
-				if d.Type != nil && d.Type.TypeParams != nil {
-					if count := typeParamCount(d.Type.TypeParams); count > 0 {
-						index[qualifiedDeclName(pre.PkgPath, d.Name.Name)] = count
-					}
-				}
-
-			case *ast.GenDecl:
-				for _, spec := range d.Specs {
-					typeSpec, ok := spec.(*ast.TypeSpec)
-					if !ok || typeSpec.TypeParams == nil {
-						continue
-					}
-
-					if count := typeParamCount(typeSpec.TypeParams); count > 0 {
-						index[qualifiedDeclName(pre.PkgPath, typeSpec.Name.Name)] = count
-					}
-				}
-			}
+		if pre != nil {
+			indexFileGenericDecls(index, pre)
 		}
 	}
 
 	return index
+}
+
+// indexFileGenericDecls adds the generic declarations of one pre-loaded file
+// to the index.
+func indexFileGenericDecls(index map[string]int, pre *PreloadedAST) {
+	// An entry read from the type-load cache has no AST; its generic
+	// declarations were recorded with it.
+	if pre.Cached != nil {
+		maps.Copy(index, pre.Cached.GenericDecls)
+
+		return
+	}
+
+	if pre.File == nil {
+		return
+	}
+
+	for _, decl := range pre.File.Decls {
+		switch d := decl.(type) {
+		case *ast.FuncDecl:
+			indexFuncDecl(index, pre.PkgPath, d)
+		case *ast.GenDecl:
+			for _, spec := range d.Specs {
+				indexTypeSpec(index, pre.PkgPath, spec)
+			}
+		}
+	}
+}
+
+// indexFuncDecl indexes a generic function or method.
+func indexFuncDecl(index map[string]int, pkgPath string, decl *ast.FuncDecl) {
+	if decl.Type == nil || decl.Type.TypeParams == nil {
+		return
+	}
+
+	if count := typeParamCount(decl.Type.TypeParams); count > 0 {
+		index[qualifiedDeclName(pkgPath, decl.Name.Name)] = count
+	}
+}
+
+// indexTypeSpec indexes a generic type declaration; other specifications
+// are ignored.
+func indexTypeSpec(index map[string]int, pkgPath string, spec ast.Spec) {
+	typeSpec, ok := spec.(*ast.TypeSpec)
+	if !ok || typeSpec.TypeParams == nil {
+		return
+	}
+
+	if count := typeParamCount(typeSpec.TypeParams); count > 0 {
+		index[qualifiedDeclName(pkgPath, typeSpec.Name.Name)] = count
+	}
 }
 
 // typeParamCount counts type-parameter NAMES, not FieldList fields: a single

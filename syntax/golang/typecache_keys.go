@@ -62,22 +62,21 @@ type typeCacheKeyer struct {
 }
 
 // newTypeCacheKeyer reads the toolchain identity once per run.
-func newTypeCacheKeyer() *typeCacheKeyer {
+func newTypeCacheKeyer(ctx context.Context) *typeCacheKeyer {
 	return &typeCacheKeyer{
 		packageKeys: make(map[string]string),
 		fileHashes:  make(map[string]string),
-		toolchain:   goToolchainKey(),
+		toolchain:   goToolchainKey(ctx),
 	}
 }
 
 // goToolchainKey names the toolchain go/packages drives: the go command on
 // the PATH, which need not be the toolchain this binary was built with.
-func goToolchainKey() string {
+func goToolchainKey(ctx context.Context) string {
 	names := []string{"GOVERSION", "GOEXPERIMENT", "GOOS", "GOARCH", "CGO_ENABLED", "GOFLAGS"}
 
-	output, err := exec.Command("go", append([]string{"env", "-json"}, names...)...).
-		Output()
-		// #nosec G204 -- the arguments are fixed
+	//nolint:gosec // the arguments are fixed, and "go" is the toolchain on the PATH, which the type checker calls the same way
+	output, err := exec.CommandContext(ctx, "go", append([]string{"env", "-json"}, names...)...).Output()
 	if err != nil {
 		return "fallback " + runtime.Version() + " " + os.Getenv("GOEXPERIMENT")
 	}

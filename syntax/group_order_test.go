@@ -3,6 +3,7 @@ package syntax
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -25,22 +26,25 @@ func TestSortGroupFragments(t *testing.T) {
 	want := [][]*Node{earlyPosition, sameStartShorter, sameStartLonger, lateFile, {}}
 
 	if !slices.EqualFunc(frags, want, slices.Equal) {
-		t.Fatalf("fragments sorted as %s, want a.go:1, a.go:5, a.go:5, b.go:5, empty", describeFragmentOrder(frags))
+		t.Fatalf(
+			"fragments sorted as %s; want a.go:1, then the two fragments at a.go:5, then b.go:5, then the empty one",
+			describeFragmentOrder(frags),
+		)
 	}
 }
 
 func describeFragmentOrder(frags [][]*Node) string {
-	result := ""
+	parts := make([]string, 0, len(frags))
 
 	for _, frag := range frags {
 		if len(frag) == 0 {
-			result += " empty"
+			parts = append(parts, "empty")
 
 			continue
 		}
 
-		result += fmt.Sprintf(" %s:%d", frag[0].Filename, frag[0].Pos)
+		parts = append(parts, fmt.Sprintf("%s:%d", frag[0].Filename, frag[0].Pos))
 	}
 
-	return result[1:]
+	return strings.Join(parts, " ")
 }

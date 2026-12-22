@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"go/ast"
+	"maps"
 	"slices"
 	"time"
 
@@ -170,10 +171,11 @@ type TypeCacheStats struct {
 // run its type information.
 func cachedModuleLoader(store TypeCacheStore, next moduleLoadFunc, stats *TypeCacheStats) moduleLoadFunc {
 	return func(ctx context.Context, moduleDir string, files []string, eraseHash bool, result TypeAwareData) error {
-		keyer := newTypeCacheKeyer()
+		keyer := newTypeCacheKeyer(ctx)
 
 		start := time.Now()
 		graph, err := listPackageGraph(ctx, moduleDir, files)
+
 		addListing(stats, time.Since(start))
 
 		if err != nil {
@@ -181,9 +183,7 @@ func cachedModuleLoader(store TypeCacheStore, next moduleLoadFunc, stats *TypeCa
 		}
 
 		if cached, complete := lookupModule(store, keyer, graph, files, eraseHash, stats); complete {
-			for path, pre := range cached {
-				result[path] = pre
-			}
+			maps.Copy(result, cached)
 
 			if stats != nil {
 				stats.ModulesHit++
@@ -243,6 +243,7 @@ func lookupModule(
 		}
 
 		countHit(stats, true)
+
 		cached[file] = &PreloadedAST{Cached: &entry, EraseHash: eraseHash}
 	}
 
