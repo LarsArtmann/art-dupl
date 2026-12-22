@@ -191,10 +191,14 @@ art-dupl --include-pattern "internal/*"     # Include specific paths
 ## Performance
 
 ```bash
-art-dupl --workers 8          # Parallel parsing (0 = auto-detect CPU)
-art-dupl --incremental        # AST caching for faster re-runs
-art-dupl --timeout 10m        # Execution timeout
+art-dupl --timing .                              # one row per stage: where the time goes
+art-dupl --type-aware --type-load-workers 4 .    # four modules type-checked at once
 ```
+
+The search is most of a run (95 percent on a tree of 3,443 files) and
+parsing a small share, so more parse workers are not a speed-up, and
+`--incremental` made every measured run slower. Measured walls for three tree sizes and what each flag is worth:
+[docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ---
 
