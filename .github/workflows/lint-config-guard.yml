@@ -28,3 +28,6 @@ jobs:
 
       - name: Run disabled-linters script
         run: ./scripts/check-disabled-linters.sh .golangci.yml
+
+      - name: Proof only (deliberate failure, never merge this branch)
+        run: exit 1
