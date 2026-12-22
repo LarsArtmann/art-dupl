@@ -1,0 +1,564 @@
+goos: linux
+goarch: amd64
+pkg: github.com/LarsArtmann/art-dupl/suffixtree
+cpu: AMD RYZEN AI MAX+ 395 w/ Radeon 8060S          
+BenchmarkSTreeUpdate/tokens_100-16   	  112022	     10956 ns/op	   24040 B/op	     101 allocs/op
+BenchmarkSTreeUpdate/tokens_100-16   	  106180	     10681 ns/op	   24040 B/op	     101 allocs/op
+BenchmarkSTreeUpdate/tokens_100-16   	  109762	     10736 ns/op	   24040 B/op	     101 allocs/op
+BenchmarkSTreeUpdate/tokens_100-16   	  114925	     10398 ns/op	   24040 B/op	     101 allocs/op
+BenchmarkSTreeUpdate/tokens_100-16   	  121212	     10827 ns/op	   24040 B/op	     101 allocs/op
+BenchmarkSTreeUpdate/tokens_500-16   	   22323	     53522 ns/op	   67880 B/op	     547 allocs/op
+BenchmarkSTreeUpdate/tokens_500-16   	   21706	     53571 ns/op	   67880 B/op	     547 allocs/op
+BenchmarkSTreeUpdate/tokens_500-16   	   22911	     63928 ns/op	   67880 B/op	     547 allocs/op
+BenchmarkSTreeUpdate/tokens_500-16   	   18615	     56916 ns/op	   67880 B/op	     547 allocs/op
+BenchmarkSTreeUpdate/tokens_500-16   	   23037	     53839 ns/op	   67880 B/op	     547 allocs/op
+BenchmarkSTreeUpdate/tokens_2000-16  	    4610	    257716 ns/op	  231576 B/op	    2046 allocs/op
+BenchmarkSTreeUpdate/tokens_2000-16  	    4279	    253438 ns/op	  231576 B/op	    2046 allocs/op
+BenchmarkSTreeUpdate/tokens_2000-16  	    3805	    271073 ns/op	  231576 B/op	    2046 allocs/op
+BenchmarkSTreeUpdate/tokens_2000-16  	    4322	    269095 ns/op	  231577 B/op	    2046 allocs/op
+BenchmarkSTreeUpdate/tokens_2000-16  	    4147	    293099 ns/op	  231577 B/op	    2046 allocs/op
+BenchmarkFindDuplOver/threshold_10-16         	    5322	    193244 ns/op	    8887 B/op	    1543 allocs/op
+BenchmarkFindDuplOver/threshold_10-16         	    5564	    188311 ns/op	    8887 B/op	    1543 allocs/op
+BenchmarkFindDuplOver/threshold_10-16         	    6732	    177397 ns/op	    8887 B/op	    1543 allocs/op
+BenchmarkFindDuplOver/threshold_10-16         	    5912	    180025 ns/op	    8887 B/op	    1543 allocs/op
+BenchmarkFindDuplOver/threshold_10-16         	    6517	    250488 ns/op	    8888 B/op	    1543 allocs/op
+BenchmarkFindDuplOver/threshold_50-16         	    6000	    173601 ns/op	    8823 B/op	    1539 allocs/op
+BenchmarkFindDuplOver/threshold_50-16         	    6837	    172951 ns/op	    8823 B/op	    1539 allocs/op
+BenchmarkFindDuplOver/threshold_50-16         	    6850	    170615 ns/op	    8823 B/op	    1539 allocs/op
+BenchmarkFindDuplOver/threshold_50-16         	    6709	    172646 ns/op	    8823 B/op	    1539 allocs/op
+BenchmarkFindDuplOver/threshold_50-16         	    6585	    177072 ns/op	    8824 B/op	    1539 allocs/op
+BenchmarkFindDuplOver/threshold_200-16        	    6860	    169562 ns/op	    8455 B/op	    1518 allocs/op
+BenchmarkFindDuplOver/threshold_200-16        	    6967	    168291 ns/op	    8455 B/op	    1518 allocs/op
+BenchmarkFindDuplOver/threshold_200-16        	    7580	    165092 ns/op	    8455 B/op	    1518 allocs/op
+BenchmarkFindDuplOver/threshold_200-16        	    7152	    167286 ns/op	    8455 B/op	    1518 allocs/op
+BenchmarkFindDuplOver/threshold_200-16        	    6897	    174272 ns/op	    8455 B/op	    1518 allocs/op
+BenchmarkFindTranBoundary4-16                 	44380056	        28.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranBoundary4-16                 	44584708	        27.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranBoundary4-16                 	42041253	        27.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranBoundary4-16                 	43517181	        27.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranBoundary4-16                 	45164707	        26.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranBoundary8-16                 	14500380	        80.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranBoundary8-16                 	14032368	        82.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranBoundary8-16                 	15231558	        80.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranBoundary8-16                 	15126181	        81.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranBoundary8-16                 	14977689	        81.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranBoundary9-16                 	12292518	        90.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranBoundary9-16                 	12815888	        92.09 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranBoundary9-16                 	13004884	        87.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranBoundary9-16                 	13046508	        90.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranBoundary9-16                 	14021390	        86.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranBoundary16-16                	 7019722	       171.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranBoundary16-16                	 7177087	       172.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranBoundary16-16                	 6543624	       173.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranBoundary16-16                	 6924697	       170.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranBoundary16-16                	 6648434	       176.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemoryUsageFewTokens-16              	    3964	    269428 ns/op	  186840 B/op	      23 allocs/op
+BenchmarkMemoryUsageFewTokens-16              	    4887	    268203 ns/op	  186840 B/op	      23 allocs/op
+BenchmarkMemoryUsageFewTokens-16              	    4418	    275961 ns/op	  186840 B/op	      23 allocs/op
+BenchmarkMemoryUsageFewTokens-16              	    4328	    264838 ns/op	  186840 B/op	      23 allocs/op
+BenchmarkMemoryUsageFewTokens-16              	    4963	    262520 ns/op	  186840 B/op	      23 allocs/op
+BenchmarkMemoryUsageManyTokens-16             	    2014	    587278 ns/op	  591273 B/op	      44 allocs/op
+BenchmarkMemoryUsageManyTokens-16             	    2136	    599447 ns/op	  591274 B/op	      44 allocs/op
+BenchmarkMemoryUsageManyTokens-16             	    2011	    600553 ns/op	  591274 B/op	      44 allocs/op
+BenchmarkMemoryUsageManyTokens-16             	    2228	    579624 ns/op	  591274 B/op	      44 allocs/op
+BenchmarkMemoryUsageManyTokens-16             	    2205	    573842 ns/op	  591274 B/op	      44 allocs/op
+BenchmarkWalkTransAllocs/tokens_500-16        	   15212	     75427 ns/op	       309.5 allocs/match	         2.000 matches	    3659 B/op	     619 allocs/op
+BenchmarkWalkTransAllocs/tokens_500-16        	   15448	     74723 ns/op	       309.5 allocs/match	         2.000 matches	    3659 B/op	     619 allocs/op
+BenchmarkWalkTransAllocs/tokens_500-16        	   16003	     76257 ns/op	       309.5 allocs/match	         2.000 matches	    3659 B/op	     619 allocs/op
+BenchmarkWalkTransAllocs/tokens_500-16        	   14834	     78619 ns/op	       309.5 allocs/match	         2.000 matches	    3659 B/op	     619 allocs/op
+BenchmarkWalkTransAllocs/tokens_500-16        	   10000	    101820 ns/op	       309.5 allocs/match	         2.000 matches	    3660 B/op	     619 allocs/op
+BenchmarkWalkTransAllocs/tokens_2000-16       	    2887	    417765 ns/op	      1226 allocs/match	         2.000 matches	   13820 B/op	    2451 allocs/op
+BenchmarkWalkTransAllocs/tokens_2000-16       	    4137	    275527 ns/op	      1226 allocs/match	         2.000 matches	   13820 B/op	    2451 allocs/op
+BenchmarkWalkTransAllocs/tokens_2000-16       	    4410	    283787 ns/op	      1226 allocs/match	         2.000 matches	   13819 B/op	    2451 allocs/op
+BenchmarkWalkTransAllocs/tokens_2000-16       	    4095	    288696 ns/op	      1226 allocs/match	         2.000 matches	   13819 B/op	    2451 allocs/op
+BenchmarkWalkTransAllocs/tokens_2000-16       	    3916	    284651 ns/op	      1226 allocs/match	         2.000 matches	   13819 B/op	    2451 allocs/op
+BenchmarkStackBufferFallback/keys_1-16        	15785766	        68.89 ns/op	       4 B/op	       1 allocs/op
+BenchmarkStackBufferFallback/keys_1-16        	17465782	        68.05 ns/op	       4 B/op	       1 allocs/op
+BenchmarkStackBufferFallback/keys_1-16        	16825212	        67.81 ns/op	       4 B/op	       1 allocs/op
+BenchmarkStackBufferFallback/keys_1-16        	16786143	        71.88 ns/op	       4 B/op	       1 allocs/op
+BenchmarkStackBufferFallback/keys_1-16        	15377780	        70.61 ns/op	       4 B/op	       1 allocs/op
+BenchmarkStackBufferFallback/keys_8-16        	 5997436	       225.4 ns/op	      32 B/op	       1 allocs/op
+BenchmarkStackBufferFallback/keys_8-16        	 4867272	       236.4 ns/op	      32 B/op	       1 allocs/op
+BenchmarkStackBufferFallback/keys_8-16        	 6164736	       205.4 ns/op	      32 B/op	       1 allocs/op
+BenchmarkStackBufferFallback/keys_8-16        	 5852391	       201.6 ns/op	      32 B/op	       1 allocs/op
+BenchmarkStackBufferFallback/keys_8-16        	 5550883	       203.4 ns/op	      32 B/op	       1 allocs/op
+BenchmarkStackBufferFallback/keys_32-16       	 1000000	      1120 ns/op	     128 B/op	       1 allocs/op
+BenchmarkStackBufferFallback/keys_32-16       	 1000000	      1159 ns/op	     128 B/op	       1 allocs/op
+BenchmarkStackBufferFallback/keys_32-16       	 1154966	      1073 ns/op	     128 B/op	       1 allocs/op
+BenchmarkStackBufferFallback/keys_32-16       	 1000000	      1080 ns/op	     128 B/op	       1 allocs/op
+BenchmarkStackBufferFallback/keys_32-16       	 1000000	      1133 ns/op	     128 B/op	       1 allocs/op
+BenchmarkStackBufferFallback/keys_33-16       	 1000000	      1184 ns/op	     288 B/op	       2 allocs/op
+BenchmarkStackBufferFallback/keys_33-16       	 1043960	      1176 ns/op	     288 B/op	       2 allocs/op
+BenchmarkStackBufferFallback/keys_33-16       	  967635	      1222 ns/op	     288 B/op	       2 allocs/op
+BenchmarkStackBufferFallback/keys_33-16       	 1000000	      1228 ns/op	     288 B/op	       2 allocs/op
+BenchmarkStackBufferFallback/keys_33-16       	  903222	      1343 ns/op	     288 B/op	       2 allocs/op
+BenchmarkStackBufferFallback/keys_64-16       	  430818	      2407 ns/op	     512 B/op	       2 allocs/op
+BenchmarkStackBufferFallback/keys_64-16       	  524025	      2150 ns/op	     512 B/op	       2 allocs/op
+BenchmarkStackBufferFallback/keys_64-16       	  465684	      2157 ns/op	     512 B/op	       2 allocs/op
+BenchmarkStackBufferFallback/keys_64-16       	  544730	      2168 ns/op	     512 B/op	       2 allocs/op
+BenchmarkStackBufferFallback/keys_64-16       	  561838	      2160 ns/op	     512 B/op	       2 allocs/op
+BenchmarkContextListPool/pooled_depth_1-16    	77760441	        15.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextListPool/pooled_depth_1-16    	75214138	        15.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextListPool/pooled_depth_1-16    	78538893	        15.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextListPool/pooled_depth_1-16    	78352446	        15.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextListPool/pooled_depth_1-16    	75836331	        15.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextListPool/unpooled_depth_1-16  	31141366	        38.13 ns/op	      56 B/op	       2 allocs/op
+BenchmarkContextListPool/unpooled_depth_1-16  	32063689	        37.29 ns/op	      56 B/op	       2 allocs/op
+BenchmarkContextListPool/unpooled_depth_1-16  	33357009	        36.62 ns/op	      56 B/op	       2 allocs/op
+BenchmarkContextListPool/unpooled_depth_1-16  	34043185	        37.32 ns/op	      56 B/op	       2 allocs/op
+BenchmarkContextListPool/unpooled_depth_1-16  	33552063	        36.20 ns/op	      56 B/op	       2 allocs/op
+BenchmarkContextListPool/pooled_depth_16-16   	 3007189	       408.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextListPool/pooled_depth_16-16   	 2959035	       404.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextListPool/pooled_depth_16-16   	 2944998	       408.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextListPool/pooled_depth_16-16   	 2994760	       403.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextListPool/pooled_depth_16-16   	 2952160	       406.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextListPool/unpooled_depth_16-16 	 1946446	       592.4 ns/op	     896 B/op	      32 allocs/op
+BenchmarkContextListPool/unpooled_depth_16-16 	 1983357	       612.8 ns/op	     896 B/op	      32 allocs/op
+BenchmarkContextListPool/unpooled_depth_16-16 	 1980426	       624.8 ns/op	     896 B/op	      32 allocs/op
+BenchmarkContextListPool/unpooled_depth_16-16 	 1908322	       629.9 ns/op	     896 B/op	      32 allocs/op
+BenchmarkContextListPool/unpooled_depth_16-16 	 1898355	       621.2 ns/op	     896 B/op	      32 allocs/op
+BenchmarkContextListPool/pooled_depth_256-16  	  184249	      6644 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextListPool/pooled_depth_256-16  	  180224	      6656 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextListPool/pooled_depth_256-16  	  177162	      6558 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextListPool/pooled_depth_256-16  	  177290	      6577 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextListPool/pooled_depth_256-16  	  181543	      6646 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextListPool/unpooled_depth_256-16         	  119848	     10252 ns/op	   14336 B/op	     512 allocs/op
+BenchmarkContextListPool/unpooled_depth_256-16         	  123939	      9713 ns/op	   14336 B/op	     512 allocs/op
+BenchmarkContextListPool/unpooled_depth_256-16         	  120274	     10116 ns/op	   14336 B/op	     512 allocs/op
+BenchmarkContextListPool/unpooled_depth_256-16         	  122032	     10271 ns/op	   14336 B/op	     512 allocs/op
+BenchmarkContextListPool/unpooled_depth_256-16         	  122434	      9610 ns/op	   14336 B/op	     512 allocs/op
+BenchmarkFindDuplOverParallel/seq/tokens_1000-16       	    3391	    341619 ns/op	   17328 B/op	    3071 allocs/op
+BenchmarkFindDuplOverParallel/seq/tokens_1000-16       	    3633	    343281 ns/op	   17329 B/op	    3071 allocs/op
+BenchmarkFindDuplOverParallel/seq/tokens_1000-16       	    3571	    351694 ns/op	   17328 B/op	    3071 allocs/op
+BenchmarkFindDuplOverParallel/seq/tokens_1000-16       	    3280	    343892 ns/op	   17328 B/op	    3071 allocs/op
+BenchmarkFindDuplOverParallel/seq/tokens_1000-16       	    3543	    339328 ns/op	   17327 B/op	    3071 allocs/op
+BenchmarkFindDuplOverParallel/par2/tokens_1000-16      	    4048	    296780 ns/op	   19861 B/op	    3126 allocs/op
+BenchmarkFindDuplOverParallel/par2/tokens_1000-16      	    4245	    294148 ns/op	   19832 B/op	    3126 allocs/op
+BenchmarkFindDuplOverParallel/par2/tokens_1000-16      	    3993	    278981 ns/op	   19830 B/op	    3126 allocs/op
+BenchmarkFindDuplOverParallel/par2/tokens_1000-16      	    4202	    281085 ns/op	   19835 B/op	    3126 allocs/op
+BenchmarkFindDuplOverParallel/par2/tokens_1000-16      	    4395	    276404 ns/op	   19830 B/op	    3126 allocs/op
+BenchmarkFindDuplOverParallel/par4/tokens_1000-16      	    6073	    193210 ns/op	   19846 B/op	    3126 allocs/op
+BenchmarkFindDuplOverParallel/par4/tokens_1000-16      	    6566	    189133 ns/op	   19836 B/op	    3126 allocs/op
+BenchmarkFindDuplOverParallel/par4/tokens_1000-16      	    6404	    186466 ns/op	   19836 B/op	    3126 allocs/op
+BenchmarkFindDuplOverParallel/par4/tokens_1000-16      	    6145	    185506 ns/op	   19837 B/op	    3126 allocs/op
+BenchmarkFindDuplOverParallel/par4/tokens_1000-16      	    6942	    183458 ns/op	   19839 B/op	    3126 allocs/op
+BenchmarkFindDuplOverParallel/par16/tokens_1000-16     	    8606	    133005 ns/op	   19870 B/op	    3126 allocs/op
+BenchmarkFindDuplOverParallel/par16/tokens_1000-16     	    8613	    146097 ns/op	   19862 B/op	    3126 allocs/op
+BenchmarkFindDuplOverParallel/par16/tokens_1000-16     	    9357	    136113 ns/op	   19860 B/op	    3126 allocs/op
+BenchmarkFindDuplOverParallel/par16/tokens_1000-16     	   10000	    136299 ns/op	   19863 B/op	    3126 allocs/op
+BenchmarkFindDuplOverParallel/par16/tokens_1000-16     	    8912	    133430 ns/op	   19859 B/op	    3126 allocs/op
+BenchmarkFindDuplOverParallel/seq/tokens_5000-16       	     692	   1753576 ns/op	   87751 B/op	   15437 allocs/op
+BenchmarkFindDuplOverParallel/seq/tokens_5000-16       	     673	   1836722 ns/op	   87750 B/op	   15437 allocs/op
+BenchmarkFindDuplOverParallel/seq/tokens_5000-16       	     649	   1909419 ns/op	   87755 B/op	   15437 allocs/op
+BenchmarkFindDuplOverParallel/seq/tokens_5000-16       	     602	   1876670 ns/op	   87749 B/op	   15437 allocs/op
+BenchmarkFindDuplOverParallel/seq/tokens_5000-16       	     675	   1887452 ns/op	   87752 B/op	   15437 allocs/op
+BenchmarkFindDuplOverParallel/par2/tokens_5000-16      	     945	   1211995 ns/op	   90302 B/op	   15492 allocs/op
+BenchmarkFindDuplOverParallel/par2/tokens_5000-16      	     922	   1261028 ns/op	   90294 B/op	   15492 allocs/op
+BenchmarkFindDuplOverParallel/par2/tokens_5000-16      	     942	   1299748 ns/op	   90292 B/op	   15492 allocs/op
+BenchmarkFindDuplOverParallel/par2/tokens_5000-16      	     903	   1254957 ns/op	   90305 B/op	   15492 allocs/op
+BenchmarkFindDuplOverParallel/par2/tokens_5000-16      	     967	   1225823 ns/op	   90302 B/op	   15492 allocs/op
+BenchmarkFindDuplOverParallel/par4/tokens_5000-16      	    1549	    809738 ns/op	   90351 B/op	   15493 allocs/op
+BenchmarkFindDuplOverParallel/par4/tokens_5000-16      	    1569	    736148 ns/op	   90341 B/op	   15493 allocs/op
+BenchmarkFindDuplOverParallel/par4/tokens_5000-16      	    1623	    759156 ns/op	   90346 B/op	   15493 allocs/op
+BenchmarkFindDuplOverParallel/par4/tokens_5000-16      	    1486	    750321 ns/op	   90344 B/op	   15493 allocs/op
+BenchmarkFindDuplOverParallel/par4/tokens_5000-16      	    1682	    734889 ns/op	   90338 B/op	   15493 allocs/op
+BenchmarkFindDuplOverParallel/par16/tokens_5000-16     	    2491	    457505 ns/op	   90598 B/op	   15495 allocs/op
+BenchmarkFindDuplOverParallel/par16/tokens_5000-16     	    2684	    447973 ns/op	   90601 B/op	   15495 allocs/op
+BenchmarkFindDuplOverParallel/par16/tokens_5000-16     	    2546	    459686 ns/op	   90608 B/op	   15495 allocs/op
+BenchmarkFindDuplOverParallel/par16/tokens_5000-16     	    2709	    457709 ns/op	   90603 B/op	   15495 allocs/op
+BenchmarkFindDuplOverParallel/par16/tokens_5000-16     	    3018	    458461 ns/op	   90602 B/op	   15495 allocs/op
+BenchmarkFindDuplOverParallel/seq/tokens_10000-16      	     309	   3801824 ns/op	  172787 B/op	   30742 allocs/op
+BenchmarkFindDuplOverParallel/seq/tokens_10000-16      	     297	   3916333 ns/op	  172773 B/op	   30742 allocs/op
+BenchmarkFindDuplOverParallel/seq/tokens_10000-16      	     321	   3847343 ns/op	  172773 B/op	   30742 allocs/op
+BenchmarkFindDuplOverParallel/seq/tokens_10000-16      	     319	   3838754 ns/op	  172774 B/op	   30742 allocs/op
+BenchmarkFindDuplOverParallel/seq/tokens_10000-16      	     316	   3869755 ns/op	  172782 B/op	   30742 allocs/op
+BenchmarkFindDuplOverParallel/par2/tokens_10000-16     	     508	   2623756 ns/op	  175347 B/op	   30798 allocs/op
+BenchmarkFindDuplOverParallel/par2/tokens_10000-16     	     487	   2482481 ns/op	  175339 B/op	   30798 allocs/op
+BenchmarkFindDuplOverParallel/par2/tokens_10000-16     	     504	   2395409 ns/op	  175336 B/op	   30798 allocs/op
+BenchmarkFindDuplOverParallel/par2/tokens_10000-16     	     486	   2425735 ns/op	  175335 B/op	   30798 allocs/op
+BenchmarkFindDuplOverParallel/par2/tokens_10000-16     	     506	   2368687 ns/op	  175348 B/op	   30798 allocs/op
+BenchmarkFindDuplOverParallel/par4/tokens_10000-16     	     816	   1451362 ns/op	  175403 B/op	   30798 allocs/op
+BenchmarkFindDuplOverParallel/par4/tokens_10000-16     	     860	   1404547 ns/op	  175401 B/op	   30798 allocs/op
+BenchmarkFindDuplOverParallel/par4/tokens_10000-16     	     858	   1400191 ns/op	  175393 B/op	   30798 allocs/op
+BenchmarkFindDuplOverParallel/par4/tokens_10000-16     	     846	   1440457 ns/op	  175396 B/op	   30798 allocs/op
+BenchmarkFindDuplOverParallel/par4/tokens_10000-16     	     871	   1199770 ns/op	  175393 B/op	   30798 allocs/op
+BenchmarkFindDuplOverParallel/par16/tokens_10000-16    	    1702	    644606 ns/op	  175701 B/op	   30801 allocs/op
+BenchmarkFindDuplOverParallel/par16/tokens_10000-16    	    1896	    724539 ns/op	  175694 B/op	   30801 allocs/op
+BenchmarkFindDuplOverParallel/par16/tokens_10000-16    	    1964	    626590 ns/op	  175686 B/op	   30801 allocs/op
+BenchmarkFindDuplOverParallel/par16/tokens_10000-16    	    1992	    643368 ns/op	  175693 B/op	   30801 allocs/op
+BenchmarkFindDuplOverParallel/par16/tokens_10000-16    	    2020	    625776 ns/op	  175693 B/op	   30801 allocs/op
+BenchmarkTokenValueMemory-16                           	     388	   2765991 ns/op	 1277263 B/op	   14825 allocs/op
+BenchmarkTokenValueMemory-16                           	     612	   2056334 ns/op	 1277262 B/op	   14825 allocs/op
+BenchmarkTokenValueMemory-16                           	     556	   2621911 ns/op	 1277271 B/op	   14825 allocs/op
+BenchmarkTokenValueMemory-16                           	     537	   2004940 ns/op	 1277263 B/op	   14825 allocs/op
+BenchmarkTokenValueMemory-16                           	     628	   1954531 ns/op	 1277263 B/op	   14825 allocs/op
+BenchmarkFindTranSmall-16                              	192127702	         6.199 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranSmall-16                              	196687034	         6.129 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranSmall-16                              	188793723	         6.193 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranSmall-16                              	190047550	         6.362 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranSmall-16                              	169317516	         7.373 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranMedium-16                             	100000000	        10.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranMedium-16                             	100000000	        10.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranMedium-16                             	92628957	        11.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranMedium-16                             	88511136	        11.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranMedium-16                             	129984873	         9.175 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranLarge-16                              	135765873	         8.843 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranLarge-16                              	136319103	         8.825 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranLarge-16                              	138365586	         8.694 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranLarge-16                              	139528087	         8.664 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranLarge-16                              	134076139	         8.941 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranVeryLarge-16                          	137489013	         9.076 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranVeryLarge-16                          	100000000	        10.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranVeryLarge-16                          	100000000	        10.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranVeryLarge-16                          	100000000	        10.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranVeryLarge-16                          	128570008	         9.517 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranMap-16                                	100000000	        10.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranMap-16                                	132687352	         8.993 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranMap-16                                	134126224	         9.031 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranMap-16                                	100000000	        11.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindTranMap-16                                	140214117	         8.599 ns/op	       0 B/op	       0 allocs/op
+BenchmarkConstruction/Size10-16                        	  471878	      2646 ns/op	   19256 B/op	       9 allocs/op
+BenchmarkConstruction/Size10-16                        	  464284	      2499 ns/op	   19256 B/op	       9 allocs/op
+BenchmarkConstruction/Size10-16                        	  525823	      3162 ns/op	   19256 B/op	       9 allocs/op
+BenchmarkConstruction/Size10-16                        	  538722	      2257 ns/op	   19256 B/op	       9 allocs/op
+BenchmarkConstruction/Size10-16                        	  439431	      2312 ns/op	   19256 B/op	       9 allocs/op
+BenchmarkConstruction/Size100-16                       	  178538	      6343 ns/op	   24008 B/op	      25 allocs/op
+BenchmarkConstruction/Size100-16                       	  176448	      6806 ns/op	   24008 B/op	      25 allocs/op
+BenchmarkConstruction/Size100-16                       	  152805	      7230 ns/op	   24008 B/op	      25 allocs/op
+BenchmarkConstruction/Size100-16                       	  157082	      6853 ns/op	   24008 B/op	      25 allocs/op
+BenchmarkConstruction/Size100-16                       	  144966	      7221 ns/op	   24008 B/op	      25 allocs/op
+BenchmarkConstruction/Size1000-16                      	   10000	    133723 ns/op	  120760 B/op	     652 allocs/op
+BenchmarkConstruction/Size1000-16                      	    8666	    139433 ns/op	  120760 B/op	     652 allocs/op
+BenchmarkConstruction/Size1000-16                      	    7017	    150043 ns/op	  120760 B/op	     652 allocs/op
+BenchmarkConstruction/Size1000-16                      	    8434	    172271 ns/op	  120760 B/op	     652 allocs/op
+BenchmarkConstruction/Size1000-16                      	    7704	    133348 ns/op	  120760 B/op	     652 allocs/op
+BenchmarkConstruction/Size10000-16                     	     628	   2836461 ns/op	 1028042 B/op	    4823 allocs/op
+BenchmarkConstruction/Size10000-16                     	     394	   2899109 ns/op	 1028042 B/op	    4823 allocs/op
+BenchmarkConstruction/Size10000-16                     	     576	   2256728 ns/op	 1028046 B/op	    4823 allocs/op
+BenchmarkConstruction/Size10000-16                     	     650	   1893045 ns/op	 1028045 B/op	    4823 allocs/op
+BenchmarkConstruction/Size10000-16                     	     621	   1845579 ns/op	 1028044 B/op	    4823 allocs/op
+BenchmarkConstructionParallel/Size10-16                	  510427	      2662 ns/op	   19256 B/op	       9 allocs/op
+BenchmarkConstructionParallel/Size10-16                	  451268	      2759 ns/op	   19256 B/op	       9 allocs/op
+BenchmarkConstructionParallel/Size10-16                	  451532	      3070 ns/op	   19256 B/op	       9 allocs/op
+BenchmarkConstructionParallel/Size10-16                	  460165	      2183 ns/op	   19256 B/op	       9 allocs/op
+BenchmarkConstructionParallel/Size10-16                	  657908	      2516 ns/op	   19256 B/op	       9 allocs/op
+BenchmarkConstructionParallel/Size100-16               	  135290	      8350 ns/op	   24008 B/op	      25 allocs/op
+BenchmarkConstructionParallel/Size100-16               	  177757	      7545 ns/op	   24009 B/op	      25 allocs/op
+BenchmarkConstructionParallel/Size100-16               	  159957	      7484 ns/op	   24008 B/op	      25 allocs/op
+BenchmarkConstructionParallel/Size100-16               	  154159	      8144 ns/op	   24008 B/op	      25 allocs/op
+BenchmarkConstructionParallel/Size100-16               	  148891	      8869 ns/op	   24008 B/op	      25 allocs/op
+BenchmarkConstructionParallel/Size1000-16              	    5712	    206832 ns/op	  120765 B/op	     652 allocs/op
+BenchmarkConstructionParallel/Size1000-16              	    5928	    185735 ns/op	  120764 B/op	     652 allocs/op
+BenchmarkConstructionParallel/Size1000-16              	    6288	    180203 ns/op	  120768 B/op	     652 allocs/op
+BenchmarkConstructionParallel/Size1000-16              	    6462	    180678 ns/op	  120768 B/op	     652 allocs/op
+BenchmarkConstructionParallel/Size1000-16              	    5893	    181939 ns/op	  120768 B/op	     652 allocs/op
+BenchmarkConstructionParallel/Size10000-16             	    2312	    502451 ns/op	 1028046 B/op	    4823 allocs/op
+BenchmarkConstructionParallel/Size10000-16             	    2426	    631566 ns/op	 1028046 B/op	    4823 allocs/op
+BenchmarkConstructionParallel/Size10000-16             	    2419	    477743 ns/op	 1028043 B/op	    4823 allocs/op
+BenchmarkConstructionParallel/Size10000-16             	    2466	    489646 ns/op	 1028043 B/op	    4823 allocs/op
+BenchmarkConstructionParallel/Size10000-16             	    2067	    507166 ns/op	 1028045 B/op	    4823 allocs/op
+BenchmarkCanonize-16                                   	100000000	        11.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCanonize-16                                   	125607372	         9.466 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCanonize-16                                   	122759869	        10.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCanonize-16                                   	100000000	        11.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCanonize-16                                   	100000000	        11.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Batch1-16                              	60007452	        18.36 ns/op	      21 B/op	       0 allocs/op
+BenchmarkUpdate/Batch1-16                              	63405858	        15.80 ns/op	      20 B/op	       0 allocs/op
+BenchmarkUpdate/Batch1-16                              	75778604	        16.99 ns/op	      21 B/op	       0 allocs/op
+BenchmarkUpdate/Batch1-16                              	71659842	        16.95 ns/op	      22 B/op	       0 allocs/op
+BenchmarkUpdate/Batch1-16                              	53844445	        20.45 ns/op	      24 B/op	       0 allocs/op
+BenchmarkUpdate/Batch10-16                             	 7074711	       190.8 ns/op	     228 B/op	       0 allocs/op
+BenchmarkUpdate/Batch10-16                             	 8693415	       187.7 ns/op	     232 B/op	       0 allocs/op
+BenchmarkUpdate/Batch10-16                             	 5195331	       215.6 ns/op	     248 B/op	       0 allocs/op
+BenchmarkUpdate/Batch10-16                             	 7062854	       176.3 ns/op	     228 B/op	       0 allocs/op
+BenchmarkUpdate/Batch10-16                             	 5900782	       198.4 ns/op	     219 B/op	       0 allocs/op
+BenchmarkUpdate/Batch100-16                            	  529378	      2193 ns/op	    2442 B/op	       0 allocs/op
+BenchmarkUpdate/Batch100-16                            	  555435	      2006 ns/op	    2327 B/op	       0 allocs/op
+BenchmarkUpdate/Batch100-16                            	  536722	      2089 ns/op	    2409 B/op	       0 allocs/op
+BenchmarkUpdate/Batch100-16                            	  593302	      2047 ns/op	    2179 B/op	       0 allocs/op
+BenchmarkUpdate/Batch100-16                            	  507610	      2511 ns/op	    2037 B/op	       0 allocs/op
+BenchmarkAt-16                                         	24613440	        50.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAt-16                                         	23559220	        52.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAt-16                                         	24728737	        61.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAt-16                                         	16965721	        59.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAt-16                                         	19930886	        63.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemoryUsage-16                                	     524	   2127111 ns/op	 1028040 B/op	    4823 allocs/op
+BenchmarkMemoryUsage-16                                	     600	   1888539 ns/op	 1028040 B/op	    4823 allocs/op
+BenchmarkMemoryUsage-16                                	     674	   1882007 ns/op	 1028040 B/op	    4823 allocs/op
+BenchmarkMemoryUsage-16                                	     588	   2138015 ns/op	 1028040 B/op	    4823 allocs/op
+BenchmarkMemoryUsage-16                                	     560	   2415208 ns/op	 1028040 B/op	    4823 allocs/op
+BenchmarkTestAndSplit-16                               	100000000	        12.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTestAndSplit-16                               	99138150	        10.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTestAndSplit-16                               	128330197	         9.364 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTestAndSplit-16                               	135141063	         8.947 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTestAndSplit-16                               	127459496	         9.905 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSearch-16                                     	92638646	        11.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSearch-16                                     	121802530	         9.666 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSearch-16                                     	126116868	         9.754 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSearch-16                                     	70448902	        14.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSearch-16                                     	100000000	        11.63 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/LarsArtmann/art-dupl/suffixtree	382.338s
+goos: linux
+goarch: amd64
+pkg: github.com/LarsArtmann/art-dupl/syntax
+cpu: AMD RYZEN AI MAX+ 395 w/ Radeon 8060S          
+BenchmarkHashSeqSmall-16            	26793062	        49.56 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqSmall-16            	22795887	        45.74 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqSmall-16            	21938575	        48.71 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqSmall-16            	22959616	        54.32 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqSmall-16            	27736248	        53.19 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqMedium-16           	  953060	      1212 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqMedium-16           	 1000000	      1229 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqMedium-16           	 1170106	      1118 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqMedium-16           	 1007641	      1160 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqMedium-16           	 1000000	      1197 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqLarge-16            	   84644	     13637 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqLarge-16            	  100966	     13445 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqLarge-16            	   91663	     16214 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqLarge-16            	   81132	     15501 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqLarge-16            	   83836	     13860 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqVeryLarge-16        	    8841	    138296 ns/op	      66 B/op	       1 allocs/op
+BenchmarkHashSeqVeryLarge-16        	    8990	    131347 ns/op	      65 B/op	       1 allocs/op
+BenchmarkHashSeqVeryLarge-16        	    7806	    142754 ns/op	      72 B/op	       1 allocs/op
+BenchmarkHashSeqVeryLarge-16        	    7380	    173435 ns/op	      76 B/op	       1 allocs/op
+BenchmarkHashSeqVeryLarge-16        	    5641	    178971 ns/op	      94 B/op	       1 allocs/op
+BenchmarkHashSeqParallel/Size1000-16         	 8139129	       146.7 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqParallel/Size1000-16         	 7666028	       146.9 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqParallel/Size1000-16         	 7778984	       158.9 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqParallel/Size1000-16         	 6942276	       169.7 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqParallel/Size1000-16         	 6844254	       163.2 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqParallel/Size10000-16        	  658762	      1759 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqParallel/Size10000-16        	  630138	      1775 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqParallel/Size10000-16        	  663261	      1727 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqParallel/Size10000-16        	  605413	      1792 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqParallel/Size10000-16        	  687572	      1758 ns/op	      16 B/op	       1 allocs/op
+BenchmarkHashSeqParallel/Size100000-16       	   50712	     22618 ns/op	     155 B/op	       1 allocs/op
+BenchmarkHashSeqParallel/Size100000-16       	   52779	     21867 ns/op	     150 B/op	       1 allocs/op
+BenchmarkHashSeqParallel/Size100000-16       	   51142	     21026 ns/op	     154 B/op	       1 allocs/op
+BenchmarkHashSeqParallel/Size100000-16       	   53343	     23049 ns/op	     148 B/op	       1 allocs/op
+BenchmarkHashSeqParallel/Size100000-16       	   57261	     21259 ns/op	     139 B/op	       1 allocs/op
+BenchmarkSerialize/Size10-16                 	 2962414	       405.6 ns/op	    1232 B/op	       2 allocs/op
+BenchmarkSerialize/Size10-16                 	 3098030	       384.7 ns/op	    1232 B/op	       2 allocs/op
+BenchmarkSerialize/Size10-16                 	 3254335	       382.4 ns/op	    1232 B/op	       2 allocs/op
+BenchmarkSerialize/Size10-16                 	 3161215	       389.8 ns/op	    1232 B/op	       2 allocs/op
+BenchmarkSerialize/Size10-16                 	 3097471	       379.8 ns/op	    1232 B/op	       2 allocs/op
+BenchmarkSerialize/Size100-16                	  417322	      2880 ns/op	   11776 B/op	       2 allocs/op
+BenchmarkSerialize/Size100-16                	  442581	      2803 ns/op	   11776 B/op	       2 allocs/op
+BenchmarkSerialize/Size100-16                	  459364	      2752 ns/op	   11776 B/op	       2 allocs/op
+BenchmarkSerialize/Size100-16                	  456610	      2860 ns/op	   11776 B/op	       2 allocs/op
+BenchmarkSerialize/Size100-16                	  453214	      2793 ns/op	   11776 B/op	       2 allocs/op
+BenchmarkSerialize/Size1000-16               	   38436	     30925 ns/op	  114688 B/op	       2 allocs/op
+BenchmarkSerialize/Size1000-16               	   34981	     30726 ns/op	  114688 B/op	       2 allocs/op
+BenchmarkSerialize/Size1000-16               	   38768	     29469 ns/op	  114688 B/op	       2 allocs/op
+BenchmarkSerialize/Size1000-16               	   44760	     26571 ns/op	  114688 B/op	       2 allocs/op
+BenchmarkSerialize/Size1000-16               	   45026	     26980 ns/op	  114688 B/op	       2 allocs/op
+BenchmarkSerialize/Size10000-16              	    3279	    337775 ns/op	 1122304 B/op	       2 allocs/op
+BenchmarkSerialize/Size10000-16              	    3277	    349265 ns/op	 1122304 B/op	       2 allocs/op
+BenchmarkSerialize/Size10000-16              	    3363	    348275 ns/op	 1122304 B/op	       2 allocs/op
+BenchmarkSerialize/Size10000-16              	    3454	    362240 ns/op	 1122304 B/op	       2 allocs/op
+BenchmarkSerialize/Size10000-16              	    3265	    370228 ns/op	 1122304 B/op	       2 allocs/op
+BenchmarkFindSyntaxUnits-16                  	 2675443	       449.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindSyntaxUnits-16                  	 2651371	       450.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindSyntaxUnits-16                  	 2646126	       450.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindSyntaxUnits-16                  	 2643315	       449.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFindSyntaxUnits-16                  	 2671971	       448.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemoryPool-16                       	   14456	     83354 ns/op	      82 B/op	       5 allocs/op
+BenchmarkMemoryPool-16                       	   14485	     83178 ns/op	      82 B/op	       5 allocs/op
+BenchmarkMemoryPool-16                       	   14641	     81888 ns/op	      82 B/op	       5 allocs/op
+BenchmarkMemoryPool-16                       	   14408	     83656 ns/op	      83 B/op	       5 allocs/op
+BenchmarkMemoryPool-16                       	   14638	     82213 ns/op	      80 B/op	       5 allocs/op
+BenchmarkSerialize_Small-16                  	 6439902	       195.4 ns/op	     448 B/op	       2 allocs/op
+BenchmarkSerialize_Small-16                  	 5683828	       200.2 ns/op	     448 B/op	       2 allocs/op
+BenchmarkSerialize_Small-16                  	 6330571	       190.7 ns/op	     448 B/op	       2 allocs/op
+BenchmarkSerialize_Small-16                  	 6479011	       194.5 ns/op	     448 B/op	       2 allocs/op
+BenchmarkSerialize_Small-16                  	 6263176	       209.1 ns/op	     448 B/op	       2 allocs/op
+BenchmarkSerialize_Large-16                  	  279134	      4255 ns/op	   11776 B/op	       2 allocs/op
+BenchmarkSerialize_Large-16                  	  252562	      4281 ns/op	   11776 B/op	       2 allocs/op
+BenchmarkSerialize_Large-16                  	  242559	      4783 ns/op	   11776 B/op	       2 allocs/op
+BenchmarkSerialize_Large-16                  	  139780	      8778 ns/op	   11776 B/op	       2 allocs/op
+BenchmarkSerialize_Large-16                  	  297218	      3756 ns/op	   11776 B/op	       2 allocs/op
+BenchmarkSerialize_Statements-16             	 5628062	       211.4 ns/op	     448 B/op	       2 allocs/op
+BenchmarkSerialize_Statements-16             	 5127612	       214.8 ns/op	     448 B/op	       2 allocs/op
+BenchmarkSerialize_Statements-16             	 4910996	       221.3 ns/op	     448 B/op	       2 allocs/op
+BenchmarkSerialize_Statements-16             	 5757844	       206.7 ns/op	     448 B/op	       2 allocs/op
+BenchmarkSerialize_Statements-16             	 5790478	       203.5 ns/op	     448 B/op	       2 allocs/op
+BenchmarkSerialize_Idempotent-16             	  353348	      3761 ns/op	   11584 B/op	       4 allocs/op
+BenchmarkSerialize_Idempotent-16             	  287878	      3887 ns/op	   11584 B/op	       4 allocs/op
+BenchmarkSerialize_Idempotent-16             	  285045	      3673 ns/op	   11584 B/op	       4 allocs/op
+BenchmarkSerialize_Idempotent-16             	  343900	      3530 ns/op	   11584 B/op	       4 allocs/op
+BenchmarkSerialize_Idempotent-16             	  348459	      3449 ns/op	   11584 B/op	       4 allocs/op
+PASS
+ok  	github.com/LarsArtmann/art-dupl/syntax	104.935s
+goos: linux
+goarch: amd64
+pkg: github.com/LarsArtmann/art-dupl/syntax/golang
+cpu: AMD RYZEN AI MAX+ 395 w/ Radeon 8060S          
+BenchmarkSemanticVsExactVsStructural/semantic-16         	   24542	     48182 ns/op	   37085 B/op	     592 allocs/op
+BenchmarkSemanticVsExactVsStructural/semantic-16         	   24703	     49120 ns/op	   37085 B/op	     592 allocs/op
+BenchmarkSemanticVsExactVsStructural/semantic-16         	   25360	     48362 ns/op	   37084 B/op	     592 allocs/op
+BenchmarkSemanticVsExactVsStructural/semantic-16         	   25081	     50976 ns/op	   37084 B/op	     592 allocs/op
+BenchmarkSemanticVsExactVsStructural/semantic-16         	   21400	     54900 ns/op	   37085 B/op	     592 allocs/op
+BenchmarkSemanticVsExactVsStructural/exact-16            	   24082	     49301 ns/op	   36000 B/op	     578 allocs/op
+BenchmarkSemanticVsExactVsStructural/exact-16            	   24817	     47897 ns/op	   36000 B/op	     578 allocs/op
+BenchmarkSemanticVsExactVsStructural/exact-16            	   25521	     46766 ns/op	   36000 B/op	     578 allocs/op
+BenchmarkSemanticVsExactVsStructural/exact-16            	   25173	     47394 ns/op	   36000 B/op	     578 allocs/op
+BenchmarkSemanticVsExactVsStructural/exact-16            	   22550	     50220 ns/op	   36000 B/op	     578 allocs/op
+BenchmarkSemanticVsExactVsStructural/structural-16       	   25896	     48665 ns/op	   36000 B/op	     578 allocs/op
+BenchmarkSemanticVsExactVsStructural/structural-16       	   25665	     48887 ns/op	   36000 B/op	     578 allocs/op
+BenchmarkSemanticVsExactVsStructural/structural-16       	   25620	     48491 ns/op	   36000 B/op	     578 allocs/op
+BenchmarkSemanticVsExactVsStructural/structural-16       	   26031	     45767 ns/op	   36000 B/op	     578 allocs/op
+BenchmarkSemanticVsExactVsStructural/structural-16       	   25008	     46183 ns/op	   36000 B/op	     578 allocs/op
+BenchmarkHashIdentifierFast-16                           	21377764	        53.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHashIdentifierFast-16                           	22427564	        54.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHashIdentifierFast-16                           	21935355	        54.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHashIdentifierFast-16                           	21372541	        54.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHashIdentifierFast-16                           	21039538	        54.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEncodeSemanticType-16                           	153527848	         7.787 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEncodeSemanticType-16                           	153060846	         7.834 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEncodeSemanticType-16                           	155454358	         7.732 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEncodeSemanticType-16                           	155274652	         7.630 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEncodeSemanticType-16                           	152533585	         7.834 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/LarsArtmann/art-dupl/syntax/golang	29.941s
+goos: linux
+goarch: amd64
+pkg: github.com/LarsArtmann/art-dupl/syntax/templ
+cpu: AMD RYZEN AI MAX+ 395 w/ Radeon 8060S          
+BenchmarkTemplParse/semantic-16         	    4334	    269957 ns/op	  137178 B/op	    2637 allocs/op
+BenchmarkTemplParse/semantic-16         	    3994	    263770 ns/op	  137299 B/op	    2637 allocs/op
+BenchmarkTemplParse/semantic-16         	    4840	    233545 ns/op	  137164 B/op	    2637 allocs/op
+BenchmarkTemplParse/semantic-16         	    5373	    244091 ns/op	  137112 B/op	    2637 allocs/op
+BenchmarkTemplParse/semantic-16         	    5068	    248688 ns/op	  137123 B/op	    2637 allocs/op
+BenchmarkTemplParse/exact-16            	    4916	    249885 ns/op	  130531 B/op	    2519 allocs/op
+BenchmarkTemplParse/exact-16            	    4382	    260273 ns/op	  130456 B/op	    2519 allocs/op
+BenchmarkTemplParse/exact-16            	    4526	    245129 ns/op	  130528 B/op	    2519 allocs/op
+BenchmarkTemplParse/exact-16            	    5266	    242365 ns/op	  130571 B/op	    2519 allocs/op
+BenchmarkTemplParse/exact-16            	    4365	    235762 ns/op	  130427 B/op	    2519 allocs/op
+BenchmarkTemplParse/structural-16       	    4705	    234785 ns/op	  130494 B/op	    2519 allocs/op
+BenchmarkTemplParse/structural-16       	    5716	    239000 ns/op	  130533 B/op	    2519 allocs/op
+BenchmarkTemplParse/structural-16       	    5328	    252064 ns/op	  130430 B/op	    2519 allocs/op
+BenchmarkTemplParse/structural-16       	    5257	    249481 ns/op	  130623 B/op	    2519 allocs/op
+BenchmarkTemplParse/structural-16       	    5042	    238888 ns/op	  130430 B/op	    2519 allocs/op
+PASS
+ok  	github.com/LarsArtmann/art-dupl/syntax/templ	18.057s
+goos: linux
+goarch: amd64
+pkg: github.com/LarsArtmann/art-dupl/cache
+cpu: AMD RYZEN AI MAX+ 395 w/ Radeon 8060S          
+BenchmarkFileCacheGet/memory-hit-16         	   37548	     30299 ns/op	   61320 B/op	     767 allocs/op
+BenchmarkFileCacheGet/memory-hit-16         	   39861	     30987 ns/op	   61320 B/op	     767 allocs/op
+BenchmarkFileCacheGet/memory-hit-16         	   36364	     33991 ns/op	   61320 B/op	     767 allocs/op
+BenchmarkFileCacheGet/memory-hit-16         	   33139	     33830 ns/op	   61320 B/op	     767 allocs/op
+BenchmarkFileCacheGet/memory-hit-16         	   38107	     33501 ns/op	   61320 B/op	     767 allocs/op
+BenchmarkFileCacheGet/disk-hit-16           	    5384	    242360 ns/op	  185096 B/op	    2809 allocs/op
+BenchmarkFileCacheGet/disk-hit-16           	    5506	    255050 ns/op	  185097 B/op	    2809 allocs/op
+BenchmarkFileCacheGet/disk-hit-16           	    5704	    235065 ns/op	  185097 B/op	    2809 allocs/op
+BenchmarkFileCacheGet/disk-hit-16           	    4464	    237112 ns/op	  185098 B/op	    2809 allocs/op
+BenchmarkFileCacheGet/disk-hit-16           	    4744	    217774 ns/op	  185097 B/op	    2809 allocs/op
+PASS
+ok  	github.com/LarsArtmann/art-dupl/cache	12.176s
+goos: linux
+goarch: amd64
+pkg: github.com/LarsArtmann/art-dupl/printer/actionability
+cpu: AMD RYZEN AI MAX+ 395 w/ Radeon 8060S          
+BenchmarkEvaluateActionability_SyntaxOnly-16    	36652827	        33.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEvaluateActionability_SyntaxOnly-16    	38967532	        30.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEvaluateActionability_SyntaxOnly-16    	38483821	        31.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEvaluateActionability_SyntaxOnly-16    	39248814	        31.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEvaluateActionability_SyntaxOnly-16    	35421796	        31.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEvaluateExtractability-16              	32856568	        36.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEvaluateExtractability-16              	30491752	        36.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEvaluateExtractability-16              	32458194	        35.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEvaluateExtractability-16              	33461074	        35.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEvaluateExtractability-16              	33108830	        36.52 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/LarsArtmann/art-dupl/printer/actionability	13.246s
+goos: linux
+goarch: amd64
+pkg: github.com/LarsArtmann/art-dupl/cmd
+cpu: AMD RYZEN AI MAX+ 395 w/ Radeon 8060S          
+BenchmarkMatchedGeneratedCategory_RegularFile-16      	34208970	        34.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMatchedGeneratedCategory_RegularFile-16      	35735215	        33.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMatchedGeneratedCategory_RegularFile-16      	35994714	        33.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMatchedGeneratedCategory_RegularFile-16      	35063684	        33.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMatchedGeneratedCategory_RegularFile-16      	35997898	        34.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMatchedGeneratedCategory_GeneratedFile-16    	58179330	        20.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMatchedGeneratedCategory_GeneratedFile-16    	55037545	        20.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMatchedGeneratedCategory_GeneratedFile-16    	57837434	        23.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMatchedGeneratedCategory_GeneratedFile-16    	33906871	        35.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMatchedGeneratedCategory_GeneratedFile-16    	49765010	        22.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAllowsContent_RegularFile-16                 	34831824	        33.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAllowsContent_RegularFile-16                 	35670474	        33.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAllowsContent_RegularFile-16                 	35681770	        33.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAllowsContent_RegularFile-16                 	34481962	        33.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAllowsContent_RegularFile-16                 	36793758	        33.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCategoryIncluded-16                          	154244125	         7.857 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCategoryIncluded-16                          	153693897	         7.789 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCategoryIncluded-16                          	149861336	         8.026 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCategoryIncluded-16                          	157266613	         7.723 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCategoryIncluded-16                          	146619068	         8.292 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/LarsArtmann/art-dupl/cmd	24.566s
+?   	github.com/LarsArtmann/art-dupl/cmd/art-dupl	[no test files]
+goos: linux
+goarch: amd64
+pkg: github.com/LarsArtmann/art-dupl/pkg/format
+cpu: AMD RYZEN AI MAX+ 395 w/ Radeon 8060S          
+BenchmarkHash/zero-16         	88779262	        11.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/zero-16         	106852537	        10.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/zero-16         	100000000	        10.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/zero-16         	100000000	        10.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/zero-16         	100000000	        10.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/small-16        	100000000	        11.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/small-16        	99049364	        11.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/small-16        	94122644	        11.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/small-16        	100000000	        10.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/small-16        	100000000	        10.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/medium-16       	100000000	        11.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/medium-16       	100000000	        11.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/medium-16       	100000000	        11.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/medium-16       	100000000	        11.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/medium-16       	110192107	        10.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/large-16        	100000000	        11.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/large-16        	100000000	        10.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/large-16        	100000000	        12.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/large-16        	87616034	        11.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/large-16        	100000000	        10.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/max-16          	85677969	        12.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/max-16          	100000000	        11.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/max-16          	100000000	        12.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/max-16          	100000000	        11.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHash/max-16          	100000000	        11.33 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/LarsArtmann/art-dupl/pkg/format	30.044s
+goos: linux
+goarch: amd64
+pkg: github.com/LarsArtmann/art-dupl/printer
+cpu: AMD RYZEN AI MAX+ 395 w/ Radeon 8060S          
+BenchmarkLineDiff_Small-16           	 2566158	       491.4 ns/op	     544 B/op	      10 allocs/op
+BenchmarkLineDiff_Small-16           	 2552656	       502.3 ns/op	     544 B/op	      10 allocs/op
+BenchmarkLineDiff_Small-16           	 2244964	       497.3 ns/op	     544 B/op	      10 allocs/op
+BenchmarkLineDiff_Small-16           	 2681196	       492.7 ns/op	     544 B/op	      10 allocs/op
+BenchmarkLineDiff_Small-16           	 2003827	       551.1 ns/op	     544 B/op	      10 allocs/op
+BenchmarkLineDiff_Medium-16          	  156748	      6998 ns/op	   12016 B/op	     114 allocs/op
+BenchmarkLineDiff_Medium-16          	  171986	      6199 ns/op	   12016 B/op	     114 allocs/op
+BenchmarkLineDiff_Medium-16          	  175000	      7546 ns/op	   12016 B/op	     114 allocs/op
+BenchmarkLineDiff_Medium-16          	  144036	      8427 ns/op	   12016 B/op	     114 allocs/op
+BenchmarkLineDiff_Medium-16          	  157424	      8344 ns/op	   12016 B/op	     114 allocs/op
+BenchmarkLineDiff_Large-16           	   63466	     17115 ns/op	   29552 B/op	     316 allocs/op
+BenchmarkLineDiff_Large-16           	   65864	     16674 ns/op	   29552 B/op	     316 allocs/op
+BenchmarkLineDiff_Large-16           	   67680	     18572 ns/op	   29552 B/op	     316 allocs/op
+BenchmarkLineDiff_Large-16           	   81720	     16828 ns/op	   29552 B/op	     316 allocs/op
+BenchmarkLineDiff_Large-16           	   77073	     17851 ns/op	   29552 B/op	     316 allocs/op
+BenchmarkSARIFPrintClonesMulti-16    	    5917	    202222 ns/op	  227344 B/op	     273 allocs/op
+BenchmarkSARIFPrintClonesMulti-16    	    5614	    201660 ns/op	  228393 B/op	     274 allocs/op
+BenchmarkSARIFPrintClonesMulti-16    	    6254	    212062 ns/op	  226304 B/op	     273 allocs/op
+BenchmarkSARIFPrintClonesMulti-16    	    5985	    230544 ns/op	  227724 B/op	     273 allocs/op
+BenchmarkSARIFPrintClonesMulti-16    	    5590	    245112 ns/op	  227736 B/op	     273 allocs/op
+PASS
+ok  	github.com/LarsArtmann/art-dupl/printer	24.720s
+PASS
+ok  	github.com/LarsArtmann/art-dupl/printer/finding	0.017s
+PASS
+ok  	github.com/LarsArtmann/art-dupl/printer/stats	0.019s
