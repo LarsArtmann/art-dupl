@@ -15,10 +15,9 @@ on:
     paths:
       - ".golangci.yml"
       - "scripts/check-disabled-linters.sh"
+  # No path filter here: this job is a required status check of the fork
+  # branch, and a required check that does not run blocks the merge.
   pull_request:
-    paths:
-      - ".golangci.yml"
-      - "scripts/check-disabled-linters.sh"
 
 jobs:
   check-disabled-linters:
