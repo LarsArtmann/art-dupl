@@ -197,21 +197,21 @@ Alternative considered and set aside: one `go.work` over all modules, one
 load. It changes the package graph (workspace mode) for every consumer and
 does nothing for the kubernetes root, which is the floor by itself.
 
-## 7. Prototype (A28.3), state on 2026-12-21 at 23:10
+## 7. Prototype (A28.3), state on 2026-12-22 at 01:50
 
-**Written, not yet compiled.** The code below was written while a
-measurement chain owned the machine, so it has only been type-checked by the
-editor's language server and formatted; no test of it has run. The
-auto-commit daemon committed part of it uncompiled (`1664a907`, `2ee219fc`);
-nothing was pushed. The first compile, the tests and the numbers follow
-once the machine is quiet, and this section is then replaced by their
-result. A compile that a queued benchmark step made at 23:24 failed with
-five errors in the two new files (an identifier node used as a string, a
-variadic call in a form Go rejects, and three fields the package library
-has no field for: the standard-library mark and the cgo file list); they
-are fixed, and a package is now keyed by its original Go sources and its
-non-Go sources, because the generated cgo files live in a directory that
-changes its name on every load. No compile has confirmed the fix.
+**Compiled and tested, measured on the small tree only.** The prototype was
+written while a measurement chain owned the machine. Its first compile, made
+by a queued benchmark step at 23:24 on 2026-12-21, failed with errors in the
+two new files: an identifier node used as a string, a call form Go rejects,
+and fields the package library has no field for (the standard-library mark
+and the cgo file list). The first compile by the session, at 01:00, found
+one more (a sorting call on a concatenated slice). All are fixed: a package
+is keyed by its original Go sources and its non-Go sources, because the
+generated cgo files live in a directory that changes its name on every load.
+`go build ./...` passes, the full task-boundary gate passes (race suite and
+lint, 24 s), and nothing is pushed. The auto-commit daemon committed part of
+the prototype uncompiled (`1664a907`, `2ee219fc`); the later commits carry
+the working code.
 
 What exists:
 
@@ -227,10 +227,16 @@ What exists:
   a JSON round trip (`typecache_test.go`); the scenarios on a temporary
   module (`typecache_loader_test.go`): unchanged, a leaf file changed, the
   imported file changed, a corrupt entry, both hash dispositions.
+- Tests added with the compile: the cache follows the import closure (a change
+  in a file the tree imports misses, a change outside it keeps the hit) and
+  the key follows the cache version and the toolchain.
 - The measurement (`typecache_tree_test.go`, build tag `typecachebench`):
-  type-load wall of a real tree without the cache, on the first run with it
-  and on later runs, three runs each, and the token stream of every file
-  compared between a load and a cached load.
+  one cold run with the cache, then three pairs of a fresh type check and a
+  cached load, alternating so that a drifting load hits both sides alike;
+  the token stream of every file is compared between a load and a cached
+  load. Run with `ARTDUPL_TYPECACHE_TREE`, `ARTDUPL_TYPECACHE_DIR` (empty),
+  `ARTDUPL_TYPECACHE_WORKERS`, and `ARTDUPL_TYPECACHE_CACHED_ONLY=1` for the
+  cached half alone against a filled directory.
 
 Where the prototype differs from sections 3 and 4:
 
