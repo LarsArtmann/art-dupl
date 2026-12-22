@@ -194,6 +194,14 @@ type TypeLoadOptions struct {
 	// Observer, when non-nil, is called once per finished module load, in
 	// sorted module-root order (see LoadTypeAwareDataWithObserver).
 	Observer TypeLoadObserver
+
+	// Cache, when non-nil, serves a module from the type-load cache when
+	// every requested file has an entry there, and receives the entries of
+	// the modules that were loaded (see cachedModuleLoader).
+	Cache TypeCacheStore
+
+	// CacheStats, when non-nil, receives what the cache did in this load.
+	CacheStats *TypeCacheStats
 }
 
 // LoadTypeAwareDataWithObserver is LoadTypeAwareData with progress reporting:
@@ -216,7 +224,17 @@ func LoadTypeAwareDataWithObserver(
 // a failing or a slow module without building a broken Go module on disk.
 //
 // seam: tests replace it to inject a failing or slow module
-var loadModuleFunc = loadModuleTypeAware
+var loadModuleFunc moduleLoadFunc = loadModuleTypeAware
+
+// moduleLoaderFor returns the per-module load of one run: the seam, wrapped
+// in the type-load cache when the options name a store.
+func moduleLoaderFor(opts TypeLoadOptions) moduleLoadFunc {
+	if opts.Cache == nil {
+		return loadModuleFunc
+	}
+
+	return cachedModuleLoader(opts.Cache, loadModuleFunc, opts.CacheStats)
+}
 
 // moduleLoad is one module's outcome of a load.
 type moduleLoad struct {
@@ -267,12 +285,13 @@ func LoadTypeAwareDataWithOptions(ctx context.Context, files []string, opts Type
 	result := make(TypeAwareData, len(absFiles))
 	groups := groupFilesByModule(absFiles)
 	moduleDirs := slices.Sorted(maps.Keys(groups))
+	loader := moduleLoaderFor(opts)
 
 	if opts.Workers < 2 {
-		return loadModulesOneAtATime(ctx, groups, moduleDirs, opts, result)
+		return loadModulesOneAtATime(ctx, groups, moduleDirs, opts, loader, result)
 	}
 
-	return loadModulesSideBySide(ctx, groups, moduleDirs, opts, result)
+	return loadModulesSideBySide(ctx, groups, moduleDirs, opts, loader, result)
 }
 
 // loadModulesOneAtATime loads the modules in sorted order, one after another.
@@ -281,6 +300,7 @@ func loadModulesOneAtATime(
 	groups map[string][]string,
 	moduleDirs []string,
 	opts TypeLoadOptions,
+	loader moduleLoadFunc,
 	result TypeAwareData,
 ) (TypeAwareData, error) {
 	for _, moduleDir := range moduleDirs {
@@ -291,7 +311,7 @@ func loadModulesOneAtATime(
 		moduleFiles := groups[moduleDir]
 		start := time.Now()
 
-		if err := loadModuleFunc(ctx, moduleDir, moduleFiles, opts.EraseHash, result); err != nil {
+		if err := loader(ctx, moduleDir, moduleFiles, opts.EraseHash, result); err != nil {
 			return nil, err
 		}
 
@@ -307,6 +327,7 @@ func loadModulesSideBySide(
 	groups map[string][]string,
 	moduleDirs []string,
 	opts TypeLoadOptions,
+	loader moduleLoadFunc,
 	result TypeAwareData,
 ) (TypeAwareData, error) {
 	loads := make([]moduleLoad, len(moduleDirs))
@@ -324,7 +345,7 @@ func loadModulesSideBySide(
 			part := make(TypeAwareData, len(moduleFiles))
 			start := time.Now()
 
-			if err := loadModuleFunc(groupCtx, moduleDir, moduleFiles, opts.EraseHash, part); err != nil {
+			if err := loader(groupCtx, moduleDir, moduleFiles, opts.EraseHash, part); err != nil {
 				return err
 			}
 
