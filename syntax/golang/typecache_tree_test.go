@@ -66,7 +66,7 @@ func TestTypeCacheWallOnTree(t *testing.T) {
 		t.Fatalf("no Go files under %s", tree)
 	}
 
-	store, err := newFileStore(dir)
+	store, err := newFileStore(dir, os.Getenv("ARTDUPL_TYPECACHE_CACHED_ONLY") != "")
 	if err != nil {
 		t.Fatalf("newFileStore(%s) failed: %v", dir, err)
 	}
@@ -154,13 +154,13 @@ type fileStore struct {
 	dir string
 }
 
-func newFileStore(dir string) (*fileStore, error) {
+func newFileStore(dir string, allowEntries bool) (*fileStore, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil && !os.IsNotExist(err) {
 		return nil, err
 	}
 
-	if len(entries) > 0 {
+	if len(entries) > 0 && !allowEntries {
 		return nil, fmt.Errorf("%s holds %d entries; name an empty directory", dir, len(entries))
 	}
 
