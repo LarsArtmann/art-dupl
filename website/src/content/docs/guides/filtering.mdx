@@ -92,3 +92,5 @@ art-dupl --test-threshold 20    # Separate threshold for test files (0 = max(30,
 ```
 
 Test files often have legitimate repetition. The test threshold defaults to `max(30, threshold)` to reduce noise.
+
+Both test rules, the threshold and `--suppress-test-low`, apply to a group only when every clone of it is in a test file. A group with one clone in production code is judged by the normal rules and shown, whatever its test clones look like.

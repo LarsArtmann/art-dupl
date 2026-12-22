@@ -49,8 +49,8 @@ description: Complete reference for all art-dupl command-line flags.
 | `--only`                 |       |         | Restrict to `go` or `templ`                                                                |
 | `--ignore-tests`         |       | `false` | Exclude `*_test.go` files entirely                                                         |
 | `--include-tests`        |       | `false` | Override all test-specific filtering and analyze tests normally                            |
-| `--test-threshold`       |       | `0`     | Separate threshold for test files (`0` = `max(30, threshold)`)                             |
-| `--suppress-test-low`    |       | `true`  | Suppress low-priority clones in test files                                                 |
+| `--test-threshold`       |       | `0`     | Separate threshold for groups that lie in test files only (`0` = `max(30, threshold)`)   |
+| `--suppress-test-low`    |       | `true`  | Suppress low-priority clone groups that lie in test files only                           |
 | `--min-lines`            |       | `0`     | Suppress clone groups spanning fewer than N source lines (`0` = disabled)                  |
 | `--min-tokens`           |       | `0`     | Suppress clone groups with fewer than N tokens (`0` = disabled)                            |
 | `--include-ignored`      |       | `false` | Include gitignored files (default: honor `.gitignore`)                                     |
