@@ -25,8 +25,12 @@ import (
 // is the same. It is the prototype's measurement (plan A28.3) and runs only
 // with its build tag and two environment variables:
 //
-//	ARTDUPL_TYPECACHE_TREE  the tree to type, every .go file outside vendor
-//	ARTDUPL_TYPECACHE_DIR   an empty scratch directory for the entries
+//	ARTDUPL_TYPECACHE_TREE         the tree to type, every .go file outside vendor
+//	ARTDUPL_TYPECACHE_DIR          an empty scratch directory for the entries
+//	ARTDUPL_TYPECACHE_WORKERS      type-load workers per run, 0 for one at a time
+//	ARTDUPL_TYPECACHE_CACHED_ONLY  when set, no type-check without the cache and
+//	                               no stream equality: only the first run against
+//	                               the entries and the warm runs are measured
 //
 //	go test -tags typecachebench -run TestTypeCacheWallOnTree -count=1 -v ./syntax/golang/
 func TestTypeCacheWallOnTree(t *testing.T) {
@@ -34,6 +38,27 @@ func TestTypeCacheWallOnTree(t *testing.T) {
 	dir := os.Getenv("ARTDUPL_TYPECACHE_DIR")
 	if tree == "" || dir == "" {
 		t.Skip("set ARTDUPL_TYPECACHE_TREE and ARTDUPL_TYPECACHE_DIR")
+	}
+
+	workers := 0
+
+	if value := os.Getenv("ARTDUPL_TYPECACHE_WORKERS"); value != "" {
+		parsed, err := strconv.Atoi(value)
+		if err != nil {
+			t.Fatalf("ARTDUPL_TYPECACHE_WORKERS is %q, not a number", value)
+		}
+
+		workers = parsed
+	}
+
+	// A pass with ARTDUPL_TYPECACHE_CACHED_ONLY set measures the first run
+	// against existing entries and the warm runs, at another worker count.
+	// The stream equality needs a type-check without the cache and is
+	// proven by the full pass.
+	typeChecks := 3
+
+	if os.Getenv("ARTDUPL_TYPECACHE_CACHED_ONLY") != "" {
+		typeChecks = 0
 	}
 
 	files := goFilesOfTree(t, tree)
@@ -46,29 +71,48 @@ func TestTypeCacheWallOnTree(t *testing.T) {
 		t.Fatalf("newFileStore(%s) failed: %v", dir, err)
 	}
 
-	const runs = 3
+	options := TypeLoadOptions{Workers: workers}
+	cachedOptions := TypeLoadOptions{Cache: store, Workers: workers}
 
-	fresh := loadWalls(t, files, TypeLoadOptions{}, runs)
-	freshData := loadTree(t, files, TypeLoadOptions{})
+	var fresh []time.Duration
+
+	var freshData map[string]*PreloadedAST
+
+	if typeChecks > 0 {
+		fresh = loadWalls(t, files, options, typeChecks)
+		freshData = loadTree(t, files, options)
+	}
 
 	coldStats := &TypeCacheStats{}
 	coldStart := time.Now()
-	loadTree(t, files, TypeLoadOptions{Cache: store, CacheStats: coldStats})
+	loadTree(t, files, TypeLoadOptions{Cache: store, Workers: workers, CacheStats: coldStats})
 	cold := time.Since(coldStart)
 
 	warmStats := &TypeCacheStats{}
-	cached := loadWalls(t, files, TypeLoadOptions{Cache: store, CacheStats: warmStats}, runs)
-	cachedData := loadTree(t, files, TypeLoadOptions{Cache: store})
+	cached := loadWalls(t, files, TypeLoadOptions{Cache: store, Workers: workers, CacheStats: warmStats}, 3)
+	cachedData := loadTree(t, files, cachedOptions)
 
 	entries := countEntries(t, store)
-	listingPerRun := warmStats.Listing / time.Duration(runs)
+	listingPerRun := warmStats.Listing / 3
 
-	t.Logf("tree %s: %d Go files; %d entries of %s", tree, len(files), entries, bytesOf(store.bytes()))
-	t.Logf("type-load wall, median of %d runs: without the cache %s", runs, median(fresh))
+	t.Logf(
+		"tree %s: %d Go files, %d type-load workers; %d entries of %s",
+		tree,
+		len(files),
+		workers,
+		entries,
+		bytesOf(store.bytes()),
+	)
 	t.Logf("first run with the cache, which writes the entries: %s (listing %s)", cold, coldStats.Listing)
 	t.Logf("then %s, of which listing is %s per run", median(cached), listingPerRun)
 	t.Logf("the last cached run hit %d and loaded %d modules: %d file hits, %d file misses, %d write errors",
 		warmStats.ModulesHit, warmStats.ModulesLoaded, warmStats.FileHits, warmStats.FileMisses, warmStats.WriteErrors)
+
+	if typeChecks == 0 {
+		return
+	}
+
+	t.Logf("type-load wall, median of %d runs: without the cache %s", typeChecks, median(fresh))
 
 	if mismatches := streamMismatches(t, files, freshData, cachedData); len(mismatches) > 0 {
 		t.Fatalf(
