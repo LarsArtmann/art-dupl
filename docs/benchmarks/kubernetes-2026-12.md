@@ -22,27 +22,33 @@ scale corpus).
 
 | Workers | Exit | Type-load | Total  | Peak resident | Load at start | Result digest      |
 | ------- | ---- | --------- | ------ | ------------- | ------------- | ------------------ |
-| 1       | 0    | 16m07s    | 57m10s | 9.3 GiB       | 10.06         | `45cce95e709167c3` |
+| 1       | 0    | 8m53s     | 48m07s | 9.3 GiB       | 18.22         | `45cce95e709167c3` |
 | 2       | 0    | 5m44s     | 46m47s | 9.3 GiB       | 11.87         | `45cce95e709167c3` |
 | 4       | 0    | 4m46s     | 42m53s | 9.0 GiB       | 9.89          | `45cce95e709167c3` |
 | 8       | 0    | 4m44s     | 42m49s | 8.8 GiB       | 8.63          | `45cce95e709167c3` |
 
-The runs started at 18:27, 19:24, 20:11 and 20:54 and ended at 21:37. The
-digest is a SHA-256 over the sorted group hashes of the JSON document, so an
-identical digest means an identical set of groups. Every run printed:
+The runs of two, four and eight workers started at 19:24, 20:11 and 20:54 and
+ended at 21:37; the one-worker row is the second repeat, which started at
+03:42 on 2026-12-22. The digest is a SHA-256 over the sorted group hashes of
+the JSON document, so an identical digest means an identical set of groups.
+Every run printed:
 
 `Detected 2016 clone groups, 657 shown (340 non-actionable, 1019 filtered suppressed).`
 
-**The one-worker row is not final.** It contains a warm-up (finding 4). A
-first repeat (2026-12-21, 22:29 to 23:19) reproduced the digest and took
-8m58s of type loading in 50m05s, but its first four minutes overlapped this
-session's own work: two lint runs, a binary build, two type-aware probes and
-the boundary gate. The one-minute load reached 76, and the crawl took 30 s
-where every other run took 1 s. Those four minutes are the phase the row
-exists to measure, so the row waits for a second repeat. That one starts
-only after the measurement chain has ended and the session has declared its
-Go work finished (`rerun-w1-clean.sh`), samples the load from before the run
-starts, and replaces the row.
+**The one-worker row is a repeat.** The first run of the sweep took 16m07s
+and contains a warm-up (finding 4). Two repeats followed; both reproduced
+the digest, and both started on a calm machine.
+
+- The first (2026-12-21, 22:29 to 23:19) took 8m58s of type loading in
+  50m05s, but its first four minutes overlapped this session's own work: two
+  lint runs, a binary build, two type-aware probes and the boundary gate. The
+  one-minute load reached 76, and the crawl took 30 s where every other run
+  took 1 to 2 s. Those four minutes are the phase the row exists to measure.
+- The second (2026-12-22, 03:42 to 04:31, `rerun-w1-clean.sh`, started only
+  after the session had declared its Go work finished) took 8m53s in 48m07s.
+  Its load was sampled every half minute: 13 to 73, median 26, so other
+  sessions were active for part of it. It is the row, and the stages and per
+  module tables show the same run.
 
 ## Stages
 
@@ -51,12 +57,12 @@ not add up to the total.
 
 | Stage     | 1 worker                                            | 2 workers | 4 workers | 8 workers |
 | --------- | --------------------------------------------------- | --------- | --------- | --------- |
-| crawl     | 1.0s                                                | 1.0s      | 1.8s      | 1.4s      |
+| crawl     | 2.2s                                                | 1.0s      | 1.8s      | 1.4s      |
 | parse     | active time summed over workers, 15.4s at 8 workers |           |           |           |
-| type-load | 16m07s                                              | 5m44s     | 4m46s     | 4m44s     |
-| search    | 58m17s                                              | 58m58s    | 53m28s    | 53m53s    |
-| print     | 2.5s                                                | 2.8s      | 2.0s      | 2.5s      |
-| total     | 57m10s                                              | 46m47s    | 42m53s    | 42m49s    |
+| type-load | 8m53s                                               | 5m44s     | 4m46s     | 4m44s     |
+| search    | 55m31s                                              | 58m58s    | 53m28s    | 53m53s    |
+| print     | 29.7s                                               | 2.8s      | 2.0s      | 2.5s      |
+| total     | 48m07s                                              | 46m47s    | 42m53s    | 42m49s    |
 
 ## Per module
 
@@ -66,39 +72,39 @@ more".
 
 | Module                            | Typed / requested | 1 worker | 8 workers |
 | --------------------------------- | ----------------- | -------- | --------- |
-| root                              | 3,270 / 5,299     | 10m11s   | 4m44s     |
-| staging `apiserver`               | 738 / 1,169       | 45s      | 1m58s     |
+| root                              | 3,270 / 5,299     | 3m38s    | 4m44s     |
+| staging `apiserver`               | 738 / 1,169       | 47s      | 1m58s     |
 | staging `kubectl`                 | 254 / 427         | 34s      | 1m24s     |
 | staging `client-go`               | 277 / 441         | 19s      | 1m22s     |
-| staging `api`                     | 200 / 209         | 16s      | 1m20s     |
+| staging `api`                     | 200 / 209         | 18s      | 1m20s     |
 | staging `apiextensions-apiserver` | 127 / 206         | 19s      | 1m18s     |
-| staging `cloud-provider`          | 73 / 88           | 17s      | 1m07s     |
-| `dynamic-resource-allocation`     | 84 / 131          | 26s      | 1m04s     |
+| staging `cloud-provider`          | 73 / 88           | 15s      | 1m07s     |
+| `dynamic-resource-allocation`     | 84 / 131          | 21s      | 1m04s     |
 | staging `apimachinery`            | 309 / 506         | 14s      | 1m00s     |
 
 ## Findings
 
-1. **The second worker is the big one.** Type loading falls from 16m07s to
-   5m44s with two workers; four and eight add 58 seconds and two more.
-2. **The root module is the floor.** It is 63 percent of the one-worker type
+1. **The second worker is the big one.** Type loading falls from 8m53s to
+   5m44s with two workers; four and eight take 58 seconds and two more off
+   that.
+2. **The root module is the floor.** It is 41 percent of the one-worker type
    load and the whole of it at eight workers: one module's load is sequential,
-   and 5,299 requested files take 4m44s.
+   and 5,299 requested files take 3m38s alone and 4m44s beside seven other
+   loads.
 3. **The staging modules get slower with more workers.** `apiserver` takes
-   45s alone and 1m58s beside seven other loads: eight loads compete for the
+   47s alone and 1m58s beside seven other loads: eight loads compete for the
    same CPUs.
-4. **The one-worker run paid a build-cache warm-up.** Its root module took
-   10m11s; every later run took 4m44s for the same module. The Go build cache
-   had been trimmed at 02:57 that morning, and the first run recompiled part
-   of what the trimming removed. About 5.5 minutes of the 16 are warm-up. The
-   first repeat put the root module at 3m47s, faster than the 4m44s of every
-   later run, and the whole type load at 8m58s; a disturbance can only slow a
-   load, so that is an upper bound. Its first four minutes were disturbed
-   (see the sweep table), and the clean number comes from the second repeat.
+4. **The first run paid a build-cache warm-up.** Its root module took
+   10m11s; the two repeats took 3m47s and 3m38s for the same module, and the
+   runs with seven other loads beside it 4m44s. The Go build cache had been
+   trimmed at 02:57 that morning, and the first run recompiled part of what
+   the trimming removed. The two repeats put the whole type load at 8m58s and
+   8m53s, so about 7 minutes of the first run's 16 are warm-up.
 5. **More workers do not shorten the search.** The `search` row is 53 to 59
    minutes in every run and overlaps the other phases; the run's total is 43
-   minutes at eight workers, against 57 at one.
+   minutes at eight workers, against 48 at one.
 6. **Peak memory does not depend on N**: 8.8 to 9.3 GiB resident.
-7. **The result does not depend on N**: one digest in four runs.
+7. **The result does not depend on N**: one digest in six runs.
 
 For comparison, the first load of this tree on this host (2026-12-16, one
 worker, cold Go build cache) took 2h07m of type loading in a 2h54m run. The

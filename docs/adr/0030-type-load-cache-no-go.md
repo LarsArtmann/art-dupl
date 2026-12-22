@@ -10,8 +10,8 @@ happens to the prototype's code)
 That phase is the longest part of such a run, and `--type-load-workers`
 (2026-12-21) is what shortens it today: on kubernetes (`b63bb470`, about
 10,000 Go files in 40 modules) the type load takes 16m07s at one worker
-(first run, cold build cache), 5m44s at two, 4m46s at four and 4m44s at
-eight.
+(first run, cold build cache), 8m53s and 8m58s in two repeats, 5m44s at two,
+4m46s at four and 4m44s at eight.
 
 The type-load cache prototype of 2026-12-21 (design note:
 `docs/planning/2026-12-21_type-load-cache-design.md`) stores one entry per
@@ -28,7 +28,7 @@ the fresh walls of the worker sweep's five runs.
 | ---------- | ------- | ---------------- | ----------- | ------------------------------ |
 | go-appkit  | 1       | 14.46 s          | 16.05 s     | 13.9 s                         |
 | go-appkit  | 8       | 3.01 s           | 4.42 s      | 19.5 s (process time)          |
-| kubernetes | 1       | 8m58s            | 8m39s       | 8m43s                          |
+| kubernetes | 1       | 8m53s            | 8m39s       | 8m43s                          |
 | kubernetes | 8       | 4m44s            | 4m36s       | 30m00s (process time)          |
 
 Every comparison is a tie or a loss for the cache. On the large tree every

@@ -90,27 +90,28 @@ runs one module at a time with the default.
 
 | Type-load workers | Type load on `kubernetes` | Total  |
 | ----------------- | ------------------------- | ------ |
-| 1                 | 8m58s                     | 50m06s |
+| 1                 | 8m53s                     | 48m07s |
 | 2                 | 5m44s                     | 46m47s |
 | 4                 | 4m46s                     | 42m53s |
 | 8                 | 4m44s                     | 42m49s |
 
 **Use two to four.** The second worker is the big one. Eight gains two
 seconds over four and costs contention in the small modules: the staging
-module `apiserver` takes 45s alone and 1m58s beside seven other loads.
+module `apiserver` takes 47s alone and 1m58s beside seven other loads.
 
 The floor is the largest module. One module's load is sequential, and the
 `kubernetes` root module alone takes 4m44s for 5,299 files.
 
 **The load is the package listing, not the type-checking.** A prototype cache
 that skips the type-checking but still lists each module's packages took
-8m39s at one worker and 4m36s at eight on `kubernetes`, against 8m58s and
+8m39s at one worker and 4m36s at eight on `kubernetes`, against 8m53s and
 4m44s for a full load. With a warm build cache nearly all of the phase is the
 `go` command working out the package graph, so any further speed-up has to
 start there ([ADR-0030](adr/0030-type-load-cache-no-go.md)).
 
-The one-worker row comes from a run whose first four minutes were disturbed
-and is an upper bound. The full table with the load of each run is in
+The one-worker row is a repeat: the first run of the sweep took 16m07s
+because its Go build cache was cold. The full table with the load of each run
+is in
 [benchmarks/kubernetes-2026-12.md](benchmarks/kubernetes-2026-12.md).
 
 ## `--type-aware`: when the precision is worth the time
