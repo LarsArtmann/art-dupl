@@ -152,6 +152,12 @@ normally, overriding that default for a single run:
 ./art-dupl --include-tests -t 10 ./...
 ```
 
+When test files are in the analysis, two rules keep the noise down:
+`--test-threshold` (default `max(30, threshold)`) and `--suppress-test-low`
+(on by default). Both apply to a group only when every clone of it is in a
+test file. A group with one clone in production code is judged by the normal
+rules and shown (since 2026-12-22).
+
 #### Reading File Paths from stdin
 
 `--files` (`-f`) reads newline-delimited file paths from stdin instead of walking a
