@@ -43,7 +43,7 @@ the second.
 | Flag                  | Measured                                                                     | Advice                         |
 | --------------------- | ---------------------------------------------------------------------------- | ------------------------------ |
 | `--workers`           | one worker against the default: 52.5s against 54.2s on go-cqrs-lite          | leave it at the default        |
-| `--search-workers`    | sixteen threads: 17m34s against 19m11s on kubernetes, a speedup of 1.09      | leave it at the default        |
+| `--search-workers`    | two pairs on kubernetes: 17m34s against 19m11s, then 17m00s against 14m49s; no gain repeats | leave it at the default        |
 | `--type-load-workers` | type load on kubernetes: 8m58s, 5m44s, 4m46s, 4m44s at 1, 2, 4 and 8 workers | two to four                    |
 | `--incremental`       | slower in every measured tree, see below                                     | do not use it yet              |
 | `--json-out FILE`     | a second report from the same analysis                                       | use it instead of a second run |
