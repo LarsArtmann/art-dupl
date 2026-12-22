@@ -3,6 +3,11 @@ package job
 import (
 	"context"
 	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -58,5 +63,82 @@ func TestContextTimeoutExpired(t *testing.T) {
 
 	if !errors.Is(ctx.Err(), context.DeadlineExceeded) {
 		t.Errorf("Context should have deadline exceeded error, got %v", ctx.Err())
+	}
+}
+
+func TestPrintProfileResultReportsTheRuntimeUnits(t *testing.T) {
+	// A collection makes the GC counters non-zero.
+	runtime.GC()
+
+	// The printer writes to the real error stream; a file stands in for it
+	// for the length of this test, which does not run in parallel.
+	file := filepath.Join(t.TempDir(), "profile.txt")
+	capture, err := os.Create(file)
+	if err != nil {
+		t.Fatalf("failed to create the capture file: %v", err)
+	}
+
+	saved := os.Stderr
+	os.Stderr = capture
+	PrintProfileResult(ProfileResult{Duration: 1500 * time.Millisecond})
+	os.Stderr = saved
+
+	err = capture.Close()
+	if err != nil {
+		t.Fatalf("failed to close the capture file: %v", err)
+	}
+
+	printed, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatalf("failed to read the capture file: %v", err)
+	}
+
+	report := string(printed)
+
+	if !strings.Contains(report, "1.5s") {
+		t.Errorf("the report lacks the duration:\n%s", report)
+	}
+
+	// Megabytes stay below a terabyte, and the pauses are milliseconds.
+	measures := []struct {
+		label     string
+		atLeast   float64
+		below     float64
+	}{
+		{"Current Allocation:", 0, 1e6},
+		{"Total Allocated:", 1, 1e6},
+		{"System Memory:", 1, 1e6},
+		{"Total Pause Time:", 0, 1e6},
+		{"Avg Pause/Cycle:", 0, 1e6},
+	}
+
+	values := make(map[string]float64, len(measures))
+	for _, measure := range measures {
+		start := strings.Index(report, measure.label)
+		if start < 0 {
+			t.Errorf("the report lacks %q:\n%s", measure.label, report)
+
+			continue
+		}
+
+		var value float64
+		_, err = fmt.Sscanf(report[start+len(measure.label):], "%f", &value)
+		if err != nil {
+			t.Fatalf("no number after %q: %v", measure.label, err)
+		}
+
+		if value < measure.atLeast || value >= measure.below {
+			t.Errorf("%s got %g, want at least %g and below %g", measure.label, value, measure.atLeast, measure.below)
+		}
+
+		values[measure.label] = value
+	}
+
+	if values["Avg Pause/Cycle:"] > values["Total Pause Time:"] {
+		t.Errorf(
+			"the average pause %g exceeds the total %g",
+			values["Avg Pause/Cycle:"],
+			values["Total Pause Time:"],
+		)
 	}
 }
