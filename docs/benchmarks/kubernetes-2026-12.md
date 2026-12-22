@@ -105,6 +105,48 @@ worker, cold Go build cache) took 2h07m of type loading in a 2h54m run. The
 cold build cache was most of that; the parallel loader (art-dupl#16) and the
 warm cache are the rest.
 
+## Search threads
+
+Three more runs of the same tree on the same binary, on the night of 2026-12-21
+to 22 (load 8.3 to 11.5 at the end of each run). `--search-workers N` runs the
+suffix-tree search on N goroutines.
+
+| Mode        | Flags beyond `--sort total-tokens`                                          | Search | Total  | Shown | Result digest      |
+| ----------- | --------------------------------------------------------------------------- | ------ | ------ | ----- | ------------------ |
+| syntax only | none (sequential search)                                                    | 19m11s | 19m58s | 709   | `291d2f788c05bc8c` |
+| syntax only | `--search-workers 16`                                                       | 17m34s | 18m18s | 708   | `9e8c2e7abfe15de4` |
+| combined    | `--suggest-generics --type-aware --type-load-workers 8 --search-workers 16` | 56m58s | 44m33s | 657   | `45cce95e709167c3` |
+
+1. **Sixteen search threads shorten the search by 8 percent.** The syntax-only
+   search is 19m11s sequential and 17m34s on sixteen threads: a speedup of
+   1.09 for sixteen times the threads. In combined mode the search is 56m58s
+   with sixteen threads, against 53m28s to 58m58s in the sweep's runs without
+   the flag, which is inside the spread of those runs. The search is 96
+   percent of a syntax-only run, so more search threads are not where the
+   time goes: something that does not parallelize bounds the phase. In the
+   `--timing` report the search row includes the wait for the consumer that
+   turns matches into groups, so the next step is a profile of that consumer.
+2. **The two syntax-only runs disagree on one group, and that was a bug.**
+   Both detected 2,098 groups; the sequential run showed 709 and counted
+   1,029 as filtered, the parallel run showed 708 and counted 1,030. The one
+   group is three clones of 18 tokens, two in test files and one in
+   `test/utils/oidc/testserver.go`. The overlap stage sorted the fragments by
+   token count and start only and walked the groups map in Go's randomized
+   order; two fragments with the same count and the same start tie, the first
+   is kept and the other is dropped as contained, and the parallel search
+   delivers matches in another order. The sort has a total order now (token
+   count, file, start, end, group hash, position), the one that ends first
+   goes first and both are kept, and a group's clones are ordered by file and
+   position before any consumer reads the first of them. Pinned by
+   `TestEliminateOverlaps_IsIndependentOfInputOrder` (red before the fix on
+   the first of 200 walks). The rerun of both modes with the fixed binary is
+   recorded in the plan's execution log; until it is, take the two digests
+   above as evidence of the bug, not as a reference.
+3. **The syntax-only crawl row is not a crawl cost.** It reads 44s against
+   1.0 to 1.8s in the combined runs, because a syntax-only run has no
+   type-load phase in front of it: the row counts the time the crawl was
+   paused while the parsers worked through what it had fed them.
+
 ## What to do with it
 
 - Two to four workers are enough for a tree of this shape; eight costs
@@ -112,6 +154,8 @@ warm cache are the rest.
 - The next gains are not in more workers: the root module's own load (a
   type-load cache, `docs/planning/2026-12-21_type-load-cache-design.md`) and
   the search phase.
+- `--search-workers` is not worth a recommendation yet: sixteen threads
+  shorten the search by 8 percent (see "Search threads").
 
 ## Evidence
 
@@ -123,6 +167,8 @@ samples are under `~/.cache/art-dupl-a9/` (`sweep.log`, `load.log`,
 run) beside `w1.*` (the repeat), with `rerun-w1.log` and its load samples in
 `rerun-w1.load`; the second repeat is `rerun-w1-clean.sh` with
 `rerun-w1-clean.log` and `rerun-w1-clean.load`.
+The search-thread runs left `syn-s1.*`, `syn-s16.*` and `t8s16.*` in the same
+directory, and the rerun with the fixed binary `fix-s1.*` and `fix-s16.*`.
 
 ## Method notes
 
