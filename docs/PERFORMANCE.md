@@ -102,6 +102,13 @@ module `apiserver` takes 45s alone and 1m58s beside seven other loads.
 The floor is the largest module. One module's load is sequential, and the
 `kubernetes` root module alone takes 4m44s for 5,299 files.
 
+**The load is the package listing, not the type-checking.** A prototype cache
+that skips the type-checking but still lists each module's packages took
+8m39s at one worker and 4m36s at eight on `kubernetes`, against 8m58s and
+4m44s for a full load. With a warm build cache nearly all of the phase is the
+`go` command working out the package graph, so any further speed-up has to
+start there ([ADR-0030](adr/0030-type-load-cache-no-go.md)).
+
 The one-worker row comes from a run whose first four minutes were disturbed
 and is an upper bound. The full table with the load of each run is in
 [benchmarks/kubernetes-2026-12.md](benchmarks/kubernetes-2026-12.md).
