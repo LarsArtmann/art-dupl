@@ -567,6 +567,12 @@ art-dupl stats --incremental ./src
 
 The stats output gains a `Cache:` section reporting this run's hit rate, hits/misses (per file), in-memory LRU hits, and cached entry count. All values are run-scoped — a fresh run on a warm cache reports 100%. Without `--incremental`, the section is omitted entirely.
 
+**Not a speed-up yet.** Measured on 2026-12-22: a run with `--incremental` is slower than one
+without it at every size measured (54.2s against 2m26s with a warm cache on a tree of
+3,443 files), because the search takes longer on nodes read from the cache. Until that
+is fixed, leave the flag out when you want a fast run; the numbers are in
+[`docs/PERFORMANCE.md`](docs/PERFORMANCE.md).
+
 ### 5. Type-Aware Detection
 
 Type-aware mode uses `go/types` to encode each local variable's static type into its hash.
