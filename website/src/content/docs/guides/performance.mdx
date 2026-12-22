@@ -1,77 +1,90 @@
 ---
 title: Performance
-description: Parallel parsing, incremental analysis, caching, and execution timeout for large codebases.
+description: Measured walls for three tree sizes, and what each performance flag is worth.
 ---
 
-## Parallel Parsing
+Every number on this page comes from a run of art-dupl on one host (32 CPUs,
+123 GiB). The full guide with its sources is
+[`docs/PERFORMANCE.md`](https://github.com/LarsArtmann/art-dupl/blob/fork/docs/PERFORMANCE.md).
+Your tree differs, so measure it before tuning anything.
+
+## Measure first
 
 ```bash
-art-dupl --workers 8     # 8 concurrent workers
-art-dupl --workers 0     # Auto-detect CPU cores (default)
+art-dupl --timing .
 ```
 
-The worker pool parallelizes AST parsing across files. For large codebases, explicit worker counts can improve throughput.
+`--timing` prints one row per stage after the report, on stderr. The rows
+overlap and do not add up to the total.
 
-## Incremental Analysis
+| Row         | What it counts                                                             |
+| ----------- | -------------------------------------------------------------------------- |
+| `crawl`     | walking the tree, and the pauses while the parsers work                    |
+| `parse`     | parsing, summed over all workers                                           |
+| `type-load` | the type check of `--type-aware` and `--suggest-generics`                  |
+| `search`    | the suffix-tree walk and the consumer that turns matches into clone groups |
+| `print`     | formatting and writing after the last match arrived                        |
 
-```bash
-art-dupl --incremental               # Enable AST caching
-art-dupl --incremental --cache-dir ~/.cache/art-dupl  # Custom cache location
-art-dupl --clear-cache               # Clear cache before running
-```
+## What a run costs
 
-Incremental analysis caches parsed ASTs keyed by SHA-256 content hash. Re-runs only re-parse files that changed.
+| Tree         | Files | Flags                                            | Search  | Total   | Peak resident |
+| ------------ | ----- | ------------------------------------------------ | ------- | ------- | ------------- |
+| go-appkit    | 333   | defaults                                         | 0.34s   | 0.48s   | 74 MiB        |
+| go-cqrs-lite | 3,443 | defaults                                         | 51.4s   | 54.2s   | 699 MiB       |
+| kubernetes   | 9,603 | defaults                                         | 19m11s  | 19m58s  | 4.1 GiB       |
+| kubernetes   | 9,603 | `--suggest-generics --type-aware --type-load-workers 8` | 53m53s  | 42m49s  | 8.8 GiB       |
 
-### Cache Management
+The search is the run: 95 percent of the time on go-cqrs-lite and 96 percent
+on kubernetes. Parsing is 1.5s of 54s on the first and 7.6s of 20 minutes on
+the second.
 
-```bash
-art-dupl --max-cache-entries 5000    # Limit cache size (0 = unlimited)
-```
+## What each flag is worth
 
-The cache uses LRU-style eviction (`Prune`) to stay within the entry limit.
+| Flag                  | Measured                                                                     | Advice                         |
+| --------------------- | ---------------------------------------------------------------------------- | ------------------------------ |
+| `--workers`           | one worker against the default: 52.5s against 54.2s on go-cqrs-lite          | leave it at the default        |
+| `--search-workers`    | sixteen threads: 17m34s against 19m11s on kubernetes, a speedup of 1.09      | leave it at the default        |
+| `--type-load-workers` | type load on kubernetes: 8m58s, 5m44s, 4m46s, 4m44s at 1, 2, 4 and 8 workers | two to four                    |
+| `--incremental`       | slower in every measured tree, see below                                     | do not use it yet              |
+| `--json-out FILE`     | a second report from the same analysis                                       | use it instead of a second run |
 
-### Parallel Incremental
+Combined mode, `--type-aware` together with `--suggest-generics`, searches
+twice: one type load feeds two searches, one per hash disposition. On
+kubernetes it takes 2.2 times a plain run.
 
-When `--workers > 1` and `--incremental` is enabled, art-dupl uses:
+The floor of the type load is the largest module. One module's load is
+sequential, and the kubernetes root module alone takes 4m44s for 5,299 files.
 
-- Worker pool for parallel file parsing
-- `singleflight.Group` to deduplicate concurrent parses of byte-identical files (common in vendored/generated code)
-- Deep-cloned cache entries to prevent data races
+## The parse cache is not a speed-up yet
 
-## Execution Timeout
+`--incremental` stores each file's parsed tree under `--cache-dir` (default
+`.cache/art-dupl`) and skips parsing a file whose content is unchanged. In
+every measured tree it made the run slower, and in both trees large enough to
+measure it slowed the search, which it does not touch:
 
-```bash
-art-dupl --timeout 10m     # Timeout after 10 minutes
-```
+| Tree         | Without the cache | First run with it | Warm  | Objects allocated, without and warm |
+| ------------ | ----------------- | ----------------- | ----- | ----------------------------------- |
+| go-appkit    | 0.48s             | 0.92s             | 0.60s | 1.1 million and 5.3 million         |
+| go-cqrs-lite | 54.2s             | 2m22s             | 2m26s | 13.0 million and 51.9 million       |
 
-By default, no timeout is applied. When set, all pipeline goroutines respect context cancellation.
+On go-cqrs-lite a warm cache made the search 2 minutes 23s against 51s, and
+the peak memory 3.3 GiB against 699 MiB. The cause is not established; the
+allocation count points at the path that reads an entry. Until that is fixed,
+a plain run is faster than a cached one at every size measured.
 
 ## Profiling
 
 ```bash
-art-dupl --profile    # Hidden flag — CPU and memory profiles
+art-dupl --profile
 ```
 
-Produces pprof-compatible CPU and memory profiles. Useful for diagnosing performance issues on large codebases.
+A hidden flag that prints the run's duration and memory statistics to stderr
+after the report. It is a summary, not a profile in the format of Go's
+profiling tools. `--timing` is the more useful of the two: it says which
+stage a slow run spends its time in.
 
-## Benchmarks
+## Not measured
 
-The suffix tree implementation has been benchmarked with property-based testing and race detection. Key optimizations:
-
-- O(1) map-based transition lookup (from original O(n) linear search)
-- `sync.Pool` for memory reuse in hash computation
-- XXH3 streaming hash (~20x faster than SHA-256)
-- Statement-level tokenization (fingerprints entire statement subtrees)
-
-## Scaling to Large Codebases
-
-For codebases with 10,000+ files:
-
-```bash
-art-dupl --workers 0 --incremental -t 15 --only go --exclude-pattern "*_test.go"
-```
-
-- Auto-detect workers for optimal parallelism
-- Enable incremental caching for faster re-runs
-- Raise threshold to reduce noise
-- Exclude test files to focus on production code
+- The threshold's effect on time.
+- The output formats against each other.
+- Trees between 10,000 and 100,000 files.
