@@ -1,6 +1,6 @@
 # art-dupl
 
-**Last Updated:** 2026-12-18 (provider section names the coverage evidence, run properties and relative IDs; output-format table lists `--json-out` and `--html-out`; on 2026-11-23 the claims were re-derived via the count gate, code-derived numbers not a binary run: actionability pattern totals now 43 incl. signature-fragment, node-type counts, output formats, transition layout; `go test ./cmd/ -run Docs` green)
+**Last Updated:** 2026-12-22 (performance section rebuilt on measured walls, with a link to the performance guide; the before-and-after example of the loop-skeleton detection since 2026-12-20; code-derived numbers, not a binary run: actionability pattern totals 43 incl. signature-fragment, node-type counts, output formats; `go test ./cmd/ -run Docs` green)
 
 [![CI](https://github.com/LarsArtmann/art-dupl/actions/workflows/ci.yml/badge.svg)](https://github.com/LarsArtmann/art-dupl/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-e8a020.svg)](LICENSE)
