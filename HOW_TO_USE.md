@@ -1261,12 +1261,21 @@ full E2E-writing rules.
 #### Performance Issues
 
 ```bash
-# Use verbose to see progress
-./art-dupl -v
+# See which stage the time goes to (the report goes to stderr)
+./art-dupl --timing . 2> timing.txt
 
 # Limit scope
 ./art-dupl ./specific/package -t 30
+
+# With --type-aware: four modules type-checked at once
+./art-dupl --type-aware --type-load-workers 4 .
 ```
+
+The search is most of a run and parsing a small share, so more parse workers
+change little, and `--incremental` made every measured run slower. The
+measured walls for three tree sizes and what each flag is worth are in
+[`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) and on the website:
+[Performance](https://art-dupl.lars.software/guides/performance/).
 
 #### Memory Issues with Large Files
 
