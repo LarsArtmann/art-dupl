@@ -238,6 +238,34 @@ What exists:
   `ARTDUPL_TYPECACHE_WORKERS`, and `ARTDUPL_TYPECACHE_CACHED_ONLY=1` for the
   cached half alone against a filled directory.
 
+### Measured on the small tree (2026-12-22, go-appkit `8f7e8f29`)
+
+135 Go files in 16 modules, 134 entries of 388 KiB. The machine was shared
+(one-minute load 19 to 31 from other sessions), and the pairs alternate, so
+a drifting load hits both sides of a pair alike. The token stream of every
+file compared equal between a fresh load and a cached load.
+
+| Type-load workers | Fresh, median of 3 | Cached, median of 3 | Listing per cached run | First run, which writes the entries | The three pairs, fresh then cached                  |
+| ----------------- | ------------------ | ------------------- | ---------------------- | ----------------------------------- | --------------------------------------------------- |
+| 8                 | 3.007 s            | 4.416 s             | 19.5 s                 | 9.497 s (listing 42.6 s)            | 3.055 / 4.539, 3.007 / 4.300, 2.742 / 4.416 s       |
+| 1                 | 14.462 s           | 16.051 s            | 13.9 s                 | 26.825 s (listing 13.0 s)           | 14.462 / 16.051, 14.799 / 16.143, 14.372 / 15.921 s |
+
+**On this tree the cache makes the type load slower, at both worker
+counts.** A cached load still lists the packages of every module to compute
+the keys, and that listing is nearly the whole cached wall at one worker
+(13.9 s of 16.05 s). A fresh load at eight workers costs 3 s, which is less
+than the listing alone.
+
+Two facts of the runs:
+
+- Each cached run hit 15 modules and loaded one: one of the 135 files never
+  gets an entry, so its module is type-checked from scratch on every cached
+  run. A file that a fresh load cannot type either must not hold its module
+  hostage.
+- At eight workers the listing is summed over parallel listings (19.5 s of
+  process time inside a 4.4 s wall), so the column is process time, not wall
+  time.
+
 Where the prototype differs from sections 3 and 4:
 
 - The entry holds more than section 3 lists. Building the record found a
