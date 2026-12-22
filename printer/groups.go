@@ -18,11 +18,18 @@ func GetCloneSize(group [][]*syntax.Node) int {
 	return 0
 }
 
-// BuildCloneGroups builds a map of hash to clone groups from matches.
+// BuildCloneGroups builds a map of hash to clone groups from matches. The
+// fragments of a group are then ordered by file and position, so a parallel
+// search, which delivers matches in the order its workers finish, changes
+// nothing a consumer sees.
 func BuildCloneGroups(duplChan <-chan syntax.Match) map[string][][]*syntax.Node {
 	groups := make(map[string][][]*syntax.Node)
 	for dupl := range duplChan {
 		groups[dupl.Hash] = append(groups[dupl.Hash], dupl.Frags...)
+	}
+
+	for _, frags := range groups {
+		syntax.SortGroupFragments(frags)
 	}
 
 	return groups

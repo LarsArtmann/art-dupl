@@ -152,3 +152,32 @@ func TestSortCloneGroupKeys_TiesFallBackToHash(t *testing.T) {
 		}
 	}
 }
+
+// TestBuildCloneGroups_OrdersFragmentsByFile pins the one order in which the
+// rest of the pipeline sees a group's clones: by file and position, whatever
+// order the search delivered them in.
+func TestBuildCloneGroups_OrdersFragmentsByFile(t *testing.T) {
+	t.Parallel()
+
+	lateFile := []*syntax.Node{{Filename: "b.go", Pos: 40}, {Filename: "b.go", Pos: 50}}
+	earlyFile := []*syntax.Node{{Filename: "a.go", Pos: 10}, {Filename: "a.go", Pos: 20}}
+	sameFileLater := []*syntax.Node{{Filename: "a.go", Pos: 60}, {Filename: "a.go", Pos: 70}}
+
+	ch := make(chan syntax.Match, 3)
+	ch <- syntax.Match{Hash: "abc", Frags: [][]*syntax.Node{lateFile}}
+	ch <- syntax.Match{Hash: "abc", Frags: [][]*syntax.Node{sameFileLater}}
+	ch <- syntax.Match{Hash: "abc", Frags: [][]*syntax.Node{earlyFile}}
+	close(ch)
+
+	groups := BuildCloneGroups(ch)
+
+	got := groups["abc"]
+	if len(got) != 3 {
+		t.Fatalf("group has %d fragments, want 3", len(got))
+	}
+
+	if got[0][0] != earlyFile[0] || got[1][0] != sameFileLater[0] || got[2][0] != lateFile[0] {
+		t.Fatalf("fragments ordered as %s:%d, %s:%d, %s:%d; want a.go:10, a.go:60, b.go:40",
+			got[0][0].Filename, got[0][0].Pos, got[1][0].Filename, got[1][0].Pos, got[2][0].Filename, got[2][0].Pos)
+	}
+}
