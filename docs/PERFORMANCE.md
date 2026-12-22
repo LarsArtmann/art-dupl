@@ -71,11 +71,15 @@ is inside the spread of repeated runs) and nothing measurable on
 
 ## `--search-workers`: how many goroutines walk the suffix tree
 
-The default is sequential. Sixteen workers on `kubernetes` shortened the search
-from 19m11s to 17m34s: a speedup of 1.09 for sixteen times the threads. In
-combined mode the difference was inside the spread of repeated runs.
+The default is sequential. The search on `kubernetes` was measured twice in
+each mode. In the first pair sixteen workers shortened it from 19m11s to
+17m34s; in the second pair, on a later build under a higher load, they
+lengthened it from 14m49s to 17m00s. The two sequential runs differ more from
+each other than the flag moves the time within either pair. In combined mode
+the difference was inside the spread of repeated runs.
 
-**Leave it at the default.** The `search` row also contains the consumer that
+**Leave it at the default.** No gain survived a second measurement. The
+`search` row also contains the consumer that
 turns matches into groups, and that part does not parallelize with the walk.
 More search threads are not where the time goes.
 

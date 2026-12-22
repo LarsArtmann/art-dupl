@@ -107,29 +107,39 @@ warm cache are the rest.
 
 ## Search threads
 
-Three more runs of the same tree on the same binary, on the night of 2026-12-21
-to 22 (load 8.3 to 11.5 at the end of each run). `--search-workers N` runs the
-suffix-tree search on N goroutines.
+Five runs of the same tree on two binaries, on the night of 2026-12-21 to 22.
+`--search-workers N` runs the suffix-tree search on N goroutines.
 
-| Mode        | Flags beyond `--sort total-tokens`                                          | Search | Total  | Shown | Result digest      |
-| ----------- | --------------------------------------------------------------------------- | ------ | ------ | ----- | ------------------ |
-| syntax only | none (sequential search)                                                    | 19m11s | 19m58s | 709   | `291d2f788c05bc8c` |
-| syntax only | `--search-workers 16`                                                       | 17m34s | 18m18s | 708   | `9e8c2e7abfe15de4` |
-| combined    | `--suggest-generics --type-aware --type-load-workers 8 --search-workers 16` | 56m58s | 44m33s | 657   | `45cce95e709167c3` |
+| Binary              | Flags beyond `--sort total-tokens`                                          | Search | Total  | Shown | Result digest      |
+| ------------------- | --------------------------------------------------------------------------- | ------ | ------ | ----- | ------------------ |
+| `f90b9f6e`          | none (sequential search)                                                    | 19m11s | 19m58s | 709   | `291d2f788c05bc8c` |
+| `f90b9f6e`          | `--search-workers 16`                                                       | 17m34s | 18m18s | 708   | `9e8c2e7abfe15de4` |
+| `f90b9f6e`          | `--suggest-generics --type-aware --type-load-workers 8 --search-workers 16` | 56m58s | 44m33s | 657   | `45cce95e709167c3` |
+| `5c68355` (the fix) | none (sequential search)                                                    | 14m49s | 15m41s | 722   | `fd897caf0f086a94` |
+| `5c68355` (the fix) | `--search-workers 16`                                                       | 17m00s | 17m49s | 722   | `fd897caf0f086a94` |
 
-1. **Sixteen search threads shorten the search by 8 percent.** The syntax-only
-   search is 19m11s sequential and 17m34s on sixteen threads: a speedup of
-   1.09 for sixteen times the threads. In combined mode the search is 56m58s
-   with sixteen threads, against 53m28s to 58m58s in the sweep's runs without
-   the flag, which is inside the spread of those runs. The search is 96
-   percent of a syntax-only run, so more search threads are not where the
-   time goes: something that does not parallelize bounds the phase. In the
+The first three ran at a one-minute load of 8.3 to 11.5 at the end of each
+run. The last two ran at a load of 12 to 19: other sessions throughout, and
+the session's own full gate, Go builds and a headless browser between them.
+
+1. **Sixteen search threads: no gain that a second pair confirms.** The
+   first pair has the search 8 percent shorter on sixteen threads (19m11s
+   against 17m34s). The second pair, on the fixed binary under the higher
+   load, has it 13 percent longer (14m49s against 17m00s). The two
+   sequential runs differ more from each other (19m11s and 14m49s) than the
+   flag moves the time within either pair, so the machine's load decides
+   more than the flag. In combined mode the search is 56m58s with sixteen
+   threads, against 53m28s to 58m58s in the sweep's runs without the flag,
+   which is inside the spread of those runs. The search is 96 percent of a
+   syntax-only run, so more search threads are not where the time goes:
+   something that does not parallelize bounds the phase. In the
    `--timing` report the search row includes the wait for the consumer that
-   turns matches into groups, so the next step is a profile of that consumer.
-2. **The two syntax-only runs disagree on one group, and that was a bug.**
-   Both detected 2,098 groups; the sequential run showed 709 and counted
-   1,029 as filtered, the parallel run showed 708 and counted 1,030. The one
-   group is three clones of 18 tokens, two in test files and one in
+   turns matches into groups, so the next step is a profile of that consumer
+   on a quiet machine.
+2. **The first pair's two syntax-only runs disagreed on one group, and that
+   was a bug.** Both detected 2,098 groups; the sequential run showed 709 and
+   counted 1,029 as filtered, the parallel run showed 708 and counted 1,030.
+   The one group is three clones of 18 tokens, two in test files and one in
    `test/utils/oidc/testserver.go`. The overlap stage sorted the fragments by
    token count and start only and walked the groups map in Go's randomized
    order; two fragments with the same count and the same start tie, the first
@@ -139,9 +149,12 @@ suffix-tree search on N goroutines.
    goes first and both are kept, and a group's clones are ordered by file and
    position before any consumer reads the first of them. Pinned by
    `TestEliminateOverlaps_IsIndependentOfInputOrder` (red before the fix on
-   the first of 200 walks). The rerun of both modes with the fixed binary is
-   recorded in the plan's execution log; until it is, take the two digests
-   above as evidence of the bug, not as a reference.
+   the first of 200 walks). The rerun of both modes with the fixed binary
+   (the last two rows) gives one digest for both, `fd897caf0f086a94`, and
+   byte-identical text reports. Both show 722 groups: the 709 of the old
+   sequential run plus 13 groups that have one member in a test file and one
+   outside, which the test-file rules hid before because they read the first
+   clone. None of the 709 is gone, and their clones keep their order.
 3. **The syntax-only crawl row is not a crawl cost.** It reads 44s against
    1.0 to 1.8s in the combined runs, because a syntax-only run has no
    type-load phase in front of it: the row counts the time the crawl was
