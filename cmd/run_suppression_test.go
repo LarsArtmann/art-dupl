@@ -240,3 +240,99 @@ func TestMinCloneTokenCount(t *testing.T) {
 		})
 	}
 }
+
+func TestShouldSuppressGroup_TestRulesNeedTestOnlyGroups(t *testing.T) {
+	t.Parallel()
+
+	testClone := func(tokens int, priority domain.ClonePriority) domain.ProcessedClone {
+		return domain.ProcessedClone{
+			LineStart:      1,
+			LineEnd:        3,
+			TokenCount:     tokens,
+			Classification: domain.CloneClassification{IsTest: true, Priority: priority},
+		}
+	}
+	productionClone := func(tokens int, priority domain.ClonePriority) domain.ProcessedClone {
+		return domain.ProcessedClone{
+			LineStart:      1,
+			LineEnd:        3,
+			TokenCount:     tokens,
+			Classification: domain.CloneClassification{Priority: priority},
+		}
+	}
+	low := domain.PriorityLow
+	high := domain.PriorityHigh
+
+	tests := []struct {
+		name        string
+		clones      []domain.ProcessedClone
+		suppression SuppressionConfig
+		expected    bool
+	}{
+		{
+			name:        "a group in test files only, below the test threshold",
+			clones:      []domain.ProcessedClone{testClone(12, high), testClone(12, high)},
+			suppression: SuppressionConfig{TestThreshold: 30},
+			expected:    true,
+		},
+		{
+			name:        "a group in test files only, at the test threshold",
+			clones:      []domain.ProcessedClone{testClone(12, high), testClone(12, high), testClone(6, high)},
+			suppression: SuppressionConfig{TestThreshold: 30},
+			expected:    false,
+		},
+		{
+			name:        "a group with a production member is shown below the test threshold",
+			clones:      []domain.ProcessedClone{testClone(12, high), productionClone(12, high)},
+			suppression: SuppressionConfig{TestThreshold: 30},
+			expected:    false,
+		},
+		{
+			name:        "the same group with the test clone last",
+			clones:      []domain.ProcessedClone{productionClone(12, high), testClone(12, high)},
+			suppression: SuppressionConfig{TestThreshold: 30},
+			expected:    false,
+		},
+		{
+			name:        "test files only, every clone low priority, suppress-test-low on",
+			clones:      []domain.ProcessedClone{testClone(18, low), testClone(18, low)},
+			suppression: SuppressionConfig{SuppressTestLow: true},
+			expected:    true,
+		},
+		{
+			name:        "test files only, one clone above low priority, suppress-test-low on",
+			clones:      []domain.ProcessedClone{testClone(18, low), testClone(18, high)},
+			suppression: SuppressionConfig{SuppressTestLow: true},
+			expected:    false,
+		},
+		{
+			name:        "a production member keeps the group under suppress-test-low",
+			clones:      []domain.ProcessedClone{testClone(18, low), productionClone(18, low)},
+			suppression: SuppressionConfig{SuppressTestLow: true},
+			expected:    false,
+		},
+		{
+			name:        "no test rule configured",
+			clones:      []domain.ProcessedClone{testClone(18, low), testClone(18, low)},
+			suppression: SuppressionConfig{},
+			expected:    false,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			tokens := 0
+			for _, clone := range tc.clones {
+				tokens += clone.TokenCount
+			}
+
+			group := domain.ProcessedCloneGroup{Hash: "test", Clones: tc.clones, TokenCount: tokens}
+
+			if got := shouldSuppressGroup(group, tc.suppression); got != tc.expected {
+				t.Fatalf("shouldSuppressGroup() = %v, want %v", got, tc.expected)
+			}
+		})
+	}
+}

@@ -50,6 +50,11 @@ func buildSuppressionConfig(cfg *config.Config) SuppressionConfig {
 
 // shouldSuppressGroup checks if a clone group should be filtered out based on
 // suppress-test-low, test-threshold, and min-lines settings.
+//
+// The two test rules are for groups that live in test files only. A group
+// with a member in production code is a production finding, whatever its
+// token count: until 2026-12-22 the rules read the test mark of the FIRST
+// clone, so a mixed group's verdict followed the order of its clones.
 func shouldSuppressGroup(
 	group domain.ProcessedCloneGroup,
 	suppression SuppressionConfig,
@@ -62,14 +67,14 @@ func shouldSuppressGroup(
 		return true
 	}
 
-	cls := group.Clones[0].Classification
+	if onlyInTestFiles(group.Clones) {
+		if suppression.SuppressTestLow && allLowPriority(group.Clones) {
+			return true
+		}
 
-	if suppression.SuppressTestLow && cls.IsTest && cls.Priority == domain.PriorityLow {
-		return true
-	}
-
-	if suppression.TestThreshold > 0 && cls.IsTest && group.TokenCount < suppression.TestThreshold {
-		return true
+		if suppression.TestThreshold > 0 && group.TokenCount < suppression.TestThreshold {
+			return true
+		}
 	}
 
 	if suppression.MinLines > 0 && minCloneLineCount(group) < suppression.MinLines {
@@ -81,6 +86,29 @@ func shouldSuppressGroup(
 	}
 
 	return false
+}
+
+// onlyInTestFiles reports whether every clone of the group is in a test file.
+func onlyInTestFiles(clones []domain.ProcessedClone) bool {
+	for _, clone := range clones {
+		if !clone.Classification.IsTest {
+			return false
+		}
+	}
+
+	return true
+}
+
+// allLowPriority reports whether every clone of the group is low priority. A
+// group with one more important member is not test boilerplate.
+func allLowPriority(clones []domain.ProcessedClone) bool {
+	for _, clone := range clones {
+		if clone.Classification.Priority != domain.PriorityLow {
+			return false
+		}
+	}
+
+	return true
 }
 
 // minCloneTokenCount returns the smallest TokenCount across all clones in a group.
