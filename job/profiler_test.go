@@ -101,9 +101,9 @@ func TestPrintProfileResultReportsTheRuntimeUnits(t *testing.T) {
 
 	// Megabytes stay below a terabyte, and the pauses are milliseconds.
 	measures := []struct {
-		label     string
-		atLeast   float64
-		below     float64
+		label   string
+		atLeast float64
+		below   float64
 	}{
 		{"Current Allocation:", 0, 1e6},
 		{"Total Allocated:", 1, 1e6},
