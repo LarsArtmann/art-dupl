@@ -189,9 +189,11 @@ self_test() {
 	head=$(git -C "$base/repo" rev-parse HEAD)
 
 	# The fake tool stands in for gremlins: it records its arguments, writes a
-	# small report to the -o path, and leaves a mutant behind when asked.
-	cat >"$base/fake-gremlins" <<'FAKE'
-#!/usr/bin/env bash
+	# small report to the -o path, and leaves a mutant behind when asked. Its
+	# interpreter line names the bash that runs this self-test, because the nix
+	# sandbox has no /usr/bin/env.
+	printf '#!%s\n' "$(command -v bash)" >"$base/fake-gremlins"
+	cat >>"$base/fake-gremlins" <<'FAKE'
 set -u
 printf '%s\n' "$@" >"$FAKE_ARGS"
 pwd >"$FAKE_CWD"
