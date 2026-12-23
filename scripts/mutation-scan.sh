@@ -132,7 +132,9 @@ scan() {
 	fi
 
 	pending=$(git -C "$repo" status --short | grep -c -E '\.go$')
-	[ -z "$out" ] && out="$cache/$(date +%Y-%m-%d_%H-%M)"
+	if [ -z "$out" ]; then
+		out="$cache/$(date +%Y-%m-%d_%H-%M)"
+	fi
 	mkdir -p "$out"
 
 	workers=${MUTATION_SCAN_WORKERS:-$(($(nproc) / 2))}
@@ -222,32 +224,37 @@ FAKE
 		passed=$((passed + 1))
 		echo "ok $passed - $1"
 	}
+	fails() {
+		echo "not ok - $1"
+		exit 1
+	}
 
 	# 1: a loaded machine is refused, and the message names the load.
-	MUTATION_SCAN_LOAD1=140.5 bash "$script" >"$base/out.txt" 2>"$base/err.txt"
-	[ $? -eq 2 ] && grep -q 'load is 140.5' "$base/err.txt" && grep -q -- '--force' "$base/err.txt"
-	[ $? -eq 0 ] && check "a load above the calm limit is refused with exit 2" || {
-		echo "not ok 1"
-		exit 1
-	}
+	out=$(MUTATION_SCAN_LOAD1=140.5 bash "$script" 2>&1)
+	status=$?
+	if [ "$status" -eq 2 ] && grep -q 'load is 140.5' <<<"$out" && grep -q -- '--force' <<<"$out"; then
+		check "a load above the calm limit is refused with exit 2"
+	else
+		fails "exit $status for a loaded machine: $out"
+	fi
 
 	# 2: --force runs anyway.
-	rm -rf "$base/cache"
-	MUTATION_SCAN_LOAD1=140.5 bash "$script" --force --out "$base/report-1" >"$base/out.txt" 2>&1
-	[ $? -eq 0 ] && check "--force runs on a loaded machine" || {
-		echo "not ok 2"
-		cat "$base/out.txt"
-		exit 1
-	}
+	out=$(MUTATION_SCAN_LOAD1=140.5 bash "$script" --force --out "$base/report-1" 2>&1)
+	status=$?
+	if [ "$status" -eq 0 ] && grep -q 'load 140.5' <<<"$out"; then
+		check "--force runs on a loaded machine"
+	else
+		fails "exit $status with --force: $out"
+	fi
 
 	# 3: the worktree is detached, outside the checkout, at HEAD.
-	[ "$(git -C "$base/cache/wt" rev-parse HEAD)" = "$head" ] &&
+	if [ "$(git -C "$base/cache/wt" rev-parse HEAD)" = "$head" ] &&
 		! git -C "$base/cache/wt" symbolic-ref -q HEAD >/dev/null 2>&1 &&
-		[ "$(git -C "$base/cache/wt" rev-parse --show-toplevel)" != "$base/repo" ] &&
-		check "the scan runs on a detached worktree at HEAD, outside the checkout" || {
-		echo "not ok 3"
-		exit 1
-	}
+		[ "$(git -C "$base/cache/wt" rev-parse --show-toplevel)" != "$(realpath "$base/repo")" ]; then
+		check "the scan runs on a detached worktree at HEAD, outside the checkout"
+	else
+		fails "the worktree is not a detached checkout of $head outside the repository"
+	fi
 
 	# 4: the tool gets the default packages and its timeout limit.
 	last=$(tail -n 4 "$base/args.txt" | tr '\n' ' ')
@@ -255,73 +262,77 @@ FAKE
 		[[ "$last" == *"./suffixtree/... ./hash/... ./job/... ./syntax/..."* ]]; then
 		check "the tool receives the five packages and the timeout limit"
 	else
-		echo "not ok 4"
-		cat "$base/args.txt"
-		exit 1
+		fails "the tool received: $(tr '\n' ' ' <"$base/args.txt")"
 	fi
 
 	# 5: the tool runs in the worktree; the checkout stays as it was.
 	if [ "$(cat "$base/cwd.txt")" = "$(realpath "$base/cache/wt")" ] && [ -z "$(git -C "$base/repo" status --short)" ]; then
 		check "the tool runs in the worktree and the checkout stays clean"
 	else
-		echo "not ok 5: the tool ran in $(cat "$base/cwd.txt")"
-		exit 1
+		fails "the tool ran in $(cat "$base/cwd.txt")"
 	fi
 
 	# 6: the summary counts each status and lists what was not killed.
-	grep -q -E '^suffixtree +3 +1 +1 +1 +0 +50\.0%$' "$base/report-1/summary.txt" &&
-		grep -q -E '^hash +2 +1 +0 +0 +1 +100\.0%$' "$base/report-1/summary.txt" &&
-		grep -q -F "$(printf '  %-13s %s  %s' LIVED suffixtree/a.go:4 suffixtree/a.go:A:CONDITIONALS_NEGATION#1)" "$base/report-1/summary.txt" &&
-		! grep -q 'ARITHMETIC_BASE#1' "$base/report-1/summary.txt"
-	[ $? -eq 0 ] && check "the summary counts every status and lists only mutants that were not killed" || {
-		echo "not ok 6"
-		cat "$base/report-1/summary.txt"
-		exit 1
-	}
+	summary="$base/report-1/summary.txt"
+	lived_line=$(printf '  %-13s %s  %s' LIVED suffixtree/a.go:4 suffixtree/a.go:A:CONDITIONALS_NEGATION#1)
+	if grep -q -E '^suffixtree +3 +1 +1 +1 +0 +50\.0%$' "$summary" &&
+		grep -q -E '^hash +2 +1 +0 +0 +1 +100\.0%$' "$summary" &&
+		grep -q -F "$lived_line" "$summary" &&
+		! grep -q 'ARITHMETIC_BASE#1' "$summary"; then
+		check "the summary counts every status and lists only mutants that were not killed"
+	else
+		fails "the summary reads: $(tr '\n' '|' <"$summary")"
+	fi
 
 	# 7: a mutant left behind fails the scan and is restored.
-	FAKE_LEAVE_MUTANT=1 bash "$script" --out "$base/report-2" >"$base/out.txt" 2>"$base/err.txt"
-	[ $? -eq 1 ] && grep -q 'left changed in the worktree' "$base/err.txt" && [ -z "$(git -C "$base/cache/wt" status --short)" ]
-	[ $? -eq 0 ] && check "a mutated file left behind fails the scan and is restored" || {
-		echo "not ok 7"
-		cat "$base/err.txt"
-		exit 1
-	}
+	out=$(FAKE_LEAVE_MUTANT=1 bash "$script" --out "$base/report-2" 2>&1)
+	status=$?
+	if [ "$status" -eq 1 ] && grep -q 'left changed in the worktree' <<<"$out" &&
+		[ -z "$(git -C "$base/cache/wt" status --short)" ]; then
+		check "a mutated file left behind fails the scan and is restored"
+	else
+		fails "exit $status with a mutant left behind: $out"
+	fi
 
 	# 8: a failed tool fails the scan with its last lines.
 	sed -i 's/^exit 0$/exit 3/' "$base/fake-gremlins"
-	bash "$script" --out "$base/report-3" >"$base/out.txt" 2>"$base/err.txt"
-	[ $? -eq 1 ] && grep -q 'gremlins ended with 3' "$base/err.txt" && check "a failed tool ends the scan with exit 1" || {
-		echo "not ok 8"
-		cat "$base/err.txt"
-		exit 1
-	}
+	out=$(bash "$script" --out "$base/report-3" 2>&1)
+	status=$?
 	sed -i 's/^exit 3$/exit 0/' "$base/fake-gremlins"
+	if [ "$status" -eq 1 ] && grep -q 'gremlins ended with 3' <<<"$out"; then
+		check "a failed tool ends the scan with exit 1"
+	else
+		fails "exit $status for a failed tool: $out"
+	fi
 
 	# 9: the scan refuses to run from inside its own worktree.
-	(cd "$base/cache/wt" && bash "$script" >"$base/out.txt" 2>"$base/err.txt")
-	[ $? -eq 2 ] && grep -q 'own worktree' "$base/err.txt" && check "a call from inside the scan worktree is refused" || {
-		echo "not ok 9"
-		cat "$base/err.txt"
-		exit 1
-	}
+	out=$(cd "$base/cache/wt" && bash "$script" 2>&1)
+	status=$?
+	if [ "$status" -eq 2 ] && grep -q 'own worktree' <<<"$out"; then
+		check "a call from inside the scan worktree is refused"
+	else
+		fails "exit $status from inside the worktree: $out"
+	fi
 
 	# 10: an unknown option prints the usage and exits 2.
-	bash "$script" --nope >"$base/out.txt" 2>"$base/err.txt"
-	[ $? -eq 2 ] && grep -q 'usage:' "$base/err.txt" && check "an unknown option prints the usage" || {
-		echo "not ok 10"
-		exit 1
-	}
+	out=$(bash "$script" --nope 2>&1)
+	status=$?
+	if [ "$status" -eq 2 ] && grep -q 'usage:' <<<"$out"; then
+		check "an unknown option prints the usage"
+	else
+		fails "exit $status for an unknown option: $out"
+	fi
 
 	# 11: an existing worktree moves to a new HEAD.
 	echo '// more' >>"$base/repo/a.go"
 	git -C "$base/repo" commit -q -am second
 	bash "$script" --out "$base/report-4" >/dev/null 2>&1
-	[ $? -eq 0 ] && [ "$(git -C "$base/cache/wt" rev-parse HEAD)" = "$(git -C "$base/repo" rev-parse HEAD)" ] &&
-		check "an existing worktree is moved to the new HEAD" || {
-		echo "not ok 11"
-		exit 1
-	}
+	status=$?
+	if [ "$status" -eq 0 ] && [ "$(git -C "$base/cache/wt" rev-parse HEAD)" = "$(git -C "$base/repo" rev-parse HEAD)" ]; then
+		check "an existing worktree is moved to the new HEAD"
+	else
+		fails "exit $status; the worktree is at $(git -C "$base/cache/wt" rev-parse --short HEAD)"
+	fi
 
 	git -C "$base/repo" worktree remove --force "$base/cache/wt" >/dev/null 2>&1
 	echo "mutation-scan self-test: $passed checks ok"
