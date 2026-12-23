@@ -26,7 +26,6 @@ set -uo pipefail
 
 calm_limit=28
 default_packages="./suffixtree/... ./hash/... ./job/... ./syntax/..."
-# shellcheck disable=SC2086 -- a command with arguments
 gremlins=${MUTATION_SCAN_GREMLINS:-go run github.com/go-gremlins/gremlins@v0.10.0}
 cache=${MUTATION_SCAN_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/art-dupl/mutation}
 repo=${MUTATION_SCAN_REPO:-$(cd "$(dirname "$0")/.." && pwd)}
@@ -136,7 +135,7 @@ scan() {
 	[ -z "$out" ] && out="$cache/$(date +%Y-%m-%d_%H-%M)"
 	mkdir -p "$out"
 
-	workers=${MUTATION_SCAN_WORKERS:-$(( $(nproc) / 2 ))}
+	workers=${MUTATION_SCAN_WORKERS:-$(($(nproc) / 2))}
 	[ "$workers" -ge 1 ] || workers=1
 
 	echo "== mutation scan of $head on: $packages ==" >&2
@@ -230,22 +229,32 @@ FAKE
 	# 1: a loaded machine is refused, and the message names the load.
 	MUTATION_SCAN_LOAD1=140.5 bash "$script" >"$base/out.txt" 2>"$base/err.txt"
 	[ $? -eq 2 ] && grep -q 'load is 140.5' "$base/err.txt" && grep -q -- '--force' "$base/err.txt"
-	[ $? -eq 0 ] && check "a load above the calm limit is refused with exit 2" || { echo "not ok 1"; exit 1; }
+	[ $? -eq 0 ] && check "a load above the calm limit is refused with exit 2" || {
+		echo "not ok 1"
+		exit 1
+	}
 
 	# 2: --force runs anyway.
 	rm -rf "$base/cache"
 	MUTATION_SCAN_LOAD1=140.5 bash "$script" --force --out "$base/report-1" >"$base/out.txt" 2>&1
-	[ $? -eq 0 ] && check "--force runs on a loaded machine" || { echo "not ok 2"; cat "$base/out.txt"; exit 1; }
+	[ $? -eq 0 ] && check "--force runs on a loaded machine" || {
+		echo "not ok 2"
+		cat "$base/out.txt"
+		exit 1
+	}
 
 	# 3: the worktree is detached, outside the checkout, at HEAD.
 	[ "$(git -C "$base/cache/wt" rev-parse HEAD)" = "$head" ] &&
 		! git -C "$base/cache/wt" symbolic-ref -q HEAD >/dev/null 2>&1 &&
 		[ "$(git -C "$base/cache/wt" rev-parse --show-toplevel)" != "$base/repo" ] &&
-		check "the scan runs on a detached worktree at HEAD, outside the checkout" || { echo "not ok 3"; exit 1; }
+		check "the scan runs on a detached worktree at HEAD, outside the checkout" || {
+		echo "not ok 3"
+		exit 1
+	}
 
 	# 4: the tool gets the default packages and its timeout limit.
 	last=$(tail -n 4 "$base/args.txt" | tr '\n' ' ')
-	if grep -q -- '--timeout-max 3m' "$base/args.txt" &&
+	if grep -q -x -- '--timeout-max' "$base/args.txt" && grep -q -x -- '3m' "$base/args.txt" &&
 		[[ "$last" == *"./suffixtree/... ./hash/... ./job/... ./syntax/..."* ]]; then
 		check "the tool receives the five packages and the timeout limit"
 	else
@@ -267,33 +276,55 @@ FAKE
 		grep -q -E '^hash +2 +1 +0 +0 +1 +100\.0%$' "$base/report-1/summary.txt" &&
 		grep -q -F "$(printf '  %-13s %s  %s' LIVED suffixtree/a.go:4 suffixtree/a.go:A:CONDITIONALS_NEGATION#1)" "$base/report-1/summary.txt" &&
 		! grep -q 'ARITHMETIC_BASE#1' "$base/report-1/summary.txt"
-	[ $? -eq 0 ] && check "the summary counts every status and lists only mutants that were not killed" || { echo "not ok 6"; cat "$base/report-1/summary.txt"; exit 1; }
+	[ $? -eq 0 ] && check "the summary counts every status and lists only mutants that were not killed" || {
+		echo "not ok 6"
+		cat "$base/report-1/summary.txt"
+		exit 1
+	}
 
 	# 7: a mutant left behind fails the scan and is restored.
 	FAKE_LEAVE_MUTANT=1 bash "$script" --out "$base/report-2" >"$base/out.txt" 2>"$base/err.txt"
 	[ $? -eq 1 ] && grep -q 'left changed in the worktree' "$base/err.txt" && [ -z "$(git -C "$base/cache/wt" status --short)" ]
-	[ $? -eq 0 ] && check "a mutated file left behind fails the scan and is restored" || { echo "not ok 7"; cat "$base/err.txt"; exit 1; }
+	[ $? -eq 0 ] && check "a mutated file left behind fails the scan and is restored" || {
+		echo "not ok 7"
+		cat "$base/err.txt"
+		exit 1
+	}
 
 	# 8: a failed tool fails the scan with its last lines.
 	sed -i 's/^exit 0$/exit 3/' "$base/fake-gremlins"
 	bash "$script" --out "$base/report-3" >"$base/out.txt" 2>"$base/err.txt"
-	[ $? -eq 1 ] && grep -q 'gremlins ended with 3' "$base/err.txt" && check "a failed tool ends the scan with exit 1" || { echo "not ok 8"; cat "$base/err.txt"; exit 1; }
+	[ $? -eq 1 ] && grep -q 'gremlins ended with 3' "$base/err.txt" && check "a failed tool ends the scan with exit 1" || {
+		echo "not ok 8"
+		cat "$base/err.txt"
+		exit 1
+	}
 	sed -i 's/^exit 3$/exit 0/' "$base/fake-gremlins"
 
 	# 9: the scan refuses to run from inside its own worktree.
 	(cd "$base/cache/wt" && bash "$script" >"$base/out.txt" 2>"$base/err.txt")
-	[ $? -eq 2 ] && grep -q 'own worktree' "$base/err.txt" && check "a call from inside the scan worktree is refused" || { echo "not ok 9"; cat "$base/err.txt"; exit 1; }
+	[ $? -eq 2 ] && grep -q 'own worktree' "$base/err.txt" && check "a call from inside the scan worktree is refused" || {
+		echo "not ok 9"
+		cat "$base/err.txt"
+		exit 1
+	}
 
 	# 10: an unknown option prints the usage and exits 2.
 	bash "$script" --nope >"$base/out.txt" 2>"$base/err.txt"
-	[ $? -eq 2 ] && grep -q 'usage:' "$base/err.txt" && check "an unknown option prints the usage" || { echo "not ok 10"; exit 1; }
+	[ $? -eq 2 ] && grep -q 'usage:' "$base/err.txt" && check "an unknown option prints the usage" || {
+		echo "not ok 10"
+		exit 1
+	}
 
 	# 11: an existing worktree moves to a new HEAD.
 	echo '// more' >>"$base/repo/a.go"
 	git -C "$base/repo" commit -q -am second
 	bash "$script" --out "$base/report-4" >/dev/null 2>&1
 	[ $? -eq 0 ] && [ "$(git -C "$base/cache/wt" rev-parse HEAD)" = "$(git -C "$base/repo" rev-parse HEAD)" ] &&
-		check "an existing worktree is moved to the new HEAD" || { echo "not ok 11"; exit 1; }
+		check "an existing worktree is moved to the new HEAD" || {
+		echo "not ok 11"
+		exit 1
+	}
 
 	git -C "$base/repo" worktree remove --force "$base/cache/wt" >/dev/null 2>&1
 	echo "mutation-scan self-test: $passed checks ok"
@@ -305,7 +336,7 @@ case "${1:-}" in
 --help | -h)
 	usage
 	exit 0
-;;
+	;;
 esac
 
 scan "$@"
