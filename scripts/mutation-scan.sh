@@ -106,7 +106,7 @@ scan() {
 	fi
 
 	load=$(load1)
-	if ! awk -v load="$load" -v limit="$calm_limit" 'BEGIN { exit !(load > limit) }' && [ "$force" != 1 ]; then
+	if ! awk -v current="$load" -v limit="$calm_limit" 'BEGIN { exit !(current > limit) }' && [ "$force" != 1 ]; then
 		echo "mutation-scan: the one-minute load is $load, above the calm limit of $calm_limit;" >&2
 		echo "a loaded machine turns slow test runs into false timeouts. Wait, or pass --force." >&2
 		exit 2
@@ -144,7 +144,7 @@ scan() {
 		echo "note: the scan reads HEAD; $pending Go files with uncommitted changes are not scanned" >&2
 	fi
 
-	# shellcheck disable=SC2086 -- the tool command carries arguments
+	# shellcheck disable=SC2086  # the tool command carries arguments
 	(cd "$worktree" && GOEXPERIMENT=jsonv2 $gremlins unleash --tags="" --workers "$workers" --test-cpu 2 \
 		--retry-timed-out --timeout-max 3m -o "$out/result.json" $packages) >"$out/run.txt" 2>&1
 	tool_rc=$?
