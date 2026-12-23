@@ -196,6 +196,7 @@ self_test() {
 #!/usr/bin/env bash
 set -u
 printf '%s\n' "$@" >"$FAKE_ARGS"
+pwd >"$FAKE_CWD"
 while [ $# -gt 0 ]; do
 	[ "$1" = -o ] && out=$2
 	shift
@@ -217,7 +218,7 @@ FAKE
 	chmod +x "$base/fake-gremlins"
 
 	export MUTATION_SCAN_REPO="$base/repo" MUTATION_SCAN_CACHE="$base/cache"
-	export MUTATION_SCAN_GREMLINS="$base/fake-gremlins" FAKE_ARGS="$base/args.txt"
+	export MUTATION_SCAN_GREMLINS="$base/fake-gremlins" FAKE_ARGS="$base/args.txt" FAKE_CWD="$base/cwd.txt"
 	export MUTATION_SCAN_LOAD1=4 MUTATION_SCAN_WORKERS=2
 	script=$(realpath "$(dirname "$0")")/$(basename "$0")
 	passed=0
@@ -242,10 +243,24 @@ FAKE
 		[ "$(git -C "$base/cache/wt" rev-parse --show-toplevel)" != "$base/repo" ] &&
 		check "the scan runs on a detached worktree at HEAD, outside the checkout" || { echo "not ok 3"; exit 1; }
 
-	# 4: the tool gets the default packages, and its cwd is the worktree.
-	grep -q -- '--timeout-max 3m' "$base/args.txt" && tail -n 4 "$base/args.txt" | tr '\n' ' ' | grep -q -E '\./suffixtree/\.\.\. \./hash/\.\.\. \./job/\.\.\. \./syntax/\.\.\.'
-	[ $? -eq 0 ] && check "the tool receives the five packages and the timeout limit" || { echo "not ok 4"; cat "$base/args.txt"; exit 1; }
-	[ -f "$base/cache/wt/a.go" ] && [ ! -e "$base/repo/result.json" ] && check "the report is written outside the checkout" || { echo "not ok 5"; exit 1; }
+	# 4: the tool gets the default packages and its timeout limit.
+	last=$(tail -n 4 "$base/args.txt" | tr '\n' ' ')
+	if grep -q -- '--timeout-max 3m' "$base/args.txt" &&
+		[[ "$last" == *"./suffixtree/... ./hash/... ./job/... ./syntax/..."* ]]; then
+		check "the tool receives the five packages and the timeout limit"
+	else
+		echo "not ok 4"
+		cat "$base/args.txt"
+		exit 1
+	fi
+
+	# 5: the tool runs in the worktree; the checkout stays as it was.
+	if [ "$(cat "$base/cwd.txt")" = "$(realpath "$base/cache/wt")" ] && [ -z "$(git -C "$base/repo" status --short)" ]; then
+		check "the tool runs in the worktree and the checkout stays clean"
+	else
+		echo "not ok 5: the tool ran in $(cat "$base/cwd.txt")"
+		exit 1
+	fi
 
 	# 6: the summary counts each status and lists what was not killed.
 	grep -q -E '^suffixtree +3 +1 +1 +1 +0 +50\.0%$' "$base/report-1/summary.txt" &&
