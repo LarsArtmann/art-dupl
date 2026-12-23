@@ -375,6 +375,24 @@
               touch $out
             '';
 
+            # Mutation-scan script (2026-12-22, plan A31): its hermetic self-test
+            # (the load gate, the detached worktree, a leftover mutant, the
+            # summary) runs against a fixture repository and a fake tool. The
+            # scan itself needs Go and the network and runs on the host, monthly.
+            mutation-scan =
+              pkgs.runCommand "art-dupl-mutation-scan"
+                {
+                  nativeBuildInputs = [
+                    pkgs.git
+                    pkgs.python3
+                  ];
+                }
+                ''
+                  cd ${pkgs.lib.cleanSource ./.}
+                  bash scripts/mutation-scan.sh --self-test
+                  touch $out
+                '';
+
             # Corpus scale script (2026-12-21, plan A9): its hermetic self-test
             # (argument handling, sha and checkout checks, the run table). The
             # fetch and run modes need git and Go and run on the host.
