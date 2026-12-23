@@ -26,7 +26,7 @@ set -uo pipefail
 
 calm_limit=28
 default_packages="./suffixtree/... ./hash/... ./job/... ./syntax/..."
-gremlins=${MUTATION_SCAN_GREMLINS:-go run github.com/go-gremlins/gremlins@v0.10.0}
+gremlins=${MUTATION_SCAN_GREMLINS:-go run github.com/go-gremlins/gremlins/cmd/gremlins@v0.10.0}
 cache=${MUTATION_SCAN_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/art-dupl/mutation}
 repo=${MUTATION_SCAN_REPO:-$(cd "$(dirname "$0")/.." && pwd)}
 
@@ -106,7 +106,7 @@ scan() {
 	fi
 
 	load=$(load1)
-	if ! awk -v current="$load" -v limit="$calm_limit" 'BEGIN { exit !(current > limit) }' && [ "$force" != 1 ]; then
+	if awk -v current="$load" -v limit="$calm_limit" 'BEGIN { exit !(current > limit) }' && [ "$force" != 1 ]; then
 		echo "mutation-scan: the one-minute load is $load, above the calm limit of $calm_limit;" >&2
 		echo "a loaded machine turns slow test runs into false timeouts. Wait, or pass --force." >&2
 		exit 2
@@ -180,9 +180,6 @@ self_test() {
 	export HOME="$base/home"
 	# Signing is off: the fixture commits in a temporary home, where no key is.
 	git() { command git -c user.name=self-test -c user.email=self-test@localhost -c init.defaultBranch=main -c commit.gpgsign=false "$@"; }
-	# shellcheck disable=SC2317,SC2329 -- used by the trap above
-	cleanup() { rm -rf -- "$base"; }
-
 	git init -q "$base/repo"
 	echo 'package repo' >"$base/repo/a.go"
 	git -C "$base/repo" add a.go
