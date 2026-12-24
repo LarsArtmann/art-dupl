@@ -1,7 +1,7 @@
 # art-dupl Feature Documentation
 
-> **Last Updated:** 2026-12-17
-> **Version:** v0.10.0 (latest release; everything since sits in the CHANGELOG under Unreleased and ships in v0.11.0)
+> **Last Updated:** 2026-12-24
+> **Version:** v0.11.0 (latest release)
 
 ## Overview
 
