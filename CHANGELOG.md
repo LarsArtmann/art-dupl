@@ -9,6 +9,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Nothing yet.
+
+### Changed
+
+- Nothing yet.
+
+### Fixed
+
+- Nothing yet.
+
+### Chore
+
+- Nothing yet.
+
+## [0.11.0] - 2026-12-24
+
+### Added
+
+- **A monthly mutation scan of the test suite, and the tests of its first run** (2026-12-24, plan A31):
+  `scripts/mutation-scan.sh` runs gremlins over `suffixtree`, `hash`, `job` and `syntax` on a detached worktree,
+  refuses a machine whose one-minute load is above 28 and prints every mutant the tests did not kill; its
+  self-test is the flake check `mutation-scan`. The first run (712 mutants) is
+  `docs/research/2026-12-22_mutation-testing-spike.md`: eight new tests in `hash` and `job` kill 27 mutants that
+  survived before, 45 survivors are equivalent with their invariants recorded, and 107 are test gaps in the
+  `syntax` packages, listed with the test that closes each. No per-check lane: the three small packages catch
+  every mutant that is not equivalent, and the tool cannot skip accepted mutants.
 - **A performance guide built on measured runs** (2026-12-22, plan A29c): `docs/PERFORMANCE.md` is rewritten
   around three trees (333, 3,443 and 9,603 files analyzed): the wall of every stage, what each flag is worth
   (`--workers`, `--search-workers`, `--type-load-workers`, `--incremental`, `--cache-dir`, `--timing`,
@@ -120,6 +146,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Chore
 
+- **Benchmark reference files of 2026-12-22, and the measurement of the dependency refresh** (2026-12-22, plan
+  A27d): `docs/benchmarks/2026-12-22-deps.md`. The refresh of 2026-12-18 made parsing a `.templ` file 23 to 47
+  percent faster with 46 percent fewer allocations and changed hashing nothing. The August baseline file reads 9
+  to 114 percent faster than today's code, but the August code run beside today's is as slow as today's, so the
+  shift is in the toolchain or the machine, not in the suffix tree. Three new reference files are committed beside
+  the August file (the suffix-tree suite pinned and unpinned, and eight package trees pinned); a comparison needs
+  the reference's configuration.
+- **The default branch requires twelve green checks for a merge** (2026-12-22, plan A25): branch protection on
+  `fork` lists the twelve gate jobs (`Lint`, `Fetchability`, the three `Test` lanes, `Coverage`, `Nix Flake
+  Check`, `Self-Analysis`, `Verify package boundaries`, `Check for new clones`, `Performance Regression`, `Verify
+  no forbidden linters`), so a pull request with one of them red cannot be merged; direct pushes are not affected.
+  Two gate workflows report on every pull request since: a workflow that a path filter skips never reports its
+  required check.
+- **`scripts/session-start.sh` checks the state a session starts in** (2026-12-17, plan A6): the HEAD, the JSON
+  invariant (`jsonv2gate`), a live BuildFlow pipeline, the two skip steps of `.buildflow.yml` and the hook wiring;
+  exit 1 means fix before editing. The auto-commit daemon commits without the pre-commit gates, so a damaged tree
+  can arrive between sessions.
 - **One linter fewer, and no dead reference in the lint configuration** (2026-12-21, plan A27b): `gochecknoglobals` is disabled. In three months none of its findings was wanted: 49 suppression directives protected deliberate package-level tables, defaults and test seams, and those directives are now plain comments carrying their reasons. Three directives for a linter that is not enabled and one exclusion entry that matched nothing are removed, so the lint-config audit reports nothing. 103 linters remain enabled with 0 findings.
 - **The Go version pin in `go.mod` is `go 1.27.1` again** (2026-12-15): a dependency sweep had rewritten it to
   `go 1.27`, against the pin policy, and `TestGoModPinsPatchVersion` stayed red for 16 days.
@@ -851,7 +894,10 @@ Patch release fixing version embedding, a silent error swallow in `.gitignore` p
 
 ---
 
-[Unreleased]: https://github.com/LarsArtmann/art-dupl/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/LarsArtmann/art-dupl/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/LarsArtmann/art-dupl/compare/v0.10.0...v0.11.0
+[0.10.0]: https://github.com/LarsArtmann/art-dupl/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/LarsArtmann/art-dupl/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/LarsArtmann/art-dupl/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/LarsArtmann/art-dupl/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/LarsArtmann/art-dupl/compare/v0.7.0...v0.7.1
