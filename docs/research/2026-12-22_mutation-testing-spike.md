@@ -2,7 +2,7 @@
 
 **Question.** Does mutation testing find real gaps in the test suite of art-dupl, and does it pay as a check that runs with every build?
 
-**Verdict.** It finds real gaps: 27 mutants survived only because a test was missing, and 27 cheap tests in `hash/` and `job/` now kill them; 107 more survive in the `syntax` packages for the same reason and are listed below. It does not pay as a per-check lane: the three small packages already catch every mutant that is not equivalent, the tool is not in nixpkgs, and it cannot skip accepted mutants. The decision is a monthly scan with `scripts/mutation-scan.sh`.
+**Verdict.** It finds real gaps: 27 mutants survived only because a test was missing, and eight cheap tests in `hash/` and `job/` now kill them; 107 more survive in the `syntax` packages for the same reason and are listed below. It does not pay as a per-check lane: the three small packages already catch every mutant that is not equivalent, the tool is not in nixpkgs, and it cannot skip accepted mutants. The decision is a monthly scan with `scripts/mutation-scan.sh`.
 
 ## 1. Setup
 
