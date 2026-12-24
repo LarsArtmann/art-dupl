@@ -67,8 +67,12 @@ func TestContextTimeoutExpired(t *testing.T) {
 }
 
 func TestPrintProfileResultReportsTheRuntimeUnits(t *testing.T) {
-	// A collection makes the GC counters non-zero.
-	runtime.GC()
+	// Two collections make the GC counters non-zero and the cycle count
+	// above one: with a single cycle, an average that multiplies by the
+	// cycle count instead of dividing prints the same number.
+	for range 2 {
+		runtime.GC()
+	}
 
 	// The printer writes to the real error stream; a file stands in for it
 	// for the length of this test, which does not run in parallel.
