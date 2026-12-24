@@ -73,6 +73,7 @@ func TestPrintProfileResultReportsTheRuntimeUnits(t *testing.T) {
 	// The printer writes to the real error stream; a file stands in for it
 	// for the length of this test, which does not run in parallel.
 	file := filepath.Join(t.TempDir(), "profile.txt")
+
 	capture, err := os.Create(file)
 	if err != nil {
 		t.Fatalf("failed to create the capture file: %v", err)
@@ -81,9 +82,12 @@ func TestPrintProfileResultReportsTheRuntimeUnits(t *testing.T) {
 	before := ReadMemStats()
 
 	saved := os.Stderr
+
 	os.Stderr = capture
 	PrintProfileResult(ProfileResult{Duration: 1500 * time.Millisecond})
+
 	os.Stderr = saved
+
 	after := ReadMemStats()
 
 	err = capture.Close()
@@ -142,6 +146,7 @@ func TestPrintProfileResultReportsTheRuntimeUnits(t *testing.T) {
 		}
 
 		var value float64
+
 		_, err = fmt.Sscanf(report[start+len(check.label):], "%f", &value)
 		if err != nil {
 			t.Fatalf("no number after %q: %v", check.label, err)
