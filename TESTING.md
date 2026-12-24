@@ -320,3 +320,26 @@ nix build .#checks.x86_64-linux.self-test
 ```
 
 This builds art-dupl, runs `art-dupl -t 1 --plumbing .` on the full source tree, and fails if any output is produced. The invariant means: **art-dupl must never ship with duplication that it itself can detect**. If this check fails, either fix the duplication or lower the detection sensitivity (but prefer fixing the duplication).
+
+## Mutation Scan
+
+`scripts/mutation-scan.sh` runs gremlins (`github.com/go-gremlins/gremlins`, pinned at v0.10.0) over `suffixtree/`, `hash/`, `job/` and `syntax/` once a month (the decision of 2026-12-22, with the first report: `docs/research/2026-12-22_mutation-testing-spike.md`). gremlins writes mutants into the source files, so the script runs it on a detached worktree under `~/.cache/art-dupl/mutation/`, never on the checkout.
+
+```bash
+scripts/mutation-scan.sh                                            # the five packages
+scripts/mutation-scan.sh --packages "./suffixtree/... ./hash/..."   # a subset
+scripts/mutation-scan.sh --self-test                                # hermetic, the flake check mutation-scan
+```
+
+The report lands under `~/.cache/art-dupl/mutation/<date-time>/`. The script refuses a machine whose one-minute load is above 28 (`--force` overrides): a loaded machine turns slow test runs into false timeouts. It prints one row per package (`killed`, `lived`, `hung`, `not covered`, and `efficacy`, which is killed over killed plus lived) and every mutant that was not killed. A lived mutant is a verdict to triage, never a failure of the script:
+
+- **A real test gap gets a test.** The first report lists the behavioral gaps of the `syntax` packages with the test that closes each.
+- **An equivalent mutant is recorded with the invariant** that makes it unobservable: a discarded return value, an order-only sort key, a log line.
+- **Hung** means the tests did not finish with the mutant; the test timeout of any CI run catches it without an assertion.
+
+Four rules from the spike for tests that mutation testing can trust:
+
+- An idempotency check kills nothing: a serialization compared with a second call under the same limit passes under every wrong limit. Assert the content of the stream.
+- One input cannot tell a sum from an assignment (`stats.LinesCount += lines`). Count over two inputs of different length.
+- A bound on a printed number must bracket the runtime's own value. A mutant that prints bytes where megabytes belong sits under a loose "below a million" line.
+- gremlins runs the tests of the mutated package only. Code that only another package's tests exercise reads as `not covered` (`syntax/semantic.go` through the tests of `syntax/golang`).
