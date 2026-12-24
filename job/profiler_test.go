@@ -84,6 +84,7 @@ func TestPrintProfileResultReportsTheRuntimeUnits(t *testing.T) {
 	saved := os.Stderr
 
 	os.Stderr = capture
+
 	PrintProfileResult(ProfileResult{Duration: 1500 * time.Millisecond})
 
 	os.Stderr = saved
@@ -111,6 +112,7 @@ func TestPrintProfileResultReportsTheRuntimeUnits(t *testing.T) {
 	// never decrease, so the two readings bracket the printed value; the
 	// current allocation may move by a collection, so it gets a factor.
 	const megabyte, milli = 1 << 20, 1e6
+
 	cycles := max(before.NumGC, 1)
 
 	checks := []struct {

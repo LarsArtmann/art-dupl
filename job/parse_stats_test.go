@@ -38,6 +38,7 @@ func TestParseStatsSumTheLinesOfEveryFile(t *testing.T) {
 
 	first := countLines([]byte(testContentSimple))
 	second := countLines([]byte(statsTestSecondFile))
+
 	if first == second {
 		t.Fatalf("fixture: the two files must differ in length, both have %d lines", first)
 	}
@@ -46,7 +47,9 @@ func TestParseStatsSumTheLinesOfEveryFile(t *testing.T) {
 	files := func() chan string {
 		fchan := make(chan string, 2)
 		fchan <- setup.GetFilePath("first.go")
+
 		fchan <- setup.GetFilePath("second.go")
+
 		close(fchan)
 
 		return fchan
@@ -55,7 +58,13 @@ func TestParseStatsSumTheLinesOfEveryFile(t *testing.T) {
 		t.Helper()
 
 		if stats.FilesCount != 2 || stats.LinesCount != wantLines {
-			t.Errorf("two files of %d and %d lines: got %d files and %d lines", first, second, stats.FilesCount, stats.LinesCount)
+			t.Errorf(
+				"two files of %d and %d lines: got %d files and %d lines",
+				first,
+				second,
+				stats.FilesCount,
+				stats.LinesCount,
+			)
 		}
 	}
 
@@ -139,7 +148,9 @@ func TestIncrementalParserPrunesTheCacheOnlyWithALimit(t *testing.T) {
 func twoFiles(setup *testutil.TestFileSetup) chan string {
 	fchan := make(chan string, 2)
 	fchan <- setup.GetFilePath("first.go")
+
 	fchan <- setup.GetFilePath("second.go")
+
 	close(fchan)
 
 	return fchan
