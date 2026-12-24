@@ -103,6 +103,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Two high advisories in the website's dependency tree failed the first deploy after the audit gate went live**
+  (2026-12-24): `domutils` below 4.0.3 (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr), reached through `svgo`
+  and `css-select`. No update inside the declared ranges reaches the patched line: `svgo` 4.1.0, the newest
+  `svgo`, requires `css-select` 6, which declares `domutils` 3. `website/pnpm-workspace.yaml` therefore pins
+  `domutils` to 4.1.2 for `css-select` through an override. With it the site installs from the frozen lockfile,
+  builds, passes the HTML validation, and its 70 built files are byte-identical to the build without it;
+  `domutils` runs only inside `svgo` at build time. The override goes when `svgo` depends on `css-select` 7.
+  Three moderate advisories in `css-what` remain, accepted since 2026-12-21.
 - **The output no longer depends on the search's worker count or on map order** (2026-12-22): on kubernetes
   (`b63bb470`, 9,603 files) a run with one search thread showed 709 groups and the same run with
   `--search-workers 16` showed 708, with different result digests. The overlap stage
