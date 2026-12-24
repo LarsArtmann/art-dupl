@@ -210,9 +210,11 @@ cat >"$out" <<'JSON'
     {"id": "suffixtree/a.go:A:ARITHMETIC_BASE#1", "line": 3, "status": "KILLED"},
     {"id": "suffixtree/a.go:A:CONDITIONALS_NEGATION#1", "line": 4, "status": "LIVED"},
     {"id": "suffixtree/a.go:A:INVERT_LOGICAL#1", "line": 5, "status": "RUN TIMED OUT"}]},
-  {"file_name": "hash/b.go", "mutations": [
+  {"file_name": "b.go", "mutations": [
     {"id": "hash/b.go:B:REMOVE_SELF_ASSIGNMENTS#1", "line": 7, "status": "NOT COVERED"},
-    {"id": "hash/b.go:B:CONDITIONALS_BOUNDARY#1", "line": 8, "status": "KILLED"}]}
+    {"id": "hash/b.go:B:CONDITIONALS_BOUNDARY#1", "line": 8, "status": "KILLED"}]},
+  {"file_name": "c.go", "mutations": [
+    {"id": "c.go:C:INVERT_NEGATIVES#1", "line": 9, "status": "KILLED"}]}
 ]}
 JSON
 [ "${FAKE_LEAVE_MUTANT:-0}" = 1 ] && echo '// mutated' >>a.go
