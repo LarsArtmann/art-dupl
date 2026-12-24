@@ -78,10 +78,13 @@ func TestPrintProfileResultReportsTheRuntimeUnits(t *testing.T) {
 		t.Fatalf("failed to create the capture file: %v", err)
 	}
 
+	before := ReadMemStats()
+
 	saved := os.Stderr
 	os.Stderr = capture
 	PrintProfileResult(ProfileResult{Duration: 1500 * time.Millisecond})
 	os.Stderr = saved
+	after := ReadMemStats()
 
 	err = capture.Close()
 	if err != nil {
@@ -99,46 +102,53 @@ func TestPrintProfileResultReportsTheRuntimeUnits(t *testing.T) {
 		t.Errorf("the report lacks the duration:\n%s", report)
 	}
 
-	// Megabytes stay below a terabyte, and the pauses are milliseconds.
-	measures := []struct {
-		label   string
-		atLeast float64
-		below   float64
+	// Every printed number must agree with the runtime's own counters read
+	// around the call. Total allocation, system memory and the pause total
+	// never decrease, so the two readings bracket the printed value; the
+	// current allocation may move by a collection, so it gets a factor.
+	const megabyte, milli = 1 << 20, 1e6
+	cycles := max(before.NumGC, 1)
+
+	checks := []struct {
+		label string
+		low   float64
+		high  float64
 	}{
-		{"Current Allocation:", 0, 1e6},
-		{"Total Allocated:", 1, 1e6},
-		{"System Memory:", 1, 1e6},
-		{"Total Pause Time:", 0, 1e6},
-		{"Avg Pause/Cycle:", 0, 1e6},
+		{"Total Allocated:", float64(before.TotalAlloc) / megabyte, float64(after.TotalAlloc) / megabyte},
+		{"System Memory:", float64(before.Sys) / megabyte, float64(after.Sys) / megabyte},
+		{
+			"Total Pause Time:",
+			float64(before.PauseTotalNs) / milli,
+			float64(after.PauseTotalNs) / milli,
+		},
+		{
+			"Avg Pause/Cycle:",
+			float64(before.PauseTotalNs) / float64(after.NumGC) / milli,
+			float64(after.PauseTotalNs) / float64(cycles) / milli,
+		},
+		{
+			"Current Allocation:",
+			float64(min(before.Alloc, after.Alloc)) / megabyte / 4,
+			float64(max(before.Alloc, after.Alloc)) / megabyte * 4,
+		},
 	}
 
-	values := make(map[string]float64, len(measures))
-	for _, measure := range measures {
-		start := strings.Index(report, measure.label)
+	for _, check := range checks {
+		start := strings.Index(report, check.label)
 		if start < 0 {
-			t.Errorf("the report lacks %q:\n%s", measure.label, report)
+			t.Errorf("the report lacks %q:\n%s", check.label, report)
 
 			continue
 		}
 
 		var value float64
-		_, err = fmt.Sscanf(report[start+len(measure.label):], "%f", &value)
+		_, err = fmt.Sscanf(report[start+len(check.label):], "%f", &value)
 		if err != nil {
-			t.Fatalf("no number after %q: %v", measure.label, err)
+			t.Fatalf("no number after %q: %v", check.label, err)
 		}
 
-		if value < measure.atLeast || value >= measure.below {
-			t.Errorf("%s got %g, want at least %g and below %g", measure.label, value, measure.atLeast, measure.below)
+		if value < check.low-0.01 || value > check.high+0.01 {
+			t.Errorf("%s the report says %g; the runtime read %g to %g", check.label, value, check.low, check.high)
 		}
-
-		values[measure.label] = value
-	}
-
-	if values["Avg Pause/Cycle:"] > values["Total Pause Time:"] {
-		t.Errorf(
-			"the average pause %g exceeds the total %g",
-			values["Avg Pause/Cycle:"],
-			values["Total Pause Time:"],
-		)
 	}
 }
