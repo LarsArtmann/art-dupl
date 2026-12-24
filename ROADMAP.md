@@ -60,7 +60,7 @@ Shipped 2026-09-14: nested-block statements (loop/if/switch/select bodies, else-
 ## Quality and Intelligence
 
 - **Bare `//art-dupl:accept` discoverability**: a bare accept guards no hash, so a refactor that moves the guarded clone out of range uncovers the group silently. Warn when a bare accept has no detected group in its range (from the 2026-11-23 reports).
-- **Mutation testing (gremlins/go-mutesting) behind a flake check**: mutation-test `suffixtree/` first. Graduated to `TODO_LIST.md` on 2026-12-17 (plan A31).
+- **Mutation testing behind a flake check**: decided against on 2026-12-22 (plan A31, `docs/research/2026-12-22_mutation-testing-spike.md`). The three small packages catch every mutant that is not equivalent after the spike's tests, gremlins is not in nixpkgs, and it cannot skip a committed list of accepted mutants, so its 21 equivalent survivors in those packages would cap the score and every new performance guard would turn the gate red. The monthly scan (`scripts/mutation-scan.sh`) replaces it. Reopen when gremlins accepts a list of mutants to skip and the run of `suffixtree/` and `job/` fits under two minutes on a calm machine; then package the tool in the flake and gate those two packages.
 
 - **Interface-aware suppression (cross-package)**: Same-package interface detection via `go/types` is implemented (the `interface-method` pattern). Cross-package and stdlib interfaces still rely on the static name list (`commonInterfaceMethodNames`). Full call-graph analysis remains future work.
 - **Configurable actionability patterns**: `--disable-pattern <label>` and `--list-patterns` implemented. 43 labels active (38 denylist + 1 shape + 4 property-engine, count-gated in FEATURES).
