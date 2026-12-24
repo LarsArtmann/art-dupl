@@ -331,7 +331,7 @@ scripts/mutation-scan.sh --packages "./suffixtree/... ./hash/..."   # a subset
 scripts/mutation-scan.sh --self-test                                # hermetic, the flake check mutation-scan
 ```
 
-The report lands under `~/.cache/art-dupl/mutation/<date-time>/`. The script refuses a machine whose one-minute load is above 28 (`--force` overrides): a loaded machine turns slow test runs into false timeouts. It prints one row per package (`killed`, `lived`, `hung`, `not covered`, and `efficacy`, which is killed over killed plus lived) and every mutant that was not killed. A lived mutant is a verdict to triage, never a failure of the script:
+The report lands under `~/.cache/art-dupl/mutation/<date>_<hour-minute>/`. The script refuses a machine whose one-minute load is above 28 (`--force` overrides): a loaded machine turns slow test runs into false timeouts. It prints one row per package (`killed`, `lived`, `hung`, `not covered`, and `efficacy`, which is killed over killed plus lived) and every mutant that was not killed; a row's package comes from the mutant's id, which names the file from the repository root, where the tool's own file name is relative to the package pattern it was given. A lived mutant is a verdict to triage, never a failure of the script:
 
 - **A real test gap gets a test.** The first report lists the behavioral gaps of the `syntax` packages with the test that closes each.
 - **An equivalent mutant is recorded with the invariant** that makes it unobservable: a discarded return value, an order-only sort key, a log line.
