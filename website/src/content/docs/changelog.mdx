@@ -5,6 +5,10 @@ description: Release history and notable changes for art-dupl.
 
 ## Recent Highlights
 
+### v0.11.0 — parallel type loading, a JSON sidecar from one analysis, reports that never change between runs
+
+`--type-load-workers N` loads the type information of up to N modules at once, which halves the type-load wall of a tree with many modules such as kubernetes. `--json-out FILE` writes the JSON document beside the human report from the same analysis, on the main command and on `check` and `stats`. `--timing` lists one row per module, the time the output waited for the search, and the peak memory. Reports no longer depend on the search's worker count or on map order. Generated files without a "Code generated" line (kubernetes `deepcopy.go` and swagger documentation) are filtered, a `.go` file without a package clause no longer crashes `--type-aware`, and `--files` honors `.gitignore`. A performance guide built on measured runs replaces the old promise.
+
 ### v0.10.0 — scan coverage in the provider, a windows crawl fix, a fetchability lane
 
 The BuildFlow provider now implements go-finding's `DetectorV2`, so an empty result can be told from an empty crawl: it reports how many files it scanned. A new CI job proves that every pinned go-finding version is downloadable from the module proxy. On windows, gitignored directories are pruned again (crawls were slower there since late October; which files were analyzed never changed). `art-dupl version` warns when another `art-dupl` binary sits earlier in the PATH.
