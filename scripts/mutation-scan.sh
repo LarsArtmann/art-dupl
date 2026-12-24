@@ -51,11 +51,14 @@ data = json.load(open(sys.argv[1]))
 rows = collections.defaultdict(collections.Counter)
 left = []
 for entry in data["files"]:
-    package = entry["file_name"].rsplit("/", 1)[0]
     for mutant in entry["mutations"]:
+        # The id names the file from the repository root; the tool's file_name
+        # is relative to the package pattern the scan was given.
+        package, _, name = mutant["id"].split(":", 1)[0].rpartition("/")
+        package = package or "."
         rows[package][mutant["status"]] += 1
         if mutant["status"] != "KILLED":
-            left.append((package, entry["file_name"].split("/")[-1], mutant["line"], mutant["status"], mutant["id"]))
+            left.append((package, name, mutant["line"], mutant["status"], mutant["id"]))
 
 print(f"{'package':16s} {'mutants':>7s} {'killed':>6s} {'lived':>5s} {'hung':>4s} {'not covered':>11s} {'efficacy':>8s}")
 for package in sorted(rows):
@@ -274,11 +277,14 @@ FAKE
 		fails "the tool ran in $(cat "$base/cwd.txt")"
 	fi
 
-	# 6: the summary counts each status and lists what was not killed.
+	# 6: the summary counts each status and lists what was not killed. The
+	# second file is named as the tool names it for one package pattern.
 	summary="$base/report-1/summary.txt"
 	lived_line=$(printf '  %-13s %s  %s' LIVED suffixtree/a.go:4 suffixtree/a.go:A:CONDITIONALS_NEGATION#1)
 	if grep -q -E '^suffixtree +3 +1 +1 +1 +0 +50\.0%$' "$summary" &&
 		grep -q -E '^hash +2 +1 +0 +0 +1 +100\.0%$' "$summary" &&
+		grep -q -E '^\. +1 +1 +0 +0 +0 +100\.0%$' "$summary" &&
+		grep -q -E '^  NOT COVERED +hash/b\.go:7  hash/b\.go:B:REMOVE_SELF_ASSIGNMENTS#1$' "$summary" &&
 		grep -q -F "$lived_line" "$summary" &&
 		! grep -q 'ARITHMETIC_BASE#1' "$summary"; then
 		check "the summary counts every status and lists only mutants that were not killed"
