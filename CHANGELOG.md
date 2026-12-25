@@ -17,7 +17,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Nothing yet.
+- **Release archives were named with a space that GitHub's upload turned into a dot**
+  (2026-12-25): the archive name template was written as a folded block, so a line break rendered as a space and
+  every archive was built as `art-dupl_ 0.11.0_Linux_x86_64.tar.gz`. `checksums.txt` kept the space while the
+  published asset was `art-dupl_.0.11.0_Linux_x86_64.tar.gz`, so the list named no published file, from v0.1.0
+  to v0.11.0. The template renders `art-dupl_<version>_<OsTitle>_<arch>.tar.gz` from the next release on; a
+  snapshot render shows every name in `checksums.txt` as a built file. The Homebrew formula and its readme use
+  the same names. The assets of v0.11.0 and earlier stay as published: match them by hash.
+
 
 ### Chore
 
