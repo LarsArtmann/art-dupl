@@ -215,7 +215,8 @@ release:
   # No Homebrew or Scoop block: both pipes skip their upload (no token), and
   # LarsArtmann/homebrew-tap holds no art-dupl formula. Add the block with
   # `brew install LarsArtmann/homebrew-tap/art-dupl` once the pipes publish.
-  # The image tags carry a leading v (v{{ .Tag }} is what the registry holds).
+  # The image tags start with a v (`v0.11.0`, `v0.11`, `v0`, `latest`), which
+  # `.Tag` matches and `.Version` (no v) does not.
   footer: |
     ## Installation
 
