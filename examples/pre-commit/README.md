@@ -110,7 +110,7 @@ jobs:
         with:
           python-version: "3.x"
       - run: pip install pre-commit
-      - run: go install github.com/LarsArtmann/art-dupl@latest
+      - run: go install github.com/LarsArtmann/art-dupl/cmd/art-dupl@latest
       - uses: pre-commit/action@v3.0.1
 ```
 
