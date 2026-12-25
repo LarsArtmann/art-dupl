@@ -212,13 +212,16 @@ release:
   draft: false
   prerelease: auto
   name_template: "art-dupl v{{.Version}}"
+  # No Homebrew or Scoop block: both pipes skip their upload (no token), and
+  # LarsArtmann/homebrew-tap holds no art-dupl formula. Add the block with
+  # `brew install LarsArtmann/homebrew-tap/art-dupl` once the pipes publish.
+  # The image tags carry a leading v (v{{ .Tag }} is what the registry holds).
   footer: |
     ## Installation
 
-    **Homebrew:**
+    **Go:**
     ```bash
-    brew tap LarsArtmann/tap
-    brew install art-dupl
+    go install github.com/LarsArtmann/art-dupl/cmd/art-dupl@{{ .Tag }}
     ```
 
     **Nix:**
@@ -228,7 +231,7 @@ release:
 
     **Docker:**
     ```bash
-    docker pull ghcr.io/larsartmann/art-dupl:{{.Version}}
+    docker pull ghcr.io/larsartmann/art-dupl:{{ .Tag }}
     ```
 
     Download the appropriate binary for your platform from the assets below.
