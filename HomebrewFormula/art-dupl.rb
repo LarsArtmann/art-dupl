@@ -11,22 +11,22 @@ class Artdupl < Formula
 
   on_macos do
     on_intel do
-      url "https://github.com/LarsArtmann/art-dupl/releases/download/v#{version}/art-dupl_#{version}_darwin_amd64.tar.gz"
+      url "https://github.com/LarsArtmann/art-dupl/releases/download/v#{version}/art-dupl_#{version}_Darwin_x86_64.tar.gz"
       sha256 "__SHA256_AMD64__"
     end
     on_arm do
-      url "https://github.com/LarsArtmann/art-dupl/releases/download/v#{version}/art-dupl_#{version}_darwin_arm64.tar.gz"
+      url "https://github.com/LarsArtmann/art-dupl/releases/download/v#{version}/art-dupl_#{version}_Darwin_arm64.tar.gz"
       sha256 "__SHA256_ARM64__"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/LarsArtmann/art-dupl/releases/download/v#{version}/art-dupl_#{version}_linux_amd64.tar.gz"
+      url "https://github.com/LarsArtmann/art-dupl/releases/download/v#{version}/art-dupl_#{version}_Linux_x86_64.tar.gz"
       sha256 "__SHA256_AMD64__"
     end
     on_arm do
-      url "https://github.com/LarsArtmann/art-dupl/releases/download/v#{version}/art-dupl_#{version}_linux_arm64.tar.gz"
+      url "https://github.com/LarsArtmann/art-dupl/releases/download/v#{version}/art-dupl_#{version}_Linux_arm64.tar.gz"
       sha256 "__SHA256_ARM64__"
     end
   end
