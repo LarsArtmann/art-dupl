@@ -19,7 +19,7 @@ This guide provides practical examples and workflows for using **art-dupl** effe
 
 ```bash
 # Install directly
-go install github.com/LarsArtmann/art-dupl@latest
+go install github.com/LarsArtmann/art-dupl/cmd/art-dupl@latest
 
 # Or build from source
 git clone https://github.com/LarsArtmann/art-dupl.git && cd art-dupl
@@ -455,7 +455,7 @@ jobs:
         run: echo "GOEXPERIMENT=jsonv2" >> $GITHUB_ENV
 
       - name: Install art-dupl
-        run: go install github.com/LarsArtmann/art-dupl@latest
+        run: go install github.com/LarsArtmann/art-dupl/cmd/art-dupl@latest
 
       - name: Run art-dupl analysis
         run: |
