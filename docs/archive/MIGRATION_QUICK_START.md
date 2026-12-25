@@ -158,7 +158,7 @@ Both are included in enhanced JSON format!
 
 ```bash
 # Install art-dupl
-go install github.com/LarsArtmann/art-dupl@latest
+go install github.com/LarsArtmann/art-dupl/cmd/art-dupl@latest
 
 # Or build from source
 cd /path/to/art-dupl
