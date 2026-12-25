@@ -4,20 +4,13 @@ This directory contains the Homebrew formula for installing art-dupl.
 
 ## Installation
 
-### From Tap (Recommended)
-
-```bash
-brew tap LarsArtmann/art-dupl
-brew install art-dupl
-```
-
-### From Source (Development)
-
-If you want to install the latest development version:
-
-```bash
-brew install --build-from-source LarsArtmann/art-dupl/art-dupl
-```
+No Homebrew route works today (2026-12-25). No tap publishes the formula: the release
+pipeline skips its Homebrew upload, and `LarsArtmann/homebrew-tap` holds no `art-dupl`
+formula. The file in this directory is a template, with a placeholder version and
+placeholder checksums. Fill it as described under "Updating the Formula", then
+`brew install --build-from-source ./art-dupl.rb` (untested here: this machine has no
+Homebrew). Until a tap publishes the formula, the documented route is
+`go install github.com/LarsArtmann/art-dupl/cmd/art-dupl@latest`.
 
 ## Updating the Formula
 
