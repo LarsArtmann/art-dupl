@@ -38,9 +38,11 @@ builds:
 
 archives:
   - id: default
+    # A line break in this folded block renders as a space, and GitHub's upload
+    # turns that space into a dot, so checksums.txt, which keeps the space, named
+    # no published archive (v0.10.0, v0.11.0). Keep the name free of line breaks.
     name_template: >-
-      {{ .ProjectName }}_
-      {{ .Version }}_
+      {{ .ProjectName }}_{{ .Version }}_
       {{- title .Os }}_
       {{- if eq .Arch "amd64" }}x86_64
         {{- else if eq .Arch "386" }}i386
