@@ -24,6 +24,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to v0.11.0. The template renders `art-dupl_<version>_<OsTitle>_<arch>.tar.gz` from the next release on; a
   snapshot render shows every name in `checksums.txt` as a built file. The Homebrew formula and its readme use
   the same names. The assets of v0.11.0 and earlier stay as published: match them by hash.
+- **The release notes advertised two install routes that do not work and named none that does**
+  (2026-12-25): since v0.10.0 the footer said `brew tap LarsArtmann/tap` (no such tap, and no tap holds
+  an `art-dupl` formula) and `docker pull ghcr.io/larsartmann/art-dupl:0.11.0` (the pushed tags start
+  with a `v`). The footer now lists `go install github.com/LarsArtmann/art-dupl/cmd/art-dupl@<tag>`,
+  `nix run github:LarsArtmann/art-dupl` and the image under its `v` tag; the v0.11.0 page was corrected
+  by hand and tells how to verify an archive. The guide, the pre-commit example and an archived
+  quick-start said `go install github.com/LarsArtmann/art-dupl@latest`, which installs nothing (the
+  module root has no package); they name `cmd/art-dupl` now. `HomebrewFormula/README.md` says that no
+  tap publishes the formula and that its file is a template.
 
 
 ### Chore
