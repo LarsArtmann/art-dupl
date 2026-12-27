@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The BuildFlow provider analyzed nothing for a checkout under a hidden directory and reported a clean run** (2026-12-27): the provider's crawl skipped every directory whose name starts with a dot, and the first directory a walk visits is the root itself, so a tree under `.corpus-pins/…` or any dot-named worktree yielded zero files and zero findings (`FilesScanned` 0). The root is now exempt; hidden directories below it are still skipped. Found by the lane soak of the BuildFlow consumer bump: the command line finds 461 clone groups on the same tree. Pinned by `TestCollectSourceFiles_HiddenRootIsAnalyzed` and `TestDetectV2MeasuresAHiddenWorkingDir`.
 - **Release archives were named with a space that GitHub's upload turned into a dot**
   (2026-12-25): the archive name template was written as a folded block, so a line break rendered as a space and
   every archive was built as `art-dupl_ 0.11.0_Linux_x86_64.tar.gz`. `checksums.txt` kept the space while the
