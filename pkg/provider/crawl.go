@@ -48,7 +48,11 @@ func collectSourceFiles(root string, ignore *gitignore.GitignoreMatcher) ([]stri
 		}
 
 		if entry.IsDir() {
-			if _, excluded := excludedDirs[entry.Name()]; excluded || strings.HasPrefix(entry.Name(), ".") {
+			// The root is exempt: a checkout under a hidden directory (a
+			// pinned worktree under .corpus-pins, for example) was chosen by
+			// the caller. Skipping it returned no file, and the pipeline
+			// reported a clean run over an unanalyzed tree.
+			if path != root && isSkippedDirName(entry.Name()) {
 				return fs.SkipDir
 			}
 
@@ -89,6 +93,14 @@ func collectSourceFiles(root string, ignore *gitignore.GitignoreMatcher) ([]stri
 	}
 
 	return files, nil
+}
+
+// isSkippedDirName reports whether a directory name is never entered: one of
+// the fixed exclusions, or a hidden (dot-prefixed) name such as .git.
+func isSkippedDirName(name string) bool {
+	_, excluded := excludedDirs[name]
+
+	return excluded || strings.HasPrefix(name, ".")
 }
 
 // isSourceFile reports whether path has a supported source extension.
