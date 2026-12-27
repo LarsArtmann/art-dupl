@@ -221,6 +221,27 @@ func TestDetectV2ReportsFilesScanned(t *testing.T) {
 	}
 }
 
+func TestDetectV2MeasuresAHiddenWorkingDir(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), ".hidden-checkout")
+	header := "package fixtures\n\nimport \"errors\"\n\n"
+
+	writeFile(t, dir, "a.go", header+duplicatedFunction)
+	writeFile(t, dir, "b.go", header+renamedFunction)
+
+	res, err := cloneDetector{}.DetectV2(dirContext(t, dir))
+	if err != nil {
+		t.Fatalf("DetectV2: %v", err)
+	}
+
+	if res.FilesScanned != 2 {
+		t.Errorf("FilesScanned = %d, want 2 (the hidden working directory itself must be crawled)", res.FilesScanned)
+	}
+
+	if len(res.Findings) < 2 {
+		t.Errorf("DetectV2 returned %d findings, want >= 2 (a.go/b.go occurrences)", len(res.Findings))
+	}
+}
+
 // Detect and DetectV2 must agree on the findings for the same run (the
 // DetectorV2 contract requires it: hosts may call either).
 func TestDetectV2MatchesDetectFindings(t *testing.T) {
