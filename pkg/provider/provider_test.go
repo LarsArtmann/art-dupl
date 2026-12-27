@@ -486,6 +486,33 @@ func TestCollectSourceFiles_NoGitignoreFallback(t *testing.T) {
 	}
 }
 
+func TestCollectSourceFiles_HiddenRootIsAnalyzed(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), ".hidden-checkout")
+
+	src := "package a\n"
+
+	for _, name := range []string{"a.go", "sub/b.go", ".git/c.go"} {
+		path := filepath.Join(dir, name)
+
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+
+		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	files, err := collectSourceFiles(dir, nil)
+	if err != nil {
+		t.Fatalf("collectSourceFiles: %v", err)
+	}
+
+	if len(files) != 2 {
+		t.Fatalf("a root under a hidden directory must be analyzed (only hidden directories below it are skipped), got %v", files)
+	}
+}
+
 func TestProviderDetect_ConcurrentSameWorkingDir(t *testing.T) {
 	dir := t.TempDir()
 
