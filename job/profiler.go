@@ -54,14 +54,20 @@ func ReadMemStats() runtime.MemStats {
 
 // Profile captures performance metrics at a point in time.
 func Profile() ProfileResult {
-	m := ReadMemStats()
+	result := profileFrom(ReadMemStats())
+	result.NumGoroutine = runtime.NumGoroutine()
 
+	return result
+}
+
+// profileFrom converts one snapshot of the runtime's memory statistics to
+// the units of a ProfileResult: megabytes and milliseconds.
+func profileFrom(m runtime.MemStats) ProfileResult {
 	return ProfileResult{ // Duration/Timestamp computed later by ProfileDiff
 		TotalAllocMB: float64(m.TotalAlloc) / 1024 / 1024,
 		SysMB:        float64(m.Sys) / 1024 / 1024,
 		NumGC:        m.NumGC,
 		PauseTotalMS: float64(m.PauseTotalNs) / 1000000,
-		NumGoroutine: runtime.NumGoroutine(),
 	}
 }
 

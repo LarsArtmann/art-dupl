@@ -1,7 +1,6 @@
 package job
 
 import (
-	"math"
 	"runtime"
 	"testing"
 
@@ -180,27 +179,34 @@ func TestSetTypeAwareDataPicksTheCacheKeyTag(t *testing.T) {
 	}
 }
 
-func TestProfileConvertsTheUnitsOfTheRuntime(t *testing.T) {
-	// A collection makes the pause total non-zero.
-	runtime.GC()
+func TestProfileFromConvertsTheUnitsOfTheRuntime(t *testing.T) {
+	snapshot := runtime.MemStats{
+		TotalAlloc:   5 * 1024 * 1024,
+		Sys:          128 * 1024 * 1024,
+		PauseTotalNs: 2500000,
+		NumGC:        7,
+	}
 
-	result := Profile()
-	m := ReadMemStats()
+	result := profileFrom(snapshot)
 
 	cases := []struct {
 		name string
 		got  float64
 		want float64
 	}{
-		{"TotalAllocMB", result.TotalAllocMB, float64(m.TotalAlloc) / 1024 / 1024},
-		{"SysMB", result.SysMB, float64(m.Sys) / 1024 / 1024},
-		{"PauseTotalMS", result.PauseTotalMS, float64(m.PauseTotalNs) / 1000000},
+		{"TotalAllocMB", result.TotalAllocMB, 5},
+		{"SysMB", result.SysMB, 128},
+		{"PauseTotalMS", result.PauseTotalMS, 2.5},
 	}
 
 	for _, c := range cases {
-		if c.want <= 0 || math.Abs(c.got/c.want-1) > 0.5 {
-			t.Errorf("%s: got %g, the runtime reports %g", c.name, c.got, c.want)
+		if c.got != c.want {
+			t.Errorf("%s: got %g, want %g", c.name, c.got, c.want)
 		}
+	}
+
+	if result.NumGC != snapshot.NumGC {
+		t.Errorf("NumGC: got %d, want %d", result.NumGC, snapshot.NumGC)
 	}
 }
 
