@@ -530,7 +530,10 @@ func TestCollectSourceFiles_HiddenRootIsAnalyzed(t *testing.T) {
 	}
 
 	if len(files) != 2 {
-		t.Fatalf("a root under a hidden directory must be analyzed (only hidden directories below it are skipped), got %v", files)
+		t.Fatalf(
+			"a root under a hidden directory must be analyzed (only hidden directories below it are skipped), got %v",
+			files,
+		)
 	}
 }
 
