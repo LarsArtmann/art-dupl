@@ -45,12 +45,12 @@ prints as a hint.
 Production code uses only these. Each takes `error` and returns `error`; sentinels are
 declared with the explicit `error` interface type.
 
-| Need | Write |
-| ---- | ----- |
-| A package-level sentinel | `var ErrFoo error = errorfamily.New<Family>("area.subject", "message")` |
-| A new failure without a cause | `errorfamily.New<Family>("area.subject", "message")` or `errorfamily.Newf(errorfamily.<Family>, "area.subject", "format", args...)` |
-| Context around an error (the old `fmt.Errorf("ctx: %w", err)`) | `errors.Annotatef(err, errorfamily.<Fallback>, "area.subject", "ctx", args...)` |
-| A specific instance of a sentinel's condition (the old `fmt.Errorf("%w: detail", ErrFoo)`) | `errors.Detailf(ErrFoo, "detail", args...)`, with a cause `errors.DetailCause(ErrFoo, cause, "detail")` |
+| Need                                                                                       | Write                                                                                                                               |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| A package-level sentinel                                                                   | `var ErrFoo error = errorfamily.New<Family>("area.subject", "message")`                                                             |
+| A new failure without a cause                                                              | `errorfamily.New<Family>("area.subject", "message")` or `errorfamily.Newf(errorfamily.<Family>, "area.subject", "format", args...)` |
+| Context around an error (the old `fmt.Errorf("ctx: %w", err)`)                             | `errors.Annotatef(err, errorfamily.<Fallback>, "area.subject", "ctx", args...)`                                                     |
+| A specific instance of a sentinel's condition (the old `fmt.Errorf("%w: detail", ErrFoo)`) | `errors.Detailf(ErrFoo, "detail", args...)`, with a cause `errors.DetailCause(ErrFoo, cause, "detail")`                             |
 
 `errors` is `github.com/LarsArtmann/art-dupl/errors`, the project's error-utility package
 (import it as `duplerrors` or `arterrors` where the file also needs the standard
@@ -70,17 +70,17 @@ are reported by annotating the primary one and naming the others in the message,
 
 ## Family by situation (first match wins)
 
-| Situation | Family | Code area | Exit |
-| --------- | ------ | --------- | ---- |
-| A flag value, flag combination, SDK option or config-file VALUE is invalid | Rejection | `usage.*`, `config.*` | 2 |
-| A path or file the caller named cannot be used (missing, not a regular file, too large, ignored by a pattern) | Rejection | `input.*` | 1 |
-| A source file cannot be parsed or transformed (Go, templ, snippet, incomplete preloaded AST) | Rejection | `parse.*` | 1 |
-| A baseline recorded by another analyzer version is refused | Rejection | `baseline.*` | 1 |
-| The `check` gate found new clones | Conflict | `check.*` | 1 |
-| An operation was canceled or timed out | Transient | `analysis.canceled`, `analysis.timeout` | 130 |
-| `go/packages` or `go list` failed; writing or reading a file or directory failed; a dependency failed | Infrastructure | `type_load.*`, `report.*`, `cache.*`, `baseline.*`, `config.read` | 1 |
-| Persisted or received data is damaged (baseline JSON, cache entry, a document that cannot be decoded) | Corruption | `baseline.parse`, `cache.deserialize`, `json.unmarshal`, `json.unsupported_type` | 1 |
-| An invariant of the program broke: an impossible state, an unexpected type, the program's own document cannot be marshaled or rendered | Orchestration | `internal.*`, `json.marshal`, `analysis.*`, `clone.zero_length` | 3 |
+| Situation                                                                                                                              | Family         | Code area                                                                        | Exit |
+| -------------------------------------------------------------------------------------------------------------------------------------- | -------------- | -------------------------------------------------------------------------------- | ---- |
+| A flag value, flag combination, SDK option or config-file VALUE is invalid                                                             | Rejection      | `usage.*`, `config.*`                                                            | 2    |
+| A path or file the caller named cannot be used (missing, not a regular file, too large, ignored by a pattern)                          | Rejection      | `input.*`                                                                        | 1    |
+| A source file cannot be parsed or transformed (Go, templ, snippet, incomplete preloaded AST)                                           | Rejection      | `parse.*`                                                                        | 1    |
+| A baseline recorded by another analyzer version is refused                                                                             | Rejection      | `baseline.*`                                                                     | 1    |
+| The `check` gate found new clones                                                                                                      | Conflict       | `check.*`                                                                        | 1    |
+| An operation was canceled or timed out                                                                                                 | Transient      | `analysis.canceled`, `analysis.timeout`                                          | 130  |
+| `go/packages` or `go list` failed; writing or reading a file or directory failed; a dependency failed                                  | Infrastructure | `type_load.*`, `report.*`, `cache.*`, `baseline.*`, `config.read`                | 1    |
+| Persisted or received data is damaged (baseline JSON, cache entry, a document that cannot be decoded)                                  | Corruption     | `baseline.parse`, `cache.deserialize`, `json.unmarshal`, `json.unsupported_type` | 1    |
+| An invariant of the program broke: an impossible state, an unexpected type, the program's own document cannot be marshaled or rendered | Orchestration  | `internal.*`, `json.marshal`, `analysis.*`, `clone.zero_length`                  | 3    |
 
 Test-support packages (`internal/testutil`, `bdd`) use the `testutil.*` area; the daemon
 gate binary uses `daemon_gate.*`; the BuildFlow provider uses `provider.*`.
