@@ -87,6 +87,7 @@ require (
 	github.com/charmbracelet/x/term v0.2.2
 	github.com/dustin/go-humanize v1.1.0
 	github.com/go-faster/yaml v0.4.6
+	github.com/larsartmann/go-error-family v0.12.0
 	github.com/larsartmann/go-finding v1.16.0
 	github.com/larsartmann/go-finding/toolsdk v1.16.0
 	github.com/onsi/ginkgo/v2 v2.38.0
@@ -125,7 +126,6 @@ require (
 	github.com/google/go-cmp v0.7.0 // indirect
 	github.com/google/pprof v0.0.0-20261211224611-a146631e369a // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
-	github.com/larsartmann/go-error-family v0.12.0 // indirect
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
 	github.com/mattn/go-colorable v0.1.16 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
