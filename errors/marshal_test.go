@@ -1,8 +1,13 @@
 package errors
 
 import (
+	"encoding/json"
 	"errors"
+	"reflect"
+	"strings"
 	"testing"
+
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 const testValue = "value"
@@ -17,19 +22,81 @@ func assertUnwrapsToCause(t *testing.T, err, cause error, msg string) {
 }
 
 func TestMarshalError(t *testing.T) {
-	cause := errors.New("json syntax error")
-	unwrapErr := &MarshalError{
-		Operation: "marshal",
-		Context:   "test data",
-		Cause:     cause,
-	}
+	t.Run("typed json error becomes json.unsupported_type", func(t *testing.T) {
+		cause := &json.UnmarshalTypeError{Value: "string", Type: reflect.TypeOf(0)}
 
-	msg := unwrapErr.Error()
-	if msg == "" {
-		t.Error("Error message should not be empty")
-	}
+		result := HandleMarshalingError("marshal", "test data", cause)
+		if result == nil {
+			t.Fatal("Should return error")
+		}
 
-	assertUnwrapsToCause(t, unwrapErr, cause, "Should unwrap to cause")
+		if code := errorfamily.Code(result); code != "json.unsupported_type" {
+			t.Errorf("Code should be json.unsupported_type, got %q", code)
+		}
+
+		if family := errorfamily.Classify(result); family != errorfamily.Corruption {
+			t.Errorf("Family should be Corruption, got %v", family)
+		}
+
+		if !errors.Is(result, ErrUnsupportedType) {
+			t.Error("Should match ErrUnsupportedType")
+		}
+
+		assertUnwrapsToCause(t, result, cause, "Should unwrap to cause")
+
+		msg := result.Error()
+		if msg == "" {
+			t.Error("Error message should not be empty")
+		}
+
+		for _, want := range []string{
+			"[corruption:json.unsupported_type]",
+			"unsupported type: marshal test data",
+			cause.Error(),
+		} {
+			if !strings.Contains(msg, want) {
+				t.Errorf("Error message %q should contain %q", msg, want)
+			}
+		}
+	})
+
+	t.Run("unmarshal failure becomes json.unmarshal", func(t *testing.T) {
+		cause := errors.New("json syntax error")
+
+		result := HandleMarshalingError("unmarshal", "test data", cause)
+		if result == nil {
+			t.Fatal("Should return error")
+		}
+
+		if code := errorfamily.Code(result); code != "json.unmarshal" {
+			t.Errorf("Code should be json.unmarshal, got %q", code)
+		}
+
+		if family := errorfamily.Classify(result); family != errorfamily.Corruption {
+			t.Errorf("Family should be Corruption, got %v", family)
+		}
+
+		assertUnwrapsToCause(t, result, cause, "Should unwrap to cause")
+	})
+
+	t.Run("marshal failure becomes json.marshal", func(t *testing.T) {
+		cause := errors.New("generic json error")
+
+		result := HandleMarshalingError("marshal", "test data", cause)
+		if result == nil {
+			t.Fatal("Should return error")
+		}
+
+		if code := errorfamily.Code(result); code != "json.marshal" {
+			t.Errorf("Code should be json.marshal, got %q", code)
+		}
+
+		if family := errorfamily.Classify(result); family != errorfamily.Orchestration {
+			t.Errorf("Family should be Orchestration, got %v", family)
+		}
+
+		assertUnwrapsToCause(t, result, cause, "Should unwrap to cause")
+	})
 }
 
 func TestHandleMarshalingError(t *testing.T) {
@@ -48,9 +115,12 @@ func TestHandleMarshalingError(t *testing.T) {
 			t.Fatal("Should return error")
 		}
 
-		_, ok := errors.AsType[*MarshalError](result)
-		if !ok {
-			t.Error("Should return MarshalError")
+		if code := errorfamily.Code(result); code != "json.marshal" {
+			t.Errorf("Code should be json.marshal, got %q", code)
+		}
+
+		if family := errorfamily.Classify(result); family != errorfamily.Orchestration {
+			t.Errorf("Family should be Orchestration, got %v", family)
 		}
 	})
 
@@ -119,8 +189,12 @@ func TestSafeMarshalNilSafe(t *testing.T) {
 			t.Error("Should error for nil input")
 		}
 
-		if !Is(err, ValidationError) {
-			t.Error("Should be ValidationError")
+		if code := errorfamily.Code(err); code != "json.nil_value" {
+			t.Errorf("Code should be json.nil_value, got %q", code)
+		}
+
+		if family := errorfamily.Classify(err); family != errorfamily.Rejection {
+			t.Errorf("Family should be Rejection, got %v", family)
 		}
 	})
 
@@ -219,9 +293,12 @@ func TestSafeUnmarshal(t *testing.T) {
 			t.Error("Should error for invalid JSON")
 		}
 
-		_, ok := errors.AsType[*MarshalError](err)
-		if !ok {
-			t.Error("Should return MarshalError")
+		if code := errorfamily.Code(err); code != "json.unmarshal" {
+			t.Errorf("Code should be json.unmarshal, got %q", code)
+		}
+
+		if family := errorfamily.Classify(err); family != errorfamily.Corruption {
+			t.Errorf("Family should be Corruption, got %v", family)
 		}
 	})
 }
