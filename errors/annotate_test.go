@@ -1,0 +1,247 @@
+package errors
+
+import (
+	"errors"
+	"fmt"
+	"testing"
+
+	errorfamily "github.com/larsartmann/go-error-family"
+)
+
+func TestAnnotateNilError(t *testing.T) {
+	if err := Annotate(nil, errorfamily.Rejection, "usage.threshold", "context"); err != nil {
+		t.Errorf("Annotate(nil, ...) = %v, want nil", err)
+	}
+
+	if err := Annotatef(nil, errorfamily.Rejection, "usage.threshold", "context %d", 1); err != nil {
+		t.Errorf("Annotatef(nil, ...) = %v, want nil", err)
+	}
+}
+
+func TestAnnotate(t *testing.T) {
+	tests := []struct {
+		name       string
+		cause      error
+		fallback   errorfamily.Family
+		code       string
+		message    string
+		wantFamily errorfamily.Family
+		wantCode   string
+	}{
+		{
+			name:       "coded cause keeps family and code",
+			cause:      errorfamily.NewRejection("usage.threshold", "must be at least 1"),
+			fallback:   errorfamily.Infrastructure,
+			code:       "internal.annotation",
+			message:    "loading clones failed",
+			wantFamily: errorfamily.Rejection,
+			wantCode:   "usage.threshold",
+		},
+		{
+			name:       "uncoded cause gets fallback family and code",
+			cause:      errors.New("boom"),
+			fallback:   errorfamily.Infrastructure,
+			code:       "cache.read",
+			message:    "reading the cache failed",
+			wantFamily: errorfamily.Infrastructure,
+			wantCode:   "cache.read",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			result := Annotate(tc.cause, tc.fallback, tc.code, tc.message)
+			if result == nil {
+				t.Fatal("Annotate returned nil for a non-nil cause")
+			}
+
+			if got := errorfamily.Classify(result); got != tc.wantFamily {
+				t.Errorf("family = %s, want %s", got, tc.wantFamily)
+			}
+
+			if got := errorfamily.Code(result); got != tc.wantCode {
+				t.Errorf("code = %q, want %q", got, tc.wantCode)
+			}
+
+			want := fmt.Sprintf("[%s:%s] %s: %s", tc.wantFamily, tc.wantCode, tc.message, tc.cause.Error())
+			if result.Error() != want {
+				t.Errorf("Error() = %q, want %q", result.Error(), want)
+			}
+
+			if !errors.Is(result, tc.cause) {
+				t.Errorf("errors.Is(result, cause) = false, want true")
+			}
+		})
+	}
+}
+
+func TestAnnotatef(t *testing.T) {
+	cause := errors.New("boom")
+
+	result := Annotatef(cause, errorfamily.Infrastructure, "cache.read", "reading cache file %q", "clones.bin")
+	if result == nil {
+		t.Fatal("Annotatef returned nil for a non-nil cause")
+	}
+
+	if got := errorfamily.Classify(result); got != errorfamily.Infrastructure {
+		t.Errorf("family = %s, want %s", got, errorfamily.Infrastructure)
+	}
+
+	if got := errorfamily.Code(result); got != "cache.read" {
+		t.Errorf("code = %q, want %q", got, "cache.read")
+	}
+
+	want := `[infrastructure:cache.read] reading cache file "clones.bin": boom`
+	if result.Error() != want {
+		t.Errorf("Error() = %q, want %q", result.Error(), want)
+	}
+
+	if !errors.Is(result, cause) {
+		t.Errorf("errors.Is(result, cause) = false, want true")
+	}
+}
+
+func TestDetailKeepsSentinelIdentity(t *testing.T) {
+	sentinel := errorfamily.NewRejection("usage.threshold", "must be at least 1")
+	cause := errors.New("threshold violated")
+
+	tests := []struct {
+		name  string
+		build func() error
+	}{
+		{"Detail", func() error { return Detail(sentinel, "got 0") }},
+		{"Detailf", func() error { return Detailf(sentinel, "got %d", 0) }},
+		{"DetailCause", func() error { return DetailCause(sentinel, cause, "got 0") }},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			result := tc.build()
+			if result == nil {
+				t.Fatal("detail helper returned nil for a coded sentinel")
+			}
+
+			if got := errorfamily.Classify(result); got != errorfamily.Rejection {
+				t.Errorf("family = %s, want %s", got, errorfamily.Rejection)
+			}
+
+			if got := errorfamily.Code(result); got != "usage.threshold" {
+				t.Errorf("code = %q, want %q", got, "usage.threshold")
+			}
+
+			found, ok := errors.AsType[*errorfamily.Error](result)
+			if !ok {
+				t.Fatal("result is not a *errorfamily.Error")
+			}
+
+			if got := found.Message(); got != "must be at least 1: got 0" {
+				t.Errorf("message = %q, want %q", got, "must be at least 1: got 0")
+			}
+
+			if !errors.Is(result, sentinel) {
+				t.Errorf("errors.Is(result, sentinel) = false, want true")
+			}
+		})
+	}
+
+	if !errors.Is(DetailCause(sentinel, cause, "got 0"), cause) {
+		t.Errorf("errors.Is(DetailCause result, cause) = false, want true")
+	}
+}
+
+func TestDetailEmptyDetailKeepsSentinelMessage(t *testing.T) {
+	sentinel := errorfamily.NewCorruption("cache.deserialize", "damaged cache entry")
+
+	result := Detail(sentinel, "")
+	if result == nil {
+		t.Fatal("Detail returned nil for a coded sentinel")
+	}
+
+	if !errors.Is(result, sentinel) {
+		t.Errorf("errors.Is(result, sentinel) = false, want true")
+	}
+
+	found, ok := errors.AsType[*errorfamily.Error](result)
+	if !ok {
+		t.Fatal("result is not a *errorfamily.Error")
+	}
+
+	if got := found.Message(); got != "damaged cache entry" {
+		t.Errorf("message = %q, want the sentinel message %q", got, "damaged cache entry")
+	}
+}
+
+func TestDetailUncodedSentinel(t *testing.T) {
+	tests := []struct {
+		name        string
+		sentinel    error
+		wantMessage string
+	}{
+		{
+			name:        "stdlib error",
+			sentinel:    errors.New("not a coded sentinel"),
+			wantMessage: "Detail requires a coded error sentinel (got *errors.errorString)",
+		},
+		{
+			name:        "nil sentinel",
+			sentinel:    nil,
+			wantMessage: "Detail requires a coded error sentinel (got <nil>)",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			result := Detail(tc.sentinel, "detail")
+			if result == nil {
+				t.Fatal("Detail returned nil for an uncoded sentinel")
+			}
+
+			if got := errorfamily.Classify(result); got != errorfamily.Orchestration {
+				t.Errorf("family = %s, want %s", got, errorfamily.Orchestration)
+			}
+
+			if got := errorfamily.Code(result); got != CodeUncodedSentinel {
+				t.Errorf("code = %q, want %q", got, CodeUncodedSentinel)
+			}
+
+			found, ok := errors.AsType[*errorfamily.Error](result)
+			if !ok {
+				t.Fatal("result is not a *errorfamily.Error")
+			}
+
+			if got := found.Message(); got != tc.wantMessage {
+				t.Errorf("message = %q, want %q", got, tc.wantMessage)
+			}
+
+			if tc.sentinel != nil && !errors.Is(result, tc.sentinel) {
+				t.Errorf("errors.Is(result, sentinel) = false, want the sentinel as cause")
+			}
+		})
+	}
+}
+
+func TestDetailResultSurvivesAnnotatef(t *testing.T) {
+	sentinel := errorfamily.NewRejection("usage.threshold", "must be at least 1")
+
+	result := Annotatef(
+		Detail(sentinel, "got 0"),
+		errorfamily.Infrastructure,
+		"internal.annotation",
+		"loading clones failed",
+	)
+	if result == nil {
+		t.Fatal("Annotatef returned nil for a non-nil cause")
+	}
+
+	if !errors.Is(result, sentinel) {
+		t.Errorf("errors.Is(result, sentinel) = false, want true")
+	}
+
+	if got := errorfamily.Classify(result); got != errorfamily.Rejection {
+		t.Errorf("family = %s, want %s", got, errorfamily.Rejection)
+	}
+
+	if got := errorfamily.Code(result); got != "usage.threshold" {
+		t.Errorf("code = %q, want %q", got, "usage.threshold")
+	}
+}
