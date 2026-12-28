@@ -33,6 +33,7 @@ import (
 
 	"github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/syntax"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 const (
@@ -187,23 +188,37 @@ func (fc *FileCache) Set(contentHash string, nodes []*syntax.Node) error {
 
 	err := os.MkdirAll(filesDir, cacheDirPerms)
 	if err != nil {
-		return errors.NewIOError(
-			filesDir,
-			"failed to create cache directory for "+contentHash,
+		return errors.Annotatef(
 			err,
+			errorfamily.Infrastructure,
+			"cache.mkdir",
+			"failed to create cache directory for %s",
+			contentHash,
 		)
 	}
 
 	data, err := fc.serialize(nodes)
 	if err != nil {
-		return fmt.Errorf("serialize nodes for hash %s: %w", contentHash, err)
+		return errors.Annotatef(
+			err,
+			errorfamily.Orchestration,
+			"cache.serialize",
+			"serialize nodes for hash %s",
+			contentHash,
+		)
 	}
 
 	cachePath := fc.cachePath(contentHash)
 
 	err = os.WriteFile(cachePath, data, cacheFilePerms)
 	if err != nil {
-		return errors.NewIOError(cachePath, "failed to write cache file", err)
+		return errors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"cache.write",
+			"failed to write cache file %s",
+			cachePath,
+		)
 	}
 
 	// Store the canonical copy in the LRU. The caller's slice is independent.
@@ -240,10 +255,13 @@ func (fc *FileCache) Remove(contentHash string) error {
 
 	err := os.Remove(cachePath)
 	if err != nil && !os.IsNotExist(err) {
-		return errors.NewIOError(
-			cachePath,
-			"failed to remove cache entry for hash "+contentHash,
+		return errors.Annotatef(
 			err,
+			errorfamily.Infrastructure,
+			"cache.remove",
+			"failed to remove cache entry %s for hash %s",
+			cachePath,
+			contentHash,
 		)
 	}
 
@@ -261,13 +279,25 @@ func (fc *FileCache) Clear() error {
 
 	err := os.RemoveAll(filesDir)
 	if err != nil {
-		return errors.NewIOError(filesDir, "failed to clear cache", err)
+		return errors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"cache.clear",
+			"failed to clear cache directory %s",
+			filesDir,
+		)
 	}
 
 	// Recreate the files directory so subsequent Set() calls work
 	err = os.MkdirAll(filesDir, cacheDirPerms)
 	if err != nil {
-		return errors.NewIOError(filesDir, "failed to recreate cache directory", err)
+		return errors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"cache.clear",
+			"failed to recreate cache directory %s",
+			filesDir,
+		)
 	}
 
 	fc.mem.clear()
