@@ -12,7 +12,7 @@ import (
 var (
 	// ErrInvalidDetectionMethod re-exported from domain for cross-package
 	// errors.Is() compatibility.
-	ErrInvalidDetectionMethod = domain.ErrInvalidDetectionMethod
+	ErrInvalidDetectionMethod       = domain.ErrInvalidDetectionMethod
 	ErrInvalidType            error = errorfamily.NewRejection("config.invalid_value", "invalid type")
 
 	// ErrInvalidThreshold and ErrThresholdTooLarge are re-exported from domain
@@ -107,7 +107,14 @@ func marshalStringType[T ~string](val T, isValid func(T) bool, typeName string) 
 
 	data, err := json.Marshal(string(val))
 	if err != nil {
-		return nil, duplerrors.Annotatef(err, errorfamily.Orchestration, "json.marshal", "failed to marshal %s (val=%v)", typeName, val)
+		return nil, duplerrors.Annotatef(
+			err,
+			errorfamily.Orchestration,
+			"json.marshal",
+			"failed to marshal %s (val=%v)",
+			typeName,
+			val,
+		)
 	}
 
 	return data, nil
