@@ -57,12 +57,12 @@ provider bug the lane soak found, the records, the pushes and the CI reads up to
   `website/pnpm-lock.yaml`. They were read (diff statistics and the changed lines) and not touched. No gate was run
   on them, and this report does not describe the tree that contains them.
 
-The first version of this report, the index row and an intermediate state of the harvested rows are committed on
-`fork` (`979be34b`, `6f576acc`, `e9ccdc8a`, 08:05). That commit still holds the six new rows in the middle of the
-list, so its row numbers below row 36 are six off. The final state (the eight rows at the end of the list, the two
-corrected citations and this addendum) is in the working tree, waiting for the commit daemon: its journal shows a
-full batch queue for this repository at 08:01, 11:43 and 11:44, and at 11:46 a tree that changed while its gate ran.
-Nothing of 2026-12-28 is pushed.
+The first version of this report, the index row and an intermediate state of the harvested rows were committed at
+08:05 (`979be34b`, `6f576acc`, `e9ccdc8a`); that commit held the six new rows in the middle of the list. The daemon
+caught up at 11:51, after its queue freed: `86957e5d` holds the task list's final state (the eight rows as 197 to
+204), `8f935dee` this report with its addendum, and `ae98e327`, `4ef4e144` and `6f36613b` the other actor's five
+files. The last edit of this paragraph follows in the daemon's next commit. Nothing of 2026-12-28 is pushed: the
+local branch is 8 commits ahead of `origin/fork` at the time of writing, 9 with that commit.
 
 ## What was forgotten, what could be better, what can still improve
 
@@ -279,7 +279,7 @@ Ranked by impact first. "Row" is the row of `TODO_LIST.md` that holds the item; 
     Effort: S. Owner. Row 13.
 50. `cmd/run_suppression.go` carve-out. Impact: low. Effort: M. Category: cleanup. Row 82.
 
-Harvest: the items marked "new row" were added to the end of `TODO_LIST.md` on 2026-12-28, so that no existing row number moves. That is eight rows: the six marked above, the unpushed consumer bump and the three consumer repositories' red workflows. The last two existed only as side notes in the struck sweep row 31, which is open work in a closed row. Every other item already has its row.
+Harvest: the items marked "new row" were added to the end of `TODO_LIST.md` on 2026-12-28, as rows 197 to 204, so that no existing row number moves. That is eight rows: the six marked above, the unpushed consumer bump and the three consumer repositories' red workflows. The last two existed only as side notes in the struck sweep row 31, which is open work in a closed row. Every other item already has its row.
 
 ## g) Questions only the owner can answer
 
