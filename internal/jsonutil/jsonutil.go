@@ -20,7 +20,8 @@ package jsonutil
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
+
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // MarshalIndent marshals v with the given prefix and indent, without HTML
@@ -38,7 +39,7 @@ func MarshalIndent(v any, prefix, indent string) ([]byte, error) {
 	}
 
 	if err := enc.Encode(v); err != nil {
-		return nil, fmt.Errorf("encode json: %w", err)
+		return nil, errorfamily.New(errorfamily.Orchestration, "json.marshal", "encode json").WithCause(err)
 	}
 
 	return bytes.TrimSuffix(buf.Bytes(), []byte("\n")), nil
