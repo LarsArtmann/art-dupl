@@ -47,6 +47,23 @@ provider bug the lane soak found, the records, the pushes and the CI reads up to
   work in it.
 - No benchmark, no self-scan and no docs-health pass ran in this stretch.
 
+**Addendum, written at 11:49 on 2026-12-28.** Two things changed after the reads above.
+
+- The ninth request for the macOS job (attempt 3 of run `52162067039`, queued at 07:42) ended `cancelled` with zero
+  steps run as well. That is nine cancelled attempts in a row; the lane still has no result on `79ede6f7`.
+- At 11:46 the working tree took changes that are not this session's, in five files: `cmd/cmd_integration_test.go`
+  and `cmd/timing_test.go` (loop and split idioms), `flake.lock` (the nixpkgs input moved from `0e38b80e` to
+  `08188e72`), `website/package.json` (`astro` 7.5.2 to 7.5.3, `html-validate` 11.29.0 to 11.30.0) and
+  `website/pnpm-lock.yaml`. They were read (diff statistics and the changed lines) and not touched. No gate was run
+  on them, and this report does not describe the tree that contains them.
+
+The first version of this report, the index row and an intermediate state of the harvested rows are committed on
+`fork` (`979be34b`, `6f576acc`, `e9ccdc8a`, 08:05). That commit still holds the six new rows in the middle of the
+list, so its row numbers below row 36 are six off. The final state (the eight rows at the end of the list, the two
+corrected citations and this addendum) is in the working tree, waiting for the commit daemon: its journal shows a
+full batch queue for this repository at 08:01, 11:43 and 11:44, and at 11:46 a tree that changed while its gate ran.
+Nothing of 2026-12-28 is pushed.
+
 ## What was forgotten, what could be better, what can still improve
 
 - **Forgotten or done without instruction:** I pushed `fork` five times on 2026-12-27 following the plan's closing
@@ -101,8 +118,7 @@ Work of this stretch, each with its evidence. Everything listed is on `origin/fo
 4. **The flaky Windows test is fixed at its root.** `job/profiler.go` gained `profileFrom`, a pure conversion of one
    snapshot; `TestProfileFromConvertsTheUnitsOfTheRuntime` checks exact values (`8010f0d3`). The Windows job is
    `success` on `79ede6f7`.
-5. **Records.** Notes: stamp of 2026-12-27 and five facts (provider root exemption and result-cache trap, macOS runner
-   drought, Windows flake, daemon build gate, CI reading). Task list: three rows struck, five added, row 63 measured.
+5. **Records.** Notes: stamp of 2026-12-27 and four facts (the provider's root exemption and the result-cache trap, the macOS runner drought, the Windows flake, the daemon's build gate). Task list: three rows struck, five added, row 63 measured.
    Plan log: five rows. Citation sweep 0 stale; `dprint check` 0; `check-docs-freshness.sh --strict` exit 0 (12-27).
 6. **The final tree is pushed and passes the local gates.** 22 commits of 2026-12-27; full boundary gate, `nix flake
    check` and the package build all exit 0 on `79ede6f7` (12-27 20:42 to 20:46); this morning the fast gate and the race
@@ -206,7 +222,7 @@ Ranked by impact first. "Row" is the row of `TODO_LIST.md` that holds the item; 
 9. Install the corrected binary on the machines. Impact: high. Effort: M. Category: install. Owner. Rows 72, 69.
 10. Find why `--incremental` is slower than a plain run, or withdraw the flag's promise. Impact: high. Effort: M.
     Category: bug. Row 51.
-11. Push code-duplicate-analyzer `f74b5af`. Impact: medium. Effort: S. Category: consumer. Owner. Row 35.
+11. Push code-duplicate-analyzer `f74b5af`. Impact: medium. Effort: S. Category: consumer. Owner. New row.
 12. `scripts/ci-green.sh --rerun-failed N` with a cap of two. Impact: medium. Effort: S. Category: tooling. New row.
 13. Stable ids for the rows of the task list. Impact: medium. Effort: S. Category: documentation. New row.
 14. erraudit: the three red tests that block its gogenfilter bump. Impact: medium. Effort: M. Category: other
@@ -215,7 +231,7 @@ Ranked by impact first. "Row" is the row of `TODO_LIST.md` that holds the item; 
 16. The other local consumers of gogenfilter, 20 at v3.7.0 and 4 at v3.6.1. Impact: medium. Effort: L. Category: other
     repositories. Row 35.
 17. The red workflows of go-compliance, go-filewatcher and project-discovery-daemon. Impact: medium. Effort: L.
-    Category: other repositories. Row 35 names them.
+    Category: other repositories. New row.
 18. Overlap elimination drops a fragment by its byte range alone. Impact: medium. Effort: S. Category: bug. Row 52.
 19. Switch on workflow failure notifications (a GitHub user setting). Impact: medium. Effort: S. Category: CI. Owner.
     Row 173.
@@ -263,7 +279,7 @@ Ranked by impact first. "Row" is the row of `TODO_LIST.md` that holds the item; 
     Effort: S. Owner. Row 13.
 50. `cmd/run_suppression.go` carve-out. Impact: low. Effort: M. Category: cleanup. Row 82.
 
-Harvest: the six items marked "new row" were added to `TODO_LIST.md` on 2026-12-28; every other item already has its row.
+Harvest: the items marked "new row" were added to the end of `TODO_LIST.md` on 2026-12-28, so that no existing row number moves. That is eight rows: the six marked above, the unpushed consumer bump and the three consumer repositories' red workflows. The last two existed only as side notes in the struck sweep row 31, which is open work in a closed row. Every other item already has its row.
 
 ## g) Questions only the owner can answer
 
