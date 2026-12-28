@@ -27,20 +27,22 @@ package enum
 
 import (
 	"encoding/json"
-	"fmt"
 	"strings"
+
+	errors "github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // MarshalJSON marshals a string-based enum value to a JSON string.
 // Returns the provided error if the value is invalid.
 func MarshalJSON[T ~string](val T, isValid func(T) bool, invalidErr error) ([]byte, error) {
 	if !isValid(val) {
-		return nil, fmt.Errorf("%w: %q", invalidErr, val)
+		return nil, errors.Detailf(invalidErr, "%q", val)
 	}
 
 	data, err := json.Marshal(string(val))
 	if err != nil {
-		return nil, fmt.Errorf("failed to marshal enum value: %w", err)
+		return nil, errors.Annotate(err, errorfamily.Orchestration, "json.marshal", "failed to marshal enum value")
 	}
 
 	return data, nil
@@ -59,7 +61,7 @@ func UnmarshalJSON[T ~string](
 	if err != nil {
 		var zero T
 
-		return zero, fmt.Errorf("%w: %q", invalidErr, strings.TrimSpace(string(data)))
+		return zero, errors.Detailf(invalidErr, "%q", strings.TrimSpace(string(data)))
 	}
 
 	return validate(T(str), str, isValid, invalidErr)
@@ -110,5 +112,5 @@ func validate[T ~string](val T, displayValue string, isValid func(T) bool, inval
 
 	var zero T
 
-	return zero, fmt.Errorf("%w: %q", invalidErr, displayValue)
+	return zero, errors.Detailf(invalidErr, "%q", displayValue)
 }
