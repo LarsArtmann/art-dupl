@@ -1,9 +1,10 @@
 package config
 
 import (
-	"errors"
-	"fmt"
 	"strings"
+
+	"github.com/LarsArtmann/art-dupl/errors"
+	"github.com/larsartmann/go-error-family"
 )
 
 // FileType represents a file type filter for analysis.
@@ -76,7 +77,7 @@ func (ft FileType) Matches(path string) bool {
 }
 
 // ErrInvalidFileType is returned when a file type value is invalid.
-var ErrInvalidFileType = errors.New("invalid file type")
+var ErrInvalidFileType error = errorfamily.NewRejection("usage.file_type", "invalid file type")
 
 // ParseFileType parses a string into a FileType, validating the value.
 // Returns FileTypeAll and an error if the value is invalid.
@@ -87,7 +88,7 @@ func ParseFileType(s string) (FileType, error) {
 
 	ft := FileType(s)
 	if !ft.IsValid() {
-		return FileTypeAll, fmt.Errorf("%w: %q (valid: go, templ)", ErrInvalidFileType, s)
+		return FileTypeAll, errors.Detailf(ErrInvalidFileType, "%q (valid: go, templ)", s)
 	}
 
 	return ft, nil
