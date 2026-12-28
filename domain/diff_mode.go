@@ -1,13 +1,13 @@
 package domain
 
 import (
-	"errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 
 	"github.com/LarsArtmann/art-dupl/pkg/enum"
 )
 
 // ErrInvalidDiffMode is returned when a diff mode value is not recognized.
-var ErrInvalidDiffMode = errors.New("invalid diff mode")
+var ErrInvalidDiffMode error = errorfamily.NewRejection("usage.diff_mode", "invalid diff mode")
 
 // DiffMode controls diff visualization in HTML output.
 //

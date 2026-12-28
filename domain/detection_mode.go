@@ -1,13 +1,13 @@
 package domain
 
 import (
-	"errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 
 	"github.com/LarsArtmann/art-dupl/pkg/enum"
 )
 
 // ErrInvalidDetectionMode is returned when a detection mode is not recognized.
-var ErrInvalidDetectionMode = errors.New("invalid detection mode")
+var ErrInvalidDetectionMode error = errorfamily.NewRejection("usage.detection_mode", "invalid detection mode")
 
 // DetectionMode controls how identifier names participate in clone matching.
 // This is the canonical definition: config and syntax/golang reference this

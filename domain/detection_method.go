@@ -1,13 +1,13 @@
 package domain
 
 import (
-	"errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 
 	"github.com/LarsArtmann/art-dupl/pkg/enum"
 )
 
 // ErrInvalidDetectionMethod is returned when a detection method is not recognized.
-var ErrInvalidDetectionMethod = errors.New("invalid detection method")
+var ErrInvalidDetectionMethod error = errorfamily.NewRejection("usage.detection_method", "invalid detection method")
 
 // DetectionMethod represents the algorithm used for duplicate detection.
 // This is the canonical definition — config, sdk, and detection packages
