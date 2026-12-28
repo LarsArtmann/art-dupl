@@ -1,9 +1,9 @@
 package domain
 
 import (
-	"fmt"
-
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/pkg/enum"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // CloneCategory represents the category of code that was duplicated.
@@ -398,13 +398,13 @@ func (g ProcessedCloneGroup) Validate() error {
 	for i, c := range g.Clones {
 		err := c.Validate()
 		if err != nil {
-			return fmt.Errorf("clone %d: %w", i, err)
+			return errors.Annotatef(err, errorfamily.Rejection, "clone.invalid", "clone %d", i)
 		}
 	}
 
 	expected := g.TotalTokenCount()
 	if g.TokenCount != expected {
-		return fmt.Errorf("%w: has %d, expected %d", ErrTokenCountMismatch, g.TokenCount, expected)
+		return errors.Detailf(ErrTokenCountMismatch, "has %d, expected %d", g.TokenCount, expected)
 	}
 
 	return nil
