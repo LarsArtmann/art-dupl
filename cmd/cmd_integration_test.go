@@ -553,7 +553,7 @@ func TestRunAllModes_OutputIsDeterministic(t *testing.T) {
 
 	first := make(map[string]string, 8)
 
-	for run := 0; run < runs; run++ {
+	for run := range runs {
 		outputDir := filepath.Join(t.TempDir(), "reports")
 
 		cmd := NewRootCommand()

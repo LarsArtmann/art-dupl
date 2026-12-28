@@ -75,7 +75,7 @@ func TestTimingFlagPrintsStageReport(t *testing.T) {
 // timingReportValue returns the text that follows a row label in the timing
 // report, or "" when the report has no such row.
 func timingReportValue(report, label string) string {
-	for _, line := range strings.Split(report, "\n") {
+	for line := range strings.SplitSeq(report, "\n") {
 		if value, found := strings.CutPrefix(strings.TrimSpace(line), label); found {
 			return strings.TrimSpace(value)
 		}
@@ -399,7 +399,7 @@ func TestTimingListsEveryTypeLoadModule(t *testing.T) {
 	}
 
 	moduleRows := 0
-	for _, line := range strings.Split(out, "\n") {
+	for line := range strings.SplitSeq(out, "\n") {
 		if strings.Contains(line, "files typed") && !strings.Contains(line, "🔍") {
 			moduleRows++
 		}
@@ -411,7 +411,7 @@ func TestTimingListsEveryTypeLoadModule(t *testing.T) {
 
 	// The same load also prints one progress tick per finished module.
 	ticks := 0
-	for _, line := range strings.Split(out, "\n") {
+	for line := range strings.SplitSeq(out, "\n") {
 		if strings.HasPrefix(line, "🔍") && strings.Contains(line, "files typed") {
 			ticks++
 		}
