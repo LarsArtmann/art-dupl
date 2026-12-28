@@ -77,6 +77,7 @@ func DetailCause(sentinel error, cause error, detail string) error {
 	}
 
 	message := found.Message()
+
 	if detail != "" {
 		message = message + ": " + detail
 	}
