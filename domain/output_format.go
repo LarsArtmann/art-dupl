@@ -3,8 +3,8 @@ package domain
 import (
 	"strings"
 
-	"github.com/LarsArtmann/art-dupl/pkg/enum"
 	errors "github.com/LarsArtmann/art-dupl/errors"
+	"github.com/LarsArtmann/art-dupl/pkg/enum"
 	errorfamily "github.com/larsartmann/go-error-family"
 )
 
