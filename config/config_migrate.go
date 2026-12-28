@@ -2,7 +2,9 @@ package config
 
 import (
 	"encoding/json"
-	"fmt"
+
+	"github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // UnmarshalJSON implements custom JSON decoding with backward-compatibility
@@ -17,14 +19,14 @@ func (c *Config) UnmarshalJSON(data []byte) error {
 	a := alias(*c) // preserve pre-set defaults from DefaultConfig()
 
 	if err := json.Unmarshal(data, &a); err != nil {
-		return fmt.Errorf("unmarshal config: %w", err)
+		return errors.Annotate(err, errorfamily.Rejection, "config.parse", "unmarshal config")
 	}
 
 	*c = Config(a)
 
 	var raw map[string]json.RawMessage
 	if err := json.Unmarshal(data, &raw); err != nil {
-		return fmt.Errorf("unmarshal config for migration scan: %w", err)
+		return errors.Annotate(err, errorfamily.Rejection, "config.parse", "unmarshal config for migration scan")
 	}
 
 	if _, hasNew := raw["detectionMode"]; hasNew {

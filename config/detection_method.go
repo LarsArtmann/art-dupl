@@ -1,10 +1,10 @@
 package config
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/LarsArtmann/art-dupl/domain"
+	"github.com/LarsArtmann/art-dupl/errors"
 )
 
 // DetectionMethod is an alias for domain.DetectionMethod to prevent drift
@@ -39,12 +39,7 @@ func ParseDetectionMethods(methodsStr string) ([]DetectionMethod, error) {
 
 		dm := DetectionMethod(method)
 		if !dm.IsValid() {
-			return nil, fmt.Errorf(
-				"%w: %s (input: %q)",
-				domain.ErrInvalidDetectionMethod,
-				method,
-				methodsStr,
-			)
+			return nil, errors.Detailf(domain.ErrInvalidDetectionMethod, "%s (input: %q)", method, methodsStr)
 		}
 
 		result = append(result, dm)
@@ -69,7 +64,7 @@ func ParseDetectionMethods(methodsStr string) ([]DetectionMethod, error) {
 func ValidateDetectionMethods(methods []DetectionMethod) error {
 	for _, method := range methods {
 		if !method.IsValid() {
-			return fmt.Errorf("%w: %s", domain.ErrInvalidDetectionMethod, method)
+			return errors.Detailf(domain.ErrInvalidDetectionMethod, "%s", method)
 		}
 	}
 
