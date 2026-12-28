@@ -2,11 +2,10 @@ package config
 
 import (
 	"encoding/json"
-	"errors"
-	"fmt"
 
 	"github.com/LarsArtmann/art-dupl/domain"
 	duplerrors "github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // Static errors for config validation.
@@ -14,7 +13,7 @@ var (
 	// ErrInvalidDetectionMethod re-exported from domain for cross-package
 	// errors.Is() compatibility.
 	ErrInvalidDetectionMethod = domain.ErrInvalidDetectionMethod
-	ErrInvalidType            = errors.New("invalid type")
+	ErrInvalidType            error = errorfamily.NewRejection("config.invalid_value", "invalid type")
 
 	// ErrInvalidThreshold and ErrThresholdTooLarge are re-exported from domain
 	// so that errors.Is() works across config, SDK, and domain boundaries.
@@ -51,29 +50,20 @@ func unmarshalStringType[T ~string](
 
 	err := json.Unmarshal(data, &str)
 	if err != nil {
-		return defaultVal, duplerrors.Wrapf(
+		return defaultVal, duplerrors.Annotatef(
 			err,
-			duplerrors.ValidationError,
-			"unmarshaling %s from data %q (defaultValue=%s): %s",
+			errorfamily.Rejection,
+			"config.parse",
+			"unmarshaling %s from data %q (defaultValue=%s)",
 			typeName,
 			string(data),
 			defaultVal,
-			err,
 		)
 	}
 
 	typed := T(str)
 	if !isValid(typed) {
-		return defaultVal, duplerrors.Wrapf(
-			ErrInvalidType,
-			duplerrors.ValidationError,
-			"%s %s (value=%q, defaultVal=%v): %s",
-			ErrInvalidType,
-			typeName,
-			str,
-			defaultVal,
-			str,
-		)
+		return defaultVal, duplerrors.Detailf(ErrInvalidType, "%s (value=%q, defaultVal=%v)", typeName, str, defaultVal)
 	}
 
 	return typed, nil
@@ -89,15 +79,14 @@ func unmarshalStringTypeToPointer[T ~string](
 ) error {
 	val, err := unmarshalStringType(data, isValid, defaultVal, typeName)
 	if err != nil {
-		return duplerrors.NewValidationError(
-			fmt.Sprintf(
-				"unmarshal to %s failed (target=%v, defaultVal=%v): %s",
-				typeName,
-				target,
-				defaultVal,
-				err,
-			),
+		return duplerrors.Annotatef(
 			err,
+			errorfamily.Rejection,
+			"config.parse",
+			"unmarshal to %s failed (target=%v, defaultVal=%v)",
+			typeName,
+			target,
+			defaultVal,
 		)
 	}
 
@@ -113,12 +102,12 @@ func unmarshalStringTypeToPointer[T ~string](
 // themselves (as FileType.MarshalJSON does for FileTypeAll).
 func marshalStringType[T ~string](val T, isValid func(T) bool, typeName string) ([]byte, error) {
 	if !isValid(val) {
-		return nil, fmt.Errorf("%w: %q is not a valid %s", ErrInvalidType, val, typeName)
+		return nil, duplerrors.Detailf(ErrInvalidType, "%q is not a valid %s", val, typeName)
 	}
 
 	data, err := json.Marshal(string(val))
 	if err != nil {
-		return nil, fmt.Errorf("failed to marshal %s (val=%v): %w", typeName, val, err)
+		return nil, duplerrors.Annotatef(err, errorfamily.Orchestration, "json.marshal", "failed to marshal %s (val=%v)", typeName, val)
 	}
 
 	return data, nil
