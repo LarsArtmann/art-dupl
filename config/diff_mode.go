@@ -1,9 +1,8 @@
 package config
 
 import (
-	"fmt"
-
 	"github.com/LarsArtmann/art-dupl/domain"
+	"github.com/LarsArtmann/art-dupl/errors"
 )
 
 type DiffMode = domain.DiffMode
@@ -31,6 +30,6 @@ func ParseDiffMode(s string) (DiffMode, error) {
 	case "false", "disabled", "":
 		return DiffModeDisabled, nil
 	default:
-		return DiffModeDisabled, fmt.Errorf("%w: %s", ErrInvalidDiffMode, s)
+		return DiffModeDisabled, errors.Detailf(ErrInvalidDiffMode, "%s", s)
 	}
 }
