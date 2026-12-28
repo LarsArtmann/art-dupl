@@ -38,7 +38,6 @@ package baseline
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -46,7 +45,9 @@ import (
 	"sort"
 	"time"
 
+	"github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/internal/jsonutil"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // DefaultBaselinePath is the conventional location for the baseline file.
@@ -58,7 +59,10 @@ const baselineVersion = "1.0"
 // ErrUnsupportedBaselineVersion is returned by Load when the on-disk baseline
 // uses a file-format version this binary cannot interpret. CI must fail loudly
 // rather than silently treating an incompatible file as an empty baseline.
-var ErrUnsupportedBaselineVersion = errors.New("unsupported baseline version")
+var ErrUnsupportedBaselineVersion error = errorfamily.NewRejection(
+	"baseline.unsupported_version",
+	"unsupported baseline version",
+)
 
 // baselineFilePerm is the file mode for written baseline files.
 const baselineFilePerm = 0o600
@@ -195,18 +199,18 @@ func (bf *File) Len() int { return len(bf.Entries) }
 func Load(path string) (*File, error) {
 	data, err := os.ReadFile(path) // #nosec G304 -- path is user-provided, validated by caller
 	if err != nil {
-		return nil, fmt.Errorf("read baseline %s: %w", path, err)
+		return nil, errors.Annotatef(err, errorfamily.Infrastructure, "baseline.read", "read baseline %s", path)
 	}
 
 	var loaded File
 
 	err = json.Unmarshal(data, &loaded)
 	if err != nil {
-		return nil, fmt.Errorf("parse baseline %s: %w", path, err)
+		return nil, errors.Annotatef(err, errorfamily.Corruption, "baseline.parse", "parse baseline %s", path)
 	}
 
 	if loaded.Version != baselineVersion {
-		return nil, fmt.Errorf("load baseline %s: %w: %q", path, ErrUnsupportedBaselineVersion, loaded.Version)
+		return nil, errors.Detailf(ErrUnsupportedBaselineVersion, "load baseline %s: version %q", path, loaded.Version)
 	}
 
 	loaded.ensureIndex()
@@ -228,14 +232,14 @@ func (bf *File) Save(path string) error {
 
 	data, err := jsonutil.MarshalIndent(bf, "", "  ")
 	if err != nil {
-		return fmt.Errorf("marshal baseline: %w", err)
+		return errors.Annotate(err, errorfamily.Orchestration, "baseline.marshal", "marshal baseline")
 	}
 
 	data = append(data, '\n')
 
 	tmp, err := os.CreateTemp(filepath.Dir(path), ".art-dupl-baseline-*.tmp")
 	if err != nil {
-		return fmt.Errorf("create temp baseline file: %w", err)
+		return errors.Annotate(err, errorfamily.Infrastructure, "baseline.write", "create temp baseline file")
 	}
 
 	tmpName := tmp.Name()
@@ -247,28 +251,28 @@ func (bf *File) Save(path string) error {
 
 		removeTemp()
 
-		return fmt.Errorf("write baseline %s: %w", path, err)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "baseline.write", "write baseline %s", path)
 	}
 
 	err = tmp.Close()
 	if err != nil {
 		removeTemp()
 
-		return fmt.Errorf("close baseline %s: %w", path, err)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "baseline.write", "close baseline %s", path)
 	}
 
 	err = os.Chmod(tmpName, baselineFilePerm)
 	if err != nil {
 		removeTemp()
 
-		return fmt.Errorf("chmod baseline %s: %w", path, err)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "baseline.write", "chmod baseline %s", path)
 	}
 
 	err = os.Rename(tmpName, path)
 	if err != nil {
 		removeTemp()
 
-		return fmt.Errorf("write baseline %s: %w", path, err)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "baseline.write", "write baseline %s", path)
 	}
 
 	return nil
