@@ -11,38 +11,26 @@ import (
 	"fmt"
 
 	"github.com/LarsArtmann/art-dupl/internal/jsonutil"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // Pre-defined error formats for static error wrapping.
 var (
-	ErrUnsupportedValueType = errors.New("unsupported value type")
-	ErrUnsupportedType      = errors.New("unsupported type")
-	ErrInvalidUTF8          = errors.New("invalid UTF-8 encoding")
+	ErrUnsupportedType error = errorfamily.NewCorruption("json.unsupported_type", "unsupported type")
 )
-
-// MarshalError is a specialized error for JSON marshaling failures.
-type MarshalError struct {
-	Operation string
-	Context   string
-	Cause     error
-}
-
-func (e *MarshalError) Error() string {
-	return fmt.Sprintf("JSON %s error for %s: %v", e.Operation, e.Context, e.Cause)
-}
-
-func (e *MarshalError) Unwrap() error {
-	return e.Cause
-}
 
 // HandleMarshalingError provides unified JSON marshaling error handling.
 // It inspects the concrete encoding/json error types (not their message
-// strings, which are unstable) so callers can match the typed sentinels
+// strings, which are unstable) so callers can match ErrUnsupportedType
 // via errors.Is.
 //
-// v1 reports marshal-time type incompatibilities as UnsupportedTypeError or
-// UnsupportedValueError, and decode-time value/type mismatches as
-// UnmarshalTypeError; all three map to ErrUnsupportedType.
+// Marshal-time type incompatibilities (UnsupportedTypeError or
+// UnsupportedValueError) and decode-time value/type mismatches
+// (UnmarshalTypeError) become Corruption errors with code
+// json.unsupported_type, carrying the original error as their cause. Any
+// other unmarshal failure becomes a Corruption error with code
+// json.unmarshal; any other operation yields an Orchestration error with
+// code json.marshal. The detail message is "<operation> <context>".
 func HandleMarshalingError(operation, context string, err error) error {
 	if err == nil {
 		return nil
@@ -50,22 +38,16 @@ func HandleMarshalingError(operation, context string, err error) error {
 
 	_, isUnmarshalTypeErr := errors.AsType[*json.UnmarshalTypeError](err)
 	_, isUnsupportedTypeErr := errors.AsType[*json.UnsupportedTypeError](err)
-
 	_, isUnsupportedValueErr := errors.AsType[*json.UnsupportedValueError](err)
 	if isUnmarshalTypeErr || isUnsupportedTypeErr || isUnsupportedValueErr {
-		return newMarshalError(operation, context, err, ErrUnsupportedType)
+		return DetailCause(ErrUnsupportedType, err, operation+" "+context)
 	}
 
-	return &MarshalError{Operation: operation, Context: context, Cause: err}
-}
-
-// newMarshalError creates a new MarshalError with a wrapped static error.
-func newMarshalError(operation, context string, err, staticErr error) *MarshalError {
-	return &MarshalError{
-		Operation: operation,
-		Context:   context,
-		Cause:     fmt.Errorf("%w: %w", staticErr, err),
+	if operation == "unmarshal" {
+		return Annotate(err, errorfamily.Corruption, "json.unmarshal", operation+" "+context)
 	}
+
+	return Annotate(err, errorfamily.Orchestration, "json.marshal", operation+" "+context)
 }
 
 // marshalJSON marshals v and wraps any error via HandleMarshalingError.
@@ -84,10 +66,10 @@ func SafeMarshal(v any, context string) ([]byte, error) {
 }
 
 // SafeMarshalNilSafe provides safe marshaling with nil check.
-// Returns a validation error if the input is nil.
+// Returns a Rejection error with code json.nil_value if the input is nil.
 func SafeMarshalNilSafe(v any, nilErrorMessage string) ([]byte, error) {
 	if v == nil {
-		return nil, NewValidationError(nilErrorMessage, nil)
+		return nil, errorfamily.NewRejection("json.nil_value", nilErrorMessage)
 	}
 
 	return marshalJSON(v, nilErrorMessage, "marshal")
@@ -97,18 +79,17 @@ func SafeMarshalNilSafe(v any, nilErrorMessage string) ([]byte, error) {
 func SafeMarshalIndent(v any, prefix, indent, context string) ([]byte, error) {
 	data, err := jsonutil.MarshalIndent(v, prefix, indent)
 	if err != nil {
-		return nil, fmt.Errorf("marshal indent (prefix: %q, context: %s): %w",
-			prefix, context, HandleMarshalingError("marshal indent", context, err))
+		return nil, HandleMarshalingError("marshal indent", fmt.Sprintf("%s (prefix: %q)", context, prefix), err)
 	}
 
 	return data, nil
 }
 
 // SafeMarshalIndentNilSafe provides safe indented marshaling with nil check.
-// Returns a validation error if the input is nil.
+// Returns a Rejection error with code json.nil_value if the input is nil.
 func SafeMarshalIndentNilSafe(v any, prefix, indent, nilErrorMessage string) ([]byte, error) {
 	if v == nil {
-		return nil, NewValidationError(nilErrorMessage, nil)
+		return nil, errorfamily.NewRejection("json.nil_value", nilErrorMessage)
 	}
 
 	data, err := jsonutil.MarshalIndent(v, prefix, indent)
