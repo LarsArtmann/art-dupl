@@ -1,15 +1,15 @@
 package domain
 
 import (
-	"errors"
-	"fmt"
 	"strings"
 
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/pkg/enum"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // ErrInvalidSortCriteria is returned when a sort criteria value is not recognized.
-var ErrInvalidSortCriteria = errors.New("invalid sort criteria")
+var ErrInvalidSortCriteria error = errorfamily.NewRejection("usage.sort_criteria", "invalid sort criteria")
 
 // SortCriteria controls how clone groups are ordered in output.
 //
@@ -56,6 +56,5 @@ func ParseSortCriteria(value string) (SortCriteria, error) {
 		return sc, nil
 	}
 
-	return "", fmt.Errorf("%w: %q must be one of (size|occurrence|hash|total-tokens)",
-		ErrInvalidSortCriteria, value)
+	return "", errors.Detailf(ErrInvalidSortCriteria, "%q must be one of (size|occurrence|hash|total-tokens)", value)
 }
