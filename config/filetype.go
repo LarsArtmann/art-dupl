@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	"github.com/LarsArtmann/art-dupl/errors"
-	"github.com/larsartmann/go-error-family"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // FileType represents a file type filter for analysis.
