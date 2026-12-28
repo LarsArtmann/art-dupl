@@ -1,9 +1,8 @@
 package artdupl
 
 import (
-	errorfamily "github.com/larsartmann/go-error-family"
-
 	"github.com/LarsArtmann/art-dupl/domain"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // SDK-specific sentinel errors for simple error comparison via errors.Is().
@@ -24,7 +23,10 @@ var (
 	ErrThresholdTooLarge = domain.ErrThresholdTooLarge
 
 	// ErrNoDetectionMethods is returned when no detection methods are specified.
-	ErrNoDetectionMethods error = errorfamily.NewRejection("usage.detection_methods", "at least one detection method must be specified")
+	ErrNoDetectionMethods error = errorfamily.NewRejection(
+		"usage.detection_methods",
+		"at least one detection method must be specified",
+	)
 
 	// ErrInvalidMaxFileSize is returned when max file size is invalid.
 	ErrInvalidMaxFileSize error = errorfamily.NewRejection("usage.max_file_size", "max file size must be >= 0")
