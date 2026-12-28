@@ -4,7 +4,9 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/LarsArtmann/art-dupl/domain"
 	"github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // Validate validates the configuration invariants in one place.
@@ -47,17 +49,17 @@ func ValidateConfig(cfg *Config) error {
 
 func validateThreshold(threshold int) error {
 	if threshold < 1 {
-		return fmt.Errorf(
-			"%w: %d (use --threshold/-t with a value of 1 or higher; default is 5)",
+		return errors.Detailf(
 			ErrInvalidThreshold,
+			"%d (use --threshold/-t with a value of 1 or higher; default is 5)",
 			threshold,
 		)
 	}
 
 	if threshold > 1000 {
-		return fmt.Errorf(
-			"%w: %d (use a value between 1 and 1000; use --min-lines for line-based filtering instead)",
+		return errors.Detailf(
 			ErrThresholdTooLarge,
+			"%d (use a value between 1 and 1000; use --min-lines for line-based filtering instead)",
 			threshold,
 		)
 	}
@@ -67,11 +69,11 @@ func validateThreshold(threshold int) error {
 
 func validateMaxChildrenSerial(maxChildren int) error {
 	if maxChildren < 1000 {
-		return errors.NewValidationError("maxChildrenSerial should be at least 1000", nil)
+		return errorfamily.NewRejection("usage.max_children", "maxChildrenSerial should be at least 1000")
 	}
 
 	if maxChildren > 100000 {
-		return errors.NewValidationError("maxChildrenSerial seems too large (max 100000)", nil)
+		return errorfamily.NewRejection("usage.max_children", "maxChildrenSerial seems too large (max 100000)")
 	}
 
 	return nil
@@ -91,9 +93,11 @@ func validateDiffMode(mode DiffMode) error {
 
 func validateTestThreshold(testThreshold int) error {
 	if testThreshold < 0 {
-		return errors.NewValidationError(
-			fmt.Sprintf("test threshold must be non-negative: %d", testThreshold),
-			nil,
+		return errorfamily.Newf(
+			errorfamily.Rejection,
+			"usage.test_threshold",
+			"test threshold must be non-negative: %d",
+			testThreshold,
 		)
 	}
 
@@ -102,18 +106,16 @@ func validateTestThreshold(testThreshold int) error {
 
 func validateDetectionMethods(methods []DetectionMethod) error {
 	if len(methods) == 0 {
-		return errors.NewValidationError("at least one detection method must be specified", nil)
+		return errorfamily.NewRejection("usage.detection_methods", "at least one detection method must be specified")
 	}
 
 	for _, method := range methods {
 		if !method.IsValid() {
-			return errors.NewValidationError(
-				fmt.Sprintf(
-					"invalid detection method: %s (valid: %s)",
-					method,
-					strings.Join(detectionMethodStrings(AllDetectionMethods()), ", "),
-				),
-				nil,
+			return errors.Detailf(
+				domain.ErrInvalidDetectionMethod,
+				"%s (valid: %s)",
+				method,
+				strings.Join(detectionMethodStrings(AllDetectionMethods()), ", "),
 			)
 		}
 	}
@@ -123,9 +125,9 @@ func validateDetectionMethods(methods []DetectionMethod) error {
 
 func validateCacheFlags(cacheDir string, clearCache, incremental bool) error {
 	if (cacheDir != "" || clearCache) && !incremental {
-		return errors.NewValidationError(
+		return errorfamily.NewRejection(
+			"usage.incremental",
 			"--cache-dir and --clear-cache require --incremental mode",
-			nil,
 		)
 	}
 
@@ -134,9 +136,11 @@ func validateCacheFlags(cacheDir string, clearCache, incremental bool) error {
 
 func validateOnly(only FileType) error {
 	if !only.IsValid() {
-		return errors.NewValidationError(
-			fmt.Sprintf("invalid --only value: %q (valid: go, templ)", only),
-			nil,
+		return errorfamily.Newf(
+			errorfamily.Rejection,
+			"usage.only",
+			"invalid --only value: %q (valid: go, templ)",
+			only,
 		)
 	}
 
@@ -144,8 +148,8 @@ func validateOnly(only FileType) error {
 }
 
 // validateEnumValue checks an enum-typed value via IsValid and returns a
-// uniform ValidationError on failure. Used for OutputFormat, SortCriteria,
-// DiffMode, and any future single-value enum validators.
+// coded rejection error (usage.invalid_value) on failure. Used for
+// OutputFormat, SortCriteria, DiffMode, and any future single-value enum validators.
 func validateEnumValue[T interface {
 	IsValid() bool
 	fmt.Stringer
@@ -154,17 +158,24 @@ func validateEnumValue[T interface {
 		return nil
 	}
 
-	return errors.NewValidationError(
-		fmt.Sprintf("invalid %s: %s (valid: %s)", label, value, validValues),
-		nil,
+	return errorfamily.Newf(
+		errorfamily.Rejection,
+		"usage.invalid_value",
+		"invalid %s: %s (valid: %s)",
+		label,
+		value,
+		validValues,
 	)
 }
 
 func validateNonNegative(name string, value int) error {
 	if value < 0 {
-		return errors.NewValidationError(
-			fmt.Sprintf("%s must be non-negative: %d", name, value),
-			nil,
+		return errorfamily.Newf(
+			errorfamily.Rejection,
+			"usage.invalid_value",
+			"%s must be non-negative: %d",
+			name,
+			value,
 		)
 	}
 
