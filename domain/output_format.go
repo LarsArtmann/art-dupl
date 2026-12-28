@@ -1,15 +1,15 @@
 package domain
 
 import (
-	"errors"
-	"fmt"
 	"strings"
 
 	"github.com/LarsArtmann/art-dupl/pkg/enum"
+	errors "github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // ErrInvalidOutputFormat is returned when an output format value is not recognized.
-var ErrInvalidOutputFormat = errors.New("invalid output format")
+var ErrInvalidOutputFormat error = errorfamily.NewRejection("usage.output_format", "invalid output format")
 
 // OutputFormat controls the presentation format of clone detection results.
 //
@@ -64,6 +64,6 @@ func ParseOutputFormat(value string) (OutputFormat, error) {
 		return of, nil
 	}
 
-	return "", fmt.Errorf("%w: %q must be one of (text|html|json|csv|plumbing|simple-json|sarif|lsp)",
-		ErrInvalidOutputFormat, value)
+	return "", errors.Detailf(ErrInvalidOutputFormat,
+		"%q must be one of (text|html|json|csv|plumbing|simple-json|sarif|lsp)", value)
 }

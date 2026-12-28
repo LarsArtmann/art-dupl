@@ -1,9 +1,8 @@
 package domain
 
 import (
-	errorfamily "github.com/larsartmann/go-error-family"
-
 	"github.com/LarsArtmann/art-dupl/pkg/enum"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // ErrInvalidDetectionMode is returned when a detection mode is not recognized.

@@ -1,9 +1,8 @@
 package domain
 
 import (
-	errorfamily "github.com/larsartmann/go-error-family"
-
 	"github.com/LarsArtmann/art-dupl/pkg/enum"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // ErrInvalidDiffMode is returned when a diff mode value is not recognized.
