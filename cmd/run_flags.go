@@ -29,7 +29,13 @@ func wrapAnalysisError(err error, paths []string) error {
 func setDetectionMethods(appConfig *config.Config, detectionMethods string) error {
 	parsedMethods, err := config.ParseDetectionMethods(detectionMethods)
 	if err != nil {
-		return errors.Annotatef(err, errorfamily.Rejection, "usage.detection_methods", "invalid detection methods %q", detectionMethods)
+		return errors.Annotatef(
+			err,
+			errorfamily.Rejection,
+			"usage.detection_methods",
+			"invalid detection methods %q",
+			detectionMethods,
+		)
 	}
 
 	appConfig.DetectionMethods = parsedMethods
@@ -95,7 +101,13 @@ func runCmd(cmd *cobra.Command, args []string) error {
 
 	err = config.ValidateConfig(mergedConfig)
 	if err != nil {
-		return errors.Annotatef(err, errorfamily.Rejection, "usage.config", "configuration validation failed (paths: %v)", mergedConfig.Paths)
+		return errors.Annotatef(
+			err,
+			errorfamily.Rejection,
+			"usage.config",
+			"configuration validation failed (paths: %v)",
+			mergedConfig.Paths,
+		)
 	}
 
 	ctx := cmd.Context()
@@ -266,7 +278,14 @@ func runStandardAnalysis(
 	timing.recordPrintPhase(ctx, printStart)
 
 	if err != nil {
-		return errors.Annotatef(err, errorfamily.Infrastructure, "report.print", "failed to print duplicates (sortBy: %s, threshold: %d)", sortBy, mergedConfig.Threshold)
+		return errors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"report.print",
+			"failed to print duplicates (sortBy: %s, threshold: %d)",
+			sortBy,
+			mergedConfig.Threshold,
+		)
 	}
 
 	// Human-readable channels only: machine formats (JSON, SARIF, plumbing,
@@ -347,13 +366,25 @@ func resolveHTMLOutput(
 
 	if dir := filepath.Dir(target); dir != "" && dir != "." {
 		if err := os.MkdirAll(dir, 0o750); err != nil {
-			return nil, nil, errors.Annotatef(err, errorfamily.Infrastructure, "report.output_dir", "creating HTML output directory %s", dir)
+			return nil, nil, errors.Annotatef(
+				err,
+				errorfamily.Infrastructure,
+				"report.output_dir",
+				"creating HTML output directory %s",
+				dir,
+			)
 		}
 	}
 
 	f, err := os.Create(target)
 	if err != nil {
-		return nil, nil, errors.Annotatef(err, errorfamily.Infrastructure, "report.html", "creating HTML output file %s", target)
+		return nil, nil, errors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"report.html",
+			"creating HTML output file %s",
+			target,
+		)
 	}
 
 	if auto {
