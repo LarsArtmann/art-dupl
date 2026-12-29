@@ -27,7 +27,12 @@ func runDiffReport(
 	stderr io.Writer,
 ) error {
 	if !baseline.Exists(baselinePath) {
-		return errorfamily.Newf(errorfamily.Rejection, "usage.baseline_path", "baseline file %s not found; run `art-dupl baseline` first", baselinePath)
+		return errorfamily.Newf(
+			errorfamily.Rejection,
+			"usage.baseline_path",
+			"baseline file %s not found; run `art-dupl baseline` first",
+			baselinePath,
+		)
 	}
 
 	bf, err := baseline.Load(baselinePath)
@@ -108,7 +113,13 @@ func collectCurrentGroups(
 			printer.WithDisabledPatterns(suppression.DisabledPatterns),
 		)
 		if err != nil {
-			return nil, errors.Annotatef(err, errorfamily.Orchestration, "clone.process", "processing clones for group %s", k)
+			return nil, errors.Annotatef(
+				err,
+				errorfamily.Orchestration,
+				"clone.process",
+				"processing clones for group %s",
+				k,
+			)
 		}
 
 		if shouldSuppressGroup(group, suppression) && !suppression.ShowSuppressed {
