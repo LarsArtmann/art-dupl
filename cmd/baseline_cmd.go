@@ -6,16 +6,23 @@ import (
 
 	"github.com/LarsArtmann/art-dupl/baseline"
 	"github.com/LarsArtmann/art-dupl/config"
-	duplerrors "github.com/LarsArtmann/art-dupl/errors"
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/internal/accept"
 	"github.com/LarsArtmann/art-dupl/internal/utils"
 	"github.com/LarsArtmann/art-dupl/job"
 	"github.com/LarsArtmann/art-dupl/printer"
 	"github.com/LarsArtmann/art-dupl/syntax"
+	errorfamily "github.com/larsartmann/go-error-family"
 	"github.com/spf13/cobra"
 )
 
 const baselinePathFlag = "baseline-path"
+
+// ErrClonesFound is the sentinel for the `check` gate verdict: new clone
+// groups were found relative to the baseline. It carries the Conflict family,
+// which maps to exit 1 at the CLI boundary (exit 2 stays reserved for a
+// wrong invocation).
+var ErrClonesFound error = errorfamily.NewConflict("check.clones_found", "new clone groups found")
 
 // NewBaselineCommand creates the `baseline` subcommand that snapshots the
 // currently-detected clones into a baseline file for later CI comparison.
@@ -121,14 +128,14 @@ func runBaseline(c *cobra.Command, arguments []string) error {
 		mergedConfig.DetectionMode.IsSemantic(),
 		recordingSuppression)
 	if err != nil {
-		return duplerrors.Wrap(err, duplerrors.AnalysisError, "recording baseline")
+		return errors.Annotate(err, errorfamily.Orchestration, "analysis.failed", "recording baseline")
 	}
 
 	path, _ := c.Flags().GetString(baselinePathFlag)
 
 	err = bf.Save(path)
 	if err != nil {
-		return duplerrors.Wrap(err, duplerrors.IOError, "saving baseline to "+path)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "baseline.write", "saving baseline to %s", path)
 	}
 
 	fmt.Fprintf(c.ErrOrStderr(),
@@ -148,8 +155,8 @@ func runCheck(c *cobra.Command, arguments []string) error {
 
 	path, _ := c.Flags().GetString(baselinePathFlag)
 	if !baseline.Exists(path) {
-		return duplerrors.NewValidationError(
-			fmt.Sprintf("baseline file %s not found; run `art-dupl baseline` first", path), nil,
+		return errorfamily.Newf(errorfamily.Rejection, "usage.baseline_path",
+			"baseline file %s not found; run `art-dupl baseline` first", path,
 		)
 	}
 
@@ -159,7 +166,12 @@ func runCheck(c *cobra.Command, arguments []string) error {
 
 	// The sidecar would overwrite the very baseline this check reads.
 	if target := jsonOutTarget(c); target != "" {
-		err := rejectSameDestination(target, "the baseline this check compares against", path, "give --json-out its own file")
+		err := rejectSameDestination(
+			target,
+			"the baseline this check compares against",
+			path,
+			"give --json-out its own file",
+		)
 		if err != nil {
 			return err
 		}
@@ -167,7 +179,7 @@ func runCheck(c *cobra.Command, arguments []string) error {
 
 	bf, err := baseline.Load(path)
 	if err != nil {
-		return duplerrors.Wrap(err, duplerrors.IOError, "loading baseline "+path)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "baseline.read", "loading baseline %s", path)
 	}
 
 	mergedConfig, err := BuildConfigFromFlags(c, arguments)
@@ -231,12 +243,10 @@ func runCheck(c *cobra.Command, arguments []string) error {
 				"Run `art-dupl baseline` to update.\n",
 			newCloneCount, bf.Len())
 
-		// The gate verdict is not a configuration error: return a typed
-		// ClonesFoundError so CI sees exit 1 (as `check --help` documents),
-		// not exit 2 ("your flags were wrong").
-		return duplerrors.NewClonesFoundError(
-			fmt.Sprintf("%d new clone group(s) introduced", newCloneCount),
-		)
+		// The gate verdict is not a configuration error: return the
+		// Conflict-family sentinel ErrClonesFound so CI sees exit 1 (as
+		// `check --help` documents), not exit 2 ("your flags were wrong").
+		return errors.Detailf(ErrClonesFound, "%d new clone group(s) introduced", newCloneCount)
 	}
 
 	fmt.Fprintf(c.ErrOrStderr(), "\n\u2705 No new clones detected (baseline: %d groups).\n", bf.Len())
@@ -264,13 +274,13 @@ func printCheckReport(
 
 	err := printHeader(filter, config.SortByHash, cfg.Threshold)
 	if err != nil {
-		return 0, duplerrors.Wrap(err, duplerrors.AnalysisError, "check header")
+		return 0, errors.Annotate(err, errorfamily.Infrastructure, "report.check", "check header")
 	}
 
 	err = printCloneGroups(filter, os.ReadFile, groups, keys, config.SortByHash,
 		cfg.DetectionMode.IsSemantic(), buildSuppressionConfig(cfg))
 	if err != nil {
-		return 0, duplerrors.Wrap(err, duplerrors.AnalysisError, "check output")
+		return 0, errors.Annotate(err, errorfamily.Infrastructure, "report.check", "check output")
 	}
 
 	// Report the baseline-vs-new split (issue #12): the raw group count
@@ -287,12 +297,12 @@ func printCheckReport(
 	err = handleJSONOutput(p, config.OutputFormatJSON, cfg.Threshold, config.SortByHash,
 		detectionMethodsToString(cfg.DetectionMethods))
 	if err != nil {
-		return 0, duplerrors.Wrap(err, duplerrors.AnalysisError, "check JSON output")
+		return 0, errors.Annotate(err, errorfamily.Infrastructure, "report.check", "check JSON output")
 	}
 
 	err = filter.PrintFooter()
 	if err != nil {
-		return 0, duplerrors.Wrap(err, duplerrors.IOError, "check footer")
+		return 0, errors.Annotate(err, errorfamily.Infrastructure, "report.check", "check footer")
 	}
 
 	return filter.newCloneCount, nil
