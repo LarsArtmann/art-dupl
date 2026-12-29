@@ -33,7 +33,12 @@ func validatePaths(paths []string, filesFromStdin bool) error {
 	}
 
 	if len(invalid) == len(paths) {
-		return errorfamily.Newf(errorfamily.Rejection, "usage.paths", "none of the specified paths exist: %s", strings.Join(invalid, ", "))
+		return errorfamily.Newf(
+			errorfamily.Rejection,
+			"usage.paths",
+			"none of the specified paths exist: %s",
+			strings.Join(invalid, ", "),
+		)
 	}
 
 	return nil
@@ -89,7 +94,12 @@ func setupFilter(stderr io.Writer, cfg *config.Config) (*gogenfilter.Filter, err
 		if len(filterOptions) > 0 {
 			filterConfig, err := gogenfilter.WithFilterOptions(filterOptions...)
 			if err != nil {
-				return nil, errors.Annotate(err, errorfamily.Orchestration, "analysis.filter", "failed to create filter options")
+				return nil, errors.Annotate(
+					err,
+					errorfamily.Orchestration,
+					"analysis.filter",
+					"failed to create filter options",
+				)
 			}
 
 			configs = append(configs, filterConfig)
