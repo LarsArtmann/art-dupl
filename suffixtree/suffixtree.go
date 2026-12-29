@@ -22,6 +22,7 @@ import (
 	"slices"
 
 	"github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 const infinity = math.MaxInt32
@@ -126,7 +127,12 @@ func (t *STree) Update(data ...Token) error {
 
 		s, start, err := t.canonize(t.s, t.start, t.end)
 		if err != nil {
-			return fmt.Errorf("suffixtree canonize failed during Update: %w", err)
+			return errors.Annotate(
+				err,
+				errorfamily.Orchestration,
+				"internal.canonize",
+				"suffixtree canonize failed during Update",
+			)
 		}
 
 		t.s, t.start = s, start
@@ -229,9 +235,12 @@ func (t *STree) canonize(s *state, start, end Pos) (*state, Pos, error) {
 		if start <= end {
 			tr = s.findTran(t.data, t.data[start])
 			if tr == nil {
-				return nil, 0, errors.NewInternalError(
-					fmt.Sprintf("no transition for token '%d' at position %d",
-						t.data[start], start), nil,
+				return nil, 0, errorfamily.Newf(
+					errorfamily.Orchestration,
+					"internal.transition",
+					"no transition for token '%d' at position %d",
+					t.data[start],
+					start,
 				)
 			}
 		}
@@ -245,8 +254,12 @@ func (t *STree) canonize(s *state, start, end Pos) (*state, Pos, error) {
 	}
 
 	if s == nil {
-		return nil, 0, errors.NewInternalError(
-			fmt.Sprintf("no suffix link resolution found: start=%d, end=%d", start, end), nil,
+		return nil, 0, errorfamily.Newf(
+			errorfamily.Orchestration,
+			"internal.suffix_link",
+			"no suffix link resolution found: start=%d, end=%d",
+			start,
+			end,
 		)
 	}
 
