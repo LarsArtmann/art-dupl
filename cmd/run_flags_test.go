@@ -10,9 +10,8 @@ import (
 	"testing"
 
 	"github.com/LarsArtmann/art-dupl/config"
-	"github.com/spf13/cobra"
-
 	errorfamily "github.com/larsartmann/go-error-family"
+	"github.com/spf13/cobra"
 )
 
 func TestPrintBuildingStatus_QuietSuppresses(t *testing.T) {
