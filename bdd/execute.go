@@ -1,10 +1,10 @@
 package bdd
 
 import (
-	"fmt"
-
 	"github.com/LarsArtmann/art-dupl/cmd"
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/internal/testutil"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // executeInProcess runs art-dupl in-process via Cobra commands.
@@ -27,7 +27,7 @@ func executeInProcess(args ...string) (*testutil.CommandResult, error) {
 	}
 
 	if err != nil {
-		return result, fmt.Errorf("art-dupl %v: %w", args, err)
+		return result, errors.Annotatef(err, errorfamily.Infrastructure, "testutil.run_command", "art-dupl %v", args)
 	}
 
 	return result, nil
