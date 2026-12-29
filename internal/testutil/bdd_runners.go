@@ -2,24 +2,27 @@ package testutil
 
 import (
 	"encoding/json/v2"
-	"errors"
 	"fmt"
 	"io"
 	"os"
 	"strings"
+
+	errors "github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // errExecutorNil is returned when BDDTestSetup.Executor is nil.
-var errExecutorNil = errors.New(
-	"BDDTestSetup.Executor is nil — must be set before running commands",
+var errExecutorNil error = errorfamily.NewOrchestration(
+	"testutil.executor_nil",
+	"BDDTestSetup.Executor is nil: set it before running commands",
 )
 
 // errNoStdinPaths is returned when stdin content has no file paths.
-var errNoStdinPaths = errors.New("no file paths provided in stdin content")
+var errNoStdinPaths error = errorfamily.NewRejection("testutil.no_stdin_paths", "no file paths provided in stdin content")
 
 // commandError wraps a command error with output context.
 func commandError(msg string, err error, output []byte) error {
-	return fmt.Errorf("%s: %w\nOutput: %s", msg, err, string(output))
+	return errors.Annotatef(err, errorfamily.Orchestration, "testutil.command", "%s\nOutput: %s", msg, string(output))
 }
 
 // helper marks the calling function as a test helper when a *testing.T is bound.
@@ -120,7 +123,7 @@ func (s *BDDTestSetup) RunArtDuplWithStdin(
 
 	r, w, err := os.Pipe()
 	if err != nil {
-		return nil, fmt.Errorf("create stdin pipe: %w", err)
+		return nil, errors.Annotate(err, errorfamily.Infrastructure, "testutil.stdin_pipe", "create stdin pipe")
 	}
 
 	go func() {
