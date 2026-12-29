@@ -1,19 +1,18 @@
 package printer
 
 import (
-	"errors"
-	"fmt"
-
 	"github.com/LarsArtmann/art-dupl/domain"
 	duplerrors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/pkg/position"
 	"github.com/LarsArtmann/art-dupl/printer/actionability"
 	"github.com/LarsArtmann/art-dupl/syntax"
 	"github.com/LarsArtmann/art-dupl/syntax/golang"
+	
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // ErrZeroLengthDuplicate indicates a duplicate group with no nodes was encountered.
-var ErrZeroLengthDuplicate = errors.New("zero length duplicate found")
+var ErrZeroLengthDuplicate error = domain.ErrZeroLengthClone
 
 type (
 	CloneCategory       = domain.CloneCategory
@@ -141,7 +140,7 @@ func ProcessClones(fread ReadFile, dups [][]*syntax.Node, opts ...ProcessOption)
 	for i, dup := range dups {
 		cnt := len(dup)
 		if cnt == 0 {
-			return nil, fmt.Errorf("%w at index %d", ErrZeroLengthDuplicate, i)
+			return nil, duplerrors.Detailf(ErrZeroLengthDuplicate, "at index %d", i)
 		}
 
 		nstart := dup[0]
@@ -149,12 +148,7 @@ func ProcessClones(fread ReadFile, dups [][]*syntax.Node, opts ...ProcessOption)
 
 		fileInfo, err := ProcessNodeRange(fread, nstart, nend)
 		if err != nil {
-			return nil, fmt.Errorf(
-				"failed to process node range for file %s (index %d): %w",
-				nstart.Filename,
-				i,
-				err,
-			)
+			return nil, duplerrors.Annotatef(err, errorfamily.Orchestration, "clone.process", "failed to process node range for file %s (index %d)", nstart.Filename, i)
 		}
 
 		fragment := extractContent(fileInfo, nstart, nend)
@@ -395,8 +389,8 @@ func NodesToGroup(
 ) (domain.ProcessedCloneGroup, error) {
 	clones, err := ProcessClones(fread, dups, opts...)
 	if err != nil {
-		return domain.ProcessedCloneGroup{}, duplerrors.Wrapf(
-			err, duplerrors.AnalysisError, "process clones for hash %s", hash,
+		return domain.ProcessedCloneGroup{}, duplerrors.Annotatef(
+			err, errorfamily.Orchestration, "clone.process", "process clones for hash %s", hash,
 		)
 	}
 
