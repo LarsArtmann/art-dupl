@@ -5,9 +5,9 @@ import (
 	"io"
 	"strings"
 
-	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/baseline"
 	"github.com/LarsArtmann/art-dupl/domain"
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	errorfamily "github.com/larsartmann/go-error-family"
 )
 
