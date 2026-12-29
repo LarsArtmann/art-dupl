@@ -3,11 +3,11 @@ package cache
 import (
 	"bytes"
 	"encoding/gob"
-	"fmt"
 	"path/filepath"
 
 	"github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/syntax"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 const (
@@ -62,7 +62,7 @@ func (fc *FileCache) serialize(nodes []*syntax.Node) ([]byte, error) {
 
 	err := enc.Encode(wrapper)
 	if err != nil {
-		return nil, fmt.Errorf("failed to serialize %d nodes: %w", len(nodes), err)
+		return nil, errors.Annotatef(err, errorfamily.Orchestration, "cache.serialize", "failed to serialize %d nodes", len(nodes))
 	}
 
 	return buf.Bytes(), nil
@@ -77,19 +77,12 @@ func (fc *FileCache) deserialize(data []byte) ([]*syntax.Node, error) {
 
 	err := dec.Decode(&wrapper)
 	if err != nil {
-		return nil, fmt.Errorf(
-			"failed to deserialize nodes (dataSize=%d bytes): %w",
-			len(data),
-			err,
-		)
+		return nil, errors.Annotatef(err, errorfamily.Corruption, "cache.deserialize", "failed to deserialize nodes (dataSize=%d bytes)", len(data))
 	}
 
 	// Check version compatibility
 	if wrapper.Version != CacheVersion {
-		return nil, errors.NewValidationError(
-			fmt.Sprintf("cache version mismatch: got %d, want %d", wrapper.Version, CacheVersion),
-			nil,
-		)
+		return nil, errorfamily.Newf(errorfamily.Corruption, "cache.version_mismatch", "cache version mismatch: got %d, want %d", wrapper.Version, CacheVersion)
 	}
 
 	return wrapper.Nodes, nil
