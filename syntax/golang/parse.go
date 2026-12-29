@@ -1,13 +1,14 @@
 package golang
 
 import (
-	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
 	"go/types"
 
+	"github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/syntax"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // Parse the given file and return uniform syntax tree using default configuration.
@@ -34,7 +35,7 @@ func ParseWithLineCount(filename string) (*syntax.Node, int, error) {
 func ParseWithLineCountConfig(filename string, cfg ParseConfig) (*syntax.Node, int, error) {
 	err := cfg.Validate()
 	if err != nil {
-		return nil, 0, fmt.Errorf("parse %s: %w", filename, err)
+		return nil, 0, errors.Annotatef(err, errorfamily.Rejection, "parse.go", "parse %s", filename)
 	}
 
 	if cfg.Preloaded != nil {
@@ -45,7 +46,7 @@ func ParseWithLineCountConfig(filename string, cfg ParseConfig) (*syntax.Node, i
 
 	file, err := parser.ParseFile(fset, filename, nil, 0)
 	if err != nil {
-		return nil, 0, fmt.Errorf("failed to parse %s: %w", filename, err)
+		return nil, 0, errors.Annotatef(err, errorfamily.Rejection, "parse.go", "failed to parse %s", filename)
 	}
 
 	t := &transformer{
@@ -80,7 +81,7 @@ func parsePreloaded(filename string, cfg ParseConfig) (*syntax.Node, int, error)
 		record:        pre.Record,
 	}
 	if pre.File == nil || pre.Fset == nil {
-		return nil, 0, fmt.Errorf("%w: %s", ErrIncompletePreloadedAST, filename)
+		return nil, 0, errors.Detailf(ErrIncompletePreloadedAST, "%s", filename)
 	}
 
 	// The loader never hands out a PreloadedAST whose file has no token.File
@@ -90,7 +91,7 @@ func parsePreloaded(filename string, cfg ParseConfig) (*syntax.Node, int, error)
 	// crashed the whole run on any packageless source.
 	tokFile := pre.Fset.File(pre.File.Pos())
 	if tokFile == nil {
-		return nil, 0, fmt.Errorf("%w, so it cannot be transformed: %s", ErrPreloadedFileWithoutPosition, filename)
+		return nil, 0, errors.Detailf(ErrPreloadedFileWithoutPosition, "%s, so it cannot be transformed", filename)
 	}
 
 	lineCount := tokFile.LineCount()
@@ -109,7 +110,7 @@ func parseCached(filename string, cfg ParseConfig) (*syntax.Node, int, error) {
 
 	file, err := parser.ParseFile(fset, filename, nil, 0)
 	if err != nil {
-		return nil, 0, fmt.Errorf("failed to parse %s: %w", filename, err)
+		return nil, 0, errors.Annotatef(err, errorfamily.Rejection, "parse.go", "failed to parse %s", filename)
 	}
 
 	t := &transformer{
