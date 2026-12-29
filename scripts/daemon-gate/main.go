@@ -52,9 +52,15 @@ const (
 // Infrastructure failures (fail-open) and verdict failures (fail-closed) are
 // distinct static errors so callers and logs can tell them apart.
 var (
-	errNoToolchain  = errorfamily.NewInfrastructure("daemon_gate.no_toolchain", "no Go toolchain found")
-	errPinnedGoBad  = errorfamily.NewInfrastructure("daemon_gate.pinned_go_bad", "pinned Go binary is not an executable file")
-	errCheckTimeout = errorfamily.NewTransient("daemon_gate.check_timeout", "gate check exceeded its time budget and was killed")
+	errNoToolchain = errorfamily.NewInfrastructure("daemon_gate.no_toolchain", "no Go toolchain found")
+	errPinnedGoBad = errorfamily.NewInfrastructure(
+		"daemon_gate.pinned_go_bad",
+		"pinned Go binary is not an executable file",
+	)
+	errCheckTimeout = errorfamily.NewTransient(
+		"daemon_gate.check_timeout",
+		"gate check exceeded its time budget and was killed",
+	)
 )
 
 // detail returns sentinel with its message extended by the formatted detail;
@@ -189,7 +195,8 @@ func runCheck(goBin string, check check, stdout, stderr io.Writer) error {
 			)
 		}
 
-		return errorfamily.Newf(errorfamily.Orchestration, "daemon_gate.failed", "go %s failed (exit)", args).WithCause(err)
+		return errorfamily.Newf(errorfamily.Orchestration, "daemon_gate.failed", "go %s failed (exit)", args).
+			WithCause(err)
 	}
 
 	return nil
