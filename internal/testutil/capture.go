@@ -53,7 +53,12 @@ func CaptureStdoutStderr(fn func() error) (stdout, stderr []byte, err error) {
 
 	stdoutR, stdoutW, pipeErr := os.Pipe()
 	if pipeErr != nil {
-		return nil, nil, duplerrors.Annotatef(pipeErr, errorfamily.Infrastructure, "testutil.capture_pipe", "create capture pipe for stdout")
+		return nil, nil, duplerrors.Annotatef(
+			pipeErr,
+			errorfamily.Infrastructure,
+			"testutil.capture_pipe",
+			"create capture pipe for stdout",
+		)
 	}
 
 	stderrR, stderrW, pipeErr := os.Pipe()
@@ -61,7 +66,12 @@ func CaptureStdoutStderr(fn func() error) (stdout, stderr []byte, err error) {
 		_ = stdoutR.Close()
 		_ = stdoutW.Close()
 
-		return nil, nil, duplerrors.Annotatef(pipeErr, errorfamily.Infrastructure, "testutil.capture_pipe", "create capture pipe for stderr")
+		return nil, nil, duplerrors.Annotatef(
+			pipeErr,
+			errorfamily.Infrastructure,
+			"testutil.capture_pipe",
+			"create capture pipe for stderr",
+		)
 	}
 
 	os.Stdout = stdoutW
@@ -102,7 +112,12 @@ func joinCaptureError(fnErr, stdoutErr, stderrErr error) error {
 		return fnErr
 	}
 
-	return duplerrors.Annotatef(errorfamily.Compose(fnErr, stdoutErr, stderrErr), errorfamily.Orchestration, "testutil.capture_copy", "copy captured output")
+	return duplerrors.Annotatef(
+		errorfamily.Compose(fnErr, stdoutErr, stderrErr),
+		errorfamily.Orchestration,
+		"testutil.capture_copy",
+		"copy captured output",
+	)
 }
 
 // CaptureCombinedOutput is like CaptureStdoutStderr but returns stdout and
