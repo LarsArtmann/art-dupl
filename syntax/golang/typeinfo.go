@@ -3,7 +3,6 @@ package golang
 import (
 	"context"
 	"errors"
-	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/scanner"
@@ -17,6 +16,8 @@ import (
 	"strings"
 	"time"
 
+	duplerrors "github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 	"golang.org/x/sync/errgroup"
 	"golang.org/x/tools/go/packages"
 )
@@ -356,7 +357,13 @@ func loadModulesSideBySide(
 	}
 
 	if err := group.Wait(); err != nil {
-		return nil, fmt.Errorf("loading the type information of %d modules: %w", len(moduleDirs), err)
+		return nil, duplerrors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"type_load.modules",
+			"loading the type information of %d modules",
+			len(moduleDirs),
+		)
 	}
 
 	for i, moduleDir := range moduleDirs {
@@ -524,7 +531,7 @@ func loadModuleTypeAware(
 
 	pkgs, err := packages.Load(cfg, patterns...)
 	if err != nil {
-		return fmt.Errorf("go/packages.Load failed: %w", err)
+		return duplerrors.Annotate(err, errorfamily.Infrastructure, "type_load.packages", "go/packages.Load failed")
 	}
 
 	for _, pkg := range pkgs {
