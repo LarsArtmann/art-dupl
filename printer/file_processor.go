@@ -1,12 +1,11 @@
 package printer
 
 import (
-	"fmt"
-
 	"github.com/LarsArtmann/art-dupl/domain"
 	"github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/pkg/position"
 	"github.com/LarsArtmann/art-dupl/syntax"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // FileInfo represents processed file information.
@@ -20,17 +19,18 @@ type FileInfo struct {
 // ProcessFileContent unified file processing for all printers.
 func ProcessFileContent(fread ReadFile, node *syntax.Node) (*FileInfo, error) {
 	if node == nil {
-		return nil, errors.NewInternalError(fmt.Sprintf("nil node provided (fread=%v)", fread), nil)
+		return nil, errorfamily.New(errorfamily.Orchestration, "internal.nil_node", "nil node provided")
 	}
 
 	// Read file content
 	file, err := fread(node.Filename)
 	if err != nil {
-		return nil, fmt.Errorf(
-			"read file failed (fread=%v, filename=%s): %w",
-			fread,
-			node.Filename,
+		return nil, errors.Annotatef(
 			err,
+			errorfamily.Infrastructure,
+			"report.read",
+			"read file failed (filename=%s)",
+			node.Filename,
 		)
 	}
 
@@ -49,25 +49,24 @@ func ProcessFileContent(fread ReadFile, node *syntax.Node) (*FileInfo, error) {
 // ProcessNodeRange processes a range of nodes (start to end).
 func ProcessNodeRange(fread ReadFile, startNode, endNode *syntax.Node) (*FileInfo, error) {
 	if startNode == nil || endNode == nil {
-		return nil, errors.NewInternalError(
-			fmt.Sprintf(
-				"nil node provided (fread=%v, startNode=%v, endNode=%v)",
-				fread,
-				startNode != nil,
-				endNode != nil,
-			),
-			nil,
+		return nil, errorfamily.Newf(
+			errorfamily.Orchestration,
+			"internal.nil_node",
+			"nil node provided (startNode=%t, endNode=%t)",
+			startNode != nil,
+			endNode != nil,
 		)
 	}
 
 	// Use start node for filename, but combine positions
 	file, err := fread(startNode.Filename)
 	if err != nil {
-		return nil, fmt.Errorf(
-			"read file failed (fread=%v, filename=%s): %w",
-			fread,
-			startNode.Filename,
+		return nil, errors.Annotatef(
 			err,
+			errorfamily.Infrastructure,
+			"report.read",
+			"read file failed (filename=%s)",
+			startNode.Filename,
 		)
 	}
 
