@@ -1,10 +1,10 @@
 // Command daemon-gate is the auto-commit daemon's pre-commit gate: a single
-// static Go binary (no interpreter — the daemon service PATH has no bash) that
+// static Go binary (no interpreter: the daemon service PATH has no bash) that
 // refuses to let a broken tree enter git history.
 //
 // Semantics (Q1 decision doc: docs/status/2026-10-11_*daemon-gate-q1*):
 //   - fail-OPEN on infrastructure errors (no Go toolchain, no GOCACHE): the
-//     gate must never brick the daemon — a hook that fails for non-verdict
+//     gate must never brick the daemon: a hook that fails for non-verdict
 //     reasons is the exact retry-forever class that got hooks disabled
 //     (PMA ce0f638). Infrastructure failures print an actionable stderr
 //     message and exit 0.
