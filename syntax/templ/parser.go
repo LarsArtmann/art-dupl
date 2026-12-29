@@ -1,13 +1,14 @@
 package templ
 
 import (
-	"fmt"
 	"os"
 	"strings"
 
+		errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/syntax"
 	"github.com/LarsArtmann/art-dupl/syntax/golang"
 	templparser "github.com/a-h/templ/parser/v2"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // Parse parses the given templ file and returns the unified syntax tree.
@@ -28,7 +29,7 @@ func ParseWithLineCountWithMode(filepath string, mode golang.DetectionMode) (*sy
 		filepath,
 	) // #nosec G304 -- filepath comes from controlled file system walk
 	if err != nil {
-		return nil, 0, fmt.Errorf("read templ file %s: %w", filepath, err)
+		return nil, 0, errors.Annotatef(err, errorfamily.Infrastructure, "parse.templ_read", "read templ file %s", filepath)
 	}
 
 	return ParseBytesWithMode(filepath, content, mode)
@@ -48,7 +49,7 @@ func ParseBytesWithMode(filename string, content []byte, mode golang.DetectionMo
 	// Parse using the official templ parser
 	tf, err := templparser.ParseString(string(content))
 	if err != nil {
-		return nil, 0, fmt.Errorf("parse templ content from %s: %w", filename, err)
+		return nil, 0, errors.Annotatef(err, errorfamily.Rejection, "parse.templ", "parse templ content from %s", filename)
 	}
 
 	// Transform to unified syntax tree
