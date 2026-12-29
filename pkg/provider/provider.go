@@ -157,6 +157,45 @@ func (cloneDetector) DetectV2(ctx context.Context) (gofinding.DetectResult, erro
 	return gofinding.DetectResult{Findings: findings, FilesScanned: scanned}, nil
 }
 
+// providerRunOptions holds the options this provider reads from the run context.
+type providerRunOptions struct {
+	threshold      int
+	emitSuppressed bool
+}
+
+// runOptionsFromContext reads the provider's declared options from ctx.
+//
+// Fleet-semantics option reads (toolsdk v1.16.0 typed accessors): unset
+// yields the declared default, a present value of the wrong Go kind is a
+// loud ErrOptionKindMismatch error — only reachable by callers that
+// bypassed Spec.ValidateOptions (the D1 declaration-only contract is
+// unchanged: validation never inspects consumer values).
+func runOptionsFromContext(ctx context.Context) (providerRunOptions, error) {
+	threshold, err := toolsdk.IntFromContext(ctx, providerOptionThreshold, artdupl.DefaultThreshold)
+	if err != nil {
+		return providerRunOptions{}, duplerrors.Annotatef(
+			err,
+			errorfamily.Rejection,
+			"provider.threshold_option",
+			"read %q option",
+			providerOptionThreshold,
+		)
+	}
+
+	emitSuppressed, err := toolsdk.BoolFromContext(ctx, providerOptionEmitSuppressedAccepted, false)
+	if err != nil {
+		return providerRunOptions{}, duplerrors.Annotatef(
+			err,
+			errorfamily.Rejection,
+			"provider.option",
+			"read %q option",
+			providerOptionEmitSuppressedAccepted,
+		)
+	}
+
+	return providerRunOptions{threshold: threshold, emitSuppressed: emitSuppressed}, nil
+}
+
 // detectWithCoverage is the shared run behind Detect and DetectV2: crawl the
 // working directory, run the SDK, and return the findings plus the number of
 // files the crawl actually selected.
@@ -185,37 +224,15 @@ func (cloneDetector) detectWithCoverage(ctx context.Context) ([]gofinding.Findin
 
 	opts := providerOptions()
 
-	// Fleet-semantics option reads (toolsdk v1.16.0 typed accessors): unset
-	// yields the declared default, a present value of the wrong Go kind is a
-	// loud ErrOptionKindMismatch error — only reachable by callers that
-	// bypassed Spec.ValidateOptions (the D1 declaration-only contract is
-	// unchanged: validation never inspects consumer values).
-	threshold, err := toolsdk.IntFromContext(ctx, providerOptionThreshold, artdupl.DefaultThreshold)
+	runOpts, err := runOptionsFromContext(ctx)
 	if err != nil {
-		return nil, 0, duplerrors.Annotatef(
-			err,
-			errorfamily.Rejection,
-			"provider.threshold_option",
-			"read %q option",
-			providerOptionThreshold,
-		)
+		return nil, 0, err
 	}
 
-	opts.Threshold = threshold
-
-	emitSuppressed, err := toolsdk.BoolFromContext(ctx, providerOptionEmitSuppressedAccepted, false)
-	if err != nil {
-		return nil, 0, duplerrors.Annotatef(
-			err,
-			errorfamily.Rejection,
-			"provider.option",
-			"read %q option",
-			providerOptionEmitSuppressedAccepted,
-		)
-	}
+	opts.Threshold = runOpts.threshold
 
 	var acceptedSet *accept.AcceptedSet
-	if emitSuppressed {
+	if runOpts.emitSuppressed {
 		acceptedSet = accept.NewAcceptedSet(os.ReadFile)
 	}
 
