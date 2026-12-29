@@ -41,7 +41,13 @@ func (fp *FileProcessor) WriteFile(filename string, content []byte, perm os.File
 
 	err := os.MkdirAll(dir, 0o750)
 	if err != nil {
-		return errors.Annotatef(err, errorfamily.Infrastructure, "report.output_dir", "failed to create directory for %s", filename)
+		return errors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"report.output_dir",
+			"failed to create directory for %s",
+			filename,
+		)
 	}
 
 	// Write file
@@ -98,7 +104,14 @@ func (fp *FileProcessor) writeFiles(
 	for filename, content := range files {
 		err := writeFunc(filename, content)
 		if err != nil {
-			return errors.Annotatef(err, errorfamily.Infrastructure, "report.write", "failed to write %s file %s", fileType, filename)
+			return errors.Annotatef(
+				err,
+				errorfamily.Infrastructure,
+				"report.write",
+				"failed to write %s file %s",
+				fileType,
+				filename,
+			)
 		}
 	}
 
