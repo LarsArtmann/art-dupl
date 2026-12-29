@@ -7,9 +7,10 @@ import (
 	"strings"
 
 	"github.com/LarsArtmann/art-dupl/config"
-	duplerrors "github.com/LarsArtmann/art-dupl/errors"
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/job"
 	"github.com/LarsArtmann/gogenfilter/v3"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // validatePaths checks that at least one given path exists on the filesystem.
@@ -32,10 +33,7 @@ func validatePaths(paths []string, filesFromStdin bool) error {
 	}
 
 	if len(invalid) == len(paths) {
-		return duplerrors.NewValidationError(
-			"none of the specified paths exist: "+strings.Join(invalid, ", "),
-			nil,
-		)
+		return errorfamily.Newf(errorfamily.Rejection, "usage.paths", "none of the specified paths exist: %s", strings.Join(invalid, ", "))
 	}
 
 	return nil
@@ -91,7 +89,7 @@ func setupFilter(stderr io.Writer, cfg *config.Config) (*gogenfilter.Filter, err
 		if len(filterOptions) > 0 {
 			filterConfig, err := gogenfilter.WithFilterOptions(filterOptions...)
 			if err != nil {
-				return nil, fmt.Errorf("failed to create filter options: %w", err)
+				return nil, errors.Annotate(err, errorfamily.Orchestration, "analysis.filter", "failed to create filter options")
 			}
 
 			configs = append(configs, filterConfig)
@@ -101,7 +99,7 @@ func setupFilter(stderr io.Writer, cfg *config.Config) (*gogenfilter.Filter, err
 
 		fltr, err := gogenfilter.NewFilter(configs...)
 		if err != nil {
-			return nil, fmt.Errorf("failed to create filter: %w", err)
+			return nil, errors.Annotate(err, errorfamily.Orchestration, "analysis.filter", "failed to create filter")
 		}
 
 		return fltr, nil
@@ -109,7 +107,7 @@ func setupFilter(stderr io.Writer, cfg *config.Config) (*gogenfilter.Filter, err
 
 	fltr, err := gogenfilter.NewFilter()
 	if err != nil {
-		return nil, fmt.Errorf("failed to create filter: %w", err)
+		return nil, errors.Annotate(err, errorfamily.Orchestration, "analysis.filter", "failed to create filter")
 	}
 
 	return fltr, nil
