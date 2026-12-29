@@ -6,10 +6,12 @@ import (
 	"io"
 
 	"github.com/LarsArtmann/art-dupl/config"
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/hash"
 	"github.com/LarsArtmann/art-dupl/job"
 	"github.com/LarsArtmann/art-dupl/syntax"
 	"github.com/LarsArtmann/gogenfilter/v3"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // executeHashOnlyAnalysis runs hash-based duplicate detection without AST parsing.
@@ -64,8 +66,8 @@ func executeHashOnlyAnalysis(
 
 	files, err := collectFilesFromChannel(ctx, filesChan)
 	if err != nil {
-		return nil, job.ParseStats{}, nil, fmt.Errorf(
-			"hash-only analysis (outputFormat: %s): %w", outputFormat, err,
+		return nil, job.ParseStats{}, nil, errors.Annotatef(
+			err, errorfamily.Orchestration, "analysis.hash", "hash-only analysis (outputFormat: %s)", outputFormat,
 		)
 	}
 
@@ -88,7 +90,7 @@ func collectFilesFromChannel(ctx context.Context, filesChan <-chan string) ([]st
 	for file := range filesChan {
 		select {
 		case <-ctx.Done():
-			return nil, fmt.Errorf("context cancelled: %w", ctx.Err())
+			return nil, errors.Annotate(ctx.Err(), errorfamily.Transient, "analysis.canceled", "context cancelled")
 		default:
 			files = append(files, file)
 		}

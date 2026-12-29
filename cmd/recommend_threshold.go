@@ -6,8 +6,8 @@ import (
 	"os"
 	"path/filepath"
 
-	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/config"
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	errorfamily "github.com/larsartmann/go-error-family"
 )
 
@@ -95,7 +95,12 @@ func runRecommendThreshold(ctx context.Context, cfg *config.Config) error {
 	)
 
 	if _, err := os.Stdout.WriteString(output); err != nil {
-		return errors.Annotate(err, errorfamily.Infrastructure, "report.recommend_threshold", "write threshold recommendation")
+		return errors.Annotate(
+			err,
+			errorfamily.Infrastructure,
+			"report.recommend_threshold",
+			"write threshold recommendation",
+		)
 	}
 
 	return nil
