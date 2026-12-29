@@ -1,14 +1,15 @@
 package golang
 
 import (
-	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
 	"strings"
 	"unicode"
 
+	"github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/syntax"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // SnippetKind selects the minimal Go construct a templ-embedded fragment is
@@ -262,7 +263,7 @@ func parseSnippetExpression(
 ) ([]*syntax.Node, error) {
 	expr, err := parser.ParseExprFrom(fset, filename, []byte(src), 0)
 	if err != nil {
-		return nil, fmt.Errorf("parse templ expression %q: %w", src, err)
+		return nil, errors.Annotatef(err, errorfamily.Rejection, "parse.snippet", "parse templ expression %q", src)
 	}
 
 	t.norm.collectSnippetLocals(expr)
@@ -286,7 +287,7 @@ func parseSnippetWrapped(
 
 	file, err := parser.ParseFile(fset, filename, synthetic, 0)
 	if err != nil {
-		return nil, fmt.Errorf("parse templ %s snippet %q: %w", snippetKindName(kind), src, err)
+		return nil, errors.Annotatef(err, errorfamily.Rejection, "parse.snippet", "parse templ %s snippet %q", snippetKindName(kind), src)
 	}
 
 	targets := snippetTargets(kind, file, nil)
