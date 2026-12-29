@@ -22,7 +22,7 @@ func (s *BDDTestSetup) CreateSubdirectories(paths ...string) error {
 		err := os.MkdirAll(fullPath, 0o750)
 		if err != nil {
 			return errors.Annotatef(err, errorfamily.Infrastructure, "testutil.fixture_dir",
-			"failed to create directory %s (for paths %v)", path, paths)
+				"failed to create directory %s (for paths %v)", path, paths)
 		}
 	}
 
