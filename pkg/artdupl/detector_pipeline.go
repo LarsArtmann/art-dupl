@@ -51,33 +51,7 @@ func (d *detector) buildPipelineWithTypeData(
 	fileChan := make(chan string, 100)
 
 	// Feed files to channel in a goroutine
-	go func() {
-		defer close(fileChan)
-
-		for i, filename := range files {
-			select {
-			case <-ctx.Done():
-				return
-			default:
-			}
-
-			err := d.validateFile(filename)
-			if err != nil {
-				d.logger.Warn("Skipping file", "file", filename, "err", err)
-
-				continue
-			}
-
-			select {
-			case fileChan <- filename:
-			case <-ctx.Done():
-				return
-			}
-
-			progress := float64(i+1) / float64(len(files)) * 50
-			d.reportProgress(progress, "Processing files", filename)
-		}
-	}()
+	go d.feedFiles(ctx, files, fileChan)
 
 	syntaxChan, fileCountChan := job.Parse(ctx, fileChan, d.cfg.toDetectionMode(), d.cfg.MaxChildrenSerial, typeData)
 	tree, data, done := job.BuildTree(ctx, syntaxChan)
@@ -129,6 +103,36 @@ func (d *detector) buildPipelineWithTypeData(
 		tree:      tree,
 		fileCount: fileCount,
 	}, nil
+}
+
+// feedFiles validates each file and sends the accepted ones to fileChan. It
+// stops at the first canceled context and closes the channel when done.
+func (d *detector) feedFiles(ctx context.Context, files []string, fileChan chan<- string) {
+	defer close(fileChan)
+
+	for i, filename := range files {
+		select {
+		case <-ctx.Done():
+			return
+		default:
+		}
+
+		err := d.validateFile(filename)
+		if err != nil {
+			d.logger.Warn("Skipping file", "file", filename, "err", err)
+
+			continue
+		}
+
+		select {
+		case fileChan <- filename:
+		case <-ctx.Done():
+			return
+		}
+
+		progress := float64(i+1) / float64(len(files)) * 50
+		d.reportProgress(progress, "Processing files", filename)
+	}
 }
 
 // loadTypeAwareDataIfEnabled loads go/types information for all .go files when
