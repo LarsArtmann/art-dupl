@@ -10,6 +10,7 @@ import (
 	"github.com/LarsArtmann/art-dupl/domain"
 	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/internal/jsonutil"
+	"github.com/larsartmann/go-error-family"
 )
 
 type JSONOutput struct {
@@ -293,12 +294,14 @@ func (p *JSONPrinter) OutputJSON(
 
 	data, err := jsonutil.MarshalIndent(&output, "", "  ")
 	if err != nil {
-		return fmt.Errorf(
-			"encode JSON output (threshold: %d, sortBy: %s, detection: %s): %w",
+		return errors.Annotatef(
+			errors.HandleMarshalingError("encode", "JSON output", err),
+			errorfamily.Orchestration,
+			"json.encode",
+			"encode JSON output (threshold: %d, sortBy: %s, detection: %s)",
 			threshold,
 			sortBy.String(),
 			detectionMethod,
-			errors.HandleMarshalingError("encode", "JSON output", err),
 		)
 	}
 
