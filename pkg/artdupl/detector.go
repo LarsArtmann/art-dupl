@@ -2,12 +2,13 @@ package artdupl
 
 import (
 	"context"
-	"fmt"
 	"os"
 	"slices"
 	"time"
 
 	"github.com/LarsArtmann/art-dupl/pkg/logger"
+	errors "github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // detector implements the Detector interface using existing dupl components.
@@ -27,8 +28,7 @@ func NewDetector(opts *Options) (Detector, error) {
 	// Validate options
 	err := ValidateOptions(opts)
 	if err != nil {
-		return nil, fmt.Errorf("invalid options (threshold=%d, methods=%v): %w",
-			opts.Threshold, opts.DetectionMethods, err)
+		return nil, errors.Annotate(err, errorfamily.Rejection, "usage.options", "invalid options")
 	}
 
 	// Set default file reader if not provided
@@ -79,24 +79,17 @@ func (d *detector) FindClones(ctx context.Context, files []string) (*Result, err
 	// Process files and build analysis pipeline
 	pipeline, err := d.buildAnalysisPipeline(ctx, files)
 	if err != nil {
-		return nil, fmt.Errorf(
-			"analysis pipeline construction failed for %d files (methods=%v, threshold=%d): %w",
-			len(files),
-			d.cfg.DetectionMethods,
-			d.cfg.Threshold,
-			err,
-		)
+		return nil, errors.Annotatef(err, errorfamily.Orchestration, "analysis.pipeline",
+			"analysis pipeline construction failed for %d files (methods=%v, threshold=%d)",
+			len(files), d.cfg.DetectionMethods, d.cfg.Threshold)
 	}
 
 	// Run detection based on configured methods
 	cloneGroups, err := d.runDetection(ctx, pipeline)
 	if err != nil {
-		return nil, fmt.Errorf(
-			"detection failed (methods=%v, nodes=%d): %w",
-			d.cfg.DetectionMethods,
-			len(pipeline.data),
-			err,
-		)
+		return nil, errors.Annotatef(err, errorfamily.Orchestration, "analysis.failed",
+			"detection failed (methods=%v, nodes=%d)",
+			d.cfg.DetectionMethods, len(pipeline.data))
 	}
 
 	// Build and return result
@@ -111,13 +104,9 @@ func (d *detector) findClonesCombined(
 ) (*Result, error) {
 	cloneGroups, pipeline, err := d.runCombinedAnalysis(ctx, files)
 	if err != nil {
-		return nil, fmt.Errorf(
-			"combined analysis failed for %d files (methods=%v, threshold=%d): %w",
-			len(files),
-			d.cfg.DetectionMethods,
-			d.cfg.Threshold,
-			err,
-		)
+		return nil, errors.Annotatef(err, errorfamily.Orchestration, "analysis.combined",
+			"combined analysis failed for %d files (methods=%v, threshold=%d)",
+			len(files), d.cfg.DetectionMethods, d.cfg.Threshold)
 	}
 
 	return d.finalizeResult(cloneGroups, pipeline.fileCount.FilesCount, pipeline.fileCount.LinesCount, startTime)
@@ -188,7 +177,7 @@ func (d *detector) FindClonesStreamResult(
 
 // wrapValidationError wraps a validation error with context about the operation.
 func (d *detector) wrapValidationError(err error, operation string, fileCount int) error {
-	return fmt.Errorf("input validation failed for %s %d files: %w", operation, fileCount, err)
+	return errors.Annotatef(err, errorfamily.Rejection, "input.invalid", "input validation failed for %s %d files", operation, fileCount)
 }
 
 // validateInputsWithContext validates inputs and returns the error if validation fails.

@@ -1,13 +1,14 @@
 package provider
 
 import (
-	"fmt"
 	"io/fs"
 	"path/filepath"
 	"strings"
 
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/internal/gitignore"
 	"github.com/LarsArtmann/gogenfilter/v3"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // excludedDirs are directory names never analyzed, mirroring the CLI's
@@ -32,12 +33,17 @@ var excludedDirs = map[string]struct{}{ // fixed exclusion set, read-only
 func collectSourceFiles(root string, ignore *gitignore.GitignoreMatcher) ([]string, error) {
 	filterConfig, err := gogenfilter.WithFilterOptions(gogenfilter.FilterAll)
 	if err != nil {
-		return nil, fmt.Errorf("configure generated-code filter: %w", err)
+		return nil, errors.Annotate(
+			err,
+			errorfamily.Orchestration,
+			"provider.filter",
+			"configure generated-code filter",
+		)
 	}
 
 	filter, err := gogenfilter.NewFilter(filterConfig)
 	if err != nil {
-		return nil, fmt.Errorf("create generated-code filter: %w", err)
+		return nil, errors.Annotate(err, errorfamily.Orchestration, "provider.filter", "create generated-code filter")
 	}
 
 	var files []string
@@ -89,7 +95,7 @@ func collectSourceFiles(root string, ignore *gitignore.GitignoreMatcher) ([]stri
 		return nil
 	})
 	if walkErr != nil {
-		return nil, fmt.Errorf("walk %s: %w", root, walkErr)
+		return nil, errors.Annotatef(walkErr, errorfamily.Infrastructure, "provider.walk", "walk %s", root)
 	}
 
 	return files, nil
