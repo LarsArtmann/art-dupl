@@ -2,11 +2,12 @@ package artdupl
 
 import (
 	"context"
-	"fmt"
 	"path/filepath"
 
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/syntax"
 	"github.com/LarsArtmann/art-dupl/syntax/golang"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // isCombinedMode reports whether both TypeAware and SuggestGenerics are set.
@@ -66,12 +67,12 @@ func (d *detector) buildCombinedPipelines(
 
 	typeAwareResult, err := d.buildPipelineWithTypeData(ctx, files, typeAwareData)
 	if err != nil {
-		return nil, nil, fmt.Errorf("type-aware pass failed: %w", err)
+		return nil, nil, errors.Annotate(err, errorfamily.Orchestration, "analysis.type_aware_pass", "type-aware pass failed")
 	}
 
 	genericsResult, err := d.buildPipelineWithTypeData(ctx, files, erasedData)
 	if err != nil {
-		return nil, nil, fmt.Errorf("generics pass failed: %w", err)
+		return nil, nil, errors.Annotate(err, errorfamily.Orchestration, "analysis.generics_pass", "generics pass failed")
 	}
 
 	return typeAwareResult, genericsResult, nil
@@ -89,12 +90,12 @@ func (d *detector) runCombinedDetection(
 ) (map[string][][]*syntax.Node, error) {
 	typeAwareGroups, err := d.detectGroups(ctx, typeAwareResult)
 	if err != nil {
-		return nil, fmt.Errorf("type-aware detection failed: %w", err)
+		return nil, errors.Annotate(err, errorfamily.Orchestration, "analysis.type_aware_pass", "type-aware detection failed")
 	}
 
 	genericsGroups, err := d.detectGroups(ctx, genericsResult)
 	if err != nil {
-		return nil, fmt.Errorf("generics detection failed: %w", err)
+		return nil, errors.Annotate(err, errorfamily.Orchestration, "analysis.generics_pass", "generics detection failed")
 	}
 
 	for hash, frags := range genericsGroups {
