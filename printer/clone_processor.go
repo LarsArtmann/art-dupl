@@ -7,7 +7,6 @@ import (
 	"github.com/LarsArtmann/art-dupl/printer/actionability"
 	"github.com/LarsArtmann/art-dupl/syntax"
 	"github.com/LarsArtmann/art-dupl/syntax/golang"
-	
 	errorfamily "github.com/larsartmann/go-error-family"
 )
 
@@ -148,7 +147,14 @@ func ProcessClones(fread ReadFile, dups [][]*syntax.Node, opts ...ProcessOption)
 
 		fileInfo, err := ProcessNodeRange(fread, nstart, nend)
 		if err != nil {
-			return nil, duplerrors.Annotatef(err, errorfamily.Orchestration, "clone.process", "failed to process node range for file %s (index %d)", nstart.Filename, i)
+			return nil, duplerrors.Annotatef(
+				err,
+				errorfamily.Orchestration,
+				"clone.process",
+				"failed to process node range for file %s (index %d)",
+				nstart.Filename,
+				i,
+			)
 		}
 
 		fragment := extractContent(fileInfo, nstart, nend)
