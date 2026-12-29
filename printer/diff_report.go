@@ -5,8 +5,10 @@ import (
 	"io"
 	"strings"
 
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/baseline"
 	"github.com/LarsArtmann/art-dupl/domain"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // ResolvedClone represents a clone group that existed in the baseline
@@ -154,7 +156,7 @@ func writeHashEntry(w io.Writer, hash string, format string, args ...any) error 
 	all := append([]any{short}, args...)
 
 	if _, err := fmt.Fprintf(w, format, all...); err != nil {
-		return fmt.Errorf("write hash entry: %w", err)
+		return errors.Annotate(err, errorfamily.Infrastructure, "report.diff_write", "write hash entry")
 	}
 
 	return nil
