@@ -2,9 +2,10 @@ package artdupl
 
 import (
 	"context"
-	"fmt"
 	"os"
 	"path/filepath"
+
+	errors "github.com/LarsArtmann/art-dupl/errors"
 )
 
 // validateInputs checks that inputs are valid for analysis.
@@ -35,9 +36,9 @@ func (d *detector) validateInputs(ctx context.Context, files []string) error {
 		}
 
 		if !info.Mode().IsRegular() {
-			return fmt.Errorf(
-				"%w: %s is a directory; pass individual source files instead (the SDK analyzes explicit file lists, it does not crawl)",
+			return errors.Detailf(
 				ErrNotARegularFile,
+				"%s is a directory; pass individual source files instead (the SDK analyzes explicit file lists, it does not crawl)",
 				path,
 			)
 		}
@@ -53,24 +54,18 @@ func (d *detector) validateFile(filename string) error {
 	// Check if file exists
 	info, err := os.Stat(filename)
 	if err != nil {
-		return fmt.Errorf("%w: %s", ErrFileNotFound, filename)
+		return errors.Detailf(ErrFileNotFound, "%s", filename)
 	}
 
 	// Check file size
 	if d.opts.MaxFileSize > 0 && info.Size() > d.opts.MaxFileSize {
-		return fmt.Errorf(
-			"%w: %s (size=%d, max=%d)",
-			ErrFileTooLarge,
-			filename,
-			info.Size(),
-			d.opts.MaxFileSize,
-		)
+		return errors.Detailf(ErrFileTooLarge, "%s (size=%d, max=%d)", filename, info.Size(), d.opts.MaxFileSize)
 	}
 
 	// Check if file matches an ignore pattern
 	for _, pattern := range d.opts.IgnoreFiles {
 		if matched, _ := filepath.Match(pattern, filepath.Base(filename)); matched {
-			return fmt.Errorf("%w: %s (matched pattern=%q)", ErrFileIgnored, filename, pattern)
+			return errors.Detailf(ErrFileIgnored, "%s (matched pattern=%q)", filename, pattern)
 		}
 	}
 
