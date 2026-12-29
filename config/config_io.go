@@ -1,12 +1,14 @@
 package config
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 
 	"github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/internal/jsonutil"
 	yaml "github.com/go-faster/yaml"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // LoadConfig loads configuration from file. Auto-detects format by extension:
@@ -14,13 +16,13 @@ import (
 func LoadConfig(filename string) (*Config, error) {
 	_, err := os.Stat(filename)
 	if os.IsNotExist(err) {
-		return nil, errors.NewConfigError("config file not found: "+filename, nil)
+		return nil, errorfamily.Newf(errorfamily.Rejection, "config.not_found", "config file not found: %s", filename)
 	}
 
 	// #nosec G304 -- filename is controlled config path, not user input
 	data, err := os.ReadFile(filename)
 	if err != nil {
-		return nil, errors.NewIOError(filename, "failed to read config file", err)
+		return nil, errors.Annotatef(err, errorfamily.Infrastructure, "config.read", "read config file %s", filename)
 	}
 
 	config := DefaultConfig()
@@ -30,9 +32,8 @@ func LoadConfig(filename string) (*Config, error) {
 				return nil, err
 			}
 		} else {
-			err = errors.SafeUnmarshal(data, config, "config file: "+filename)
-			if err != nil {
-				return nil, errors.NewConfigError("failed to parse config file: "+filename, err)
+			if err := json.Unmarshal(data, config); err != nil {
+				return nil, errors.Annotatef(err, errorfamily.Rejection, "config.parse", "parse config file %s", filename)
 			}
 		}
 	}
@@ -56,11 +57,11 @@ func loadYAMLIntoConfig(data []byte, config *Config, filename string) error {
 
 	jsonData, err := jsonutil.Marshal(raw)
 	if err != nil {
-		return errors.NewConfigError("failed to convert YAML to JSON: "+filename, err)
+		return errors.Annotatef(err, errorfamily.Orchestration, "json.marshal", "convert YAML config file %s to JSON", filename)
 	}
 
-	if err := errors.SafeUnmarshal(jsonData, config, "YAML config file: "+filename); err != nil {
-		return errors.NewConfigError("failed to parse YAML config file: "+filename, err)
+	if err := json.Unmarshal(jsonData, config); err != nil {
+		return errors.Annotatef(err, errorfamily.Rejection, "config.parse", "parse YAML config file %s", filename)
 	}
 
 	return nil
@@ -84,17 +85,17 @@ func SaveConfig(config *Config, filename string) error {
 
 	err := os.MkdirAll(dir, 0o750)
 	if err != nil {
-		return errors.NewIOError(dir, "failed to create config directory", err)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "config.write", "create config directory %s", dir)
 	}
 
 	data, err := errors.SafeMarshalIndent(config, "", "  ", "config")
 	if err != nil {
-		return err //nolint:wrapcheck // Error already wrapped by SafeMarshalIndent
+		return err
 	}
 
 	err = os.WriteFile(filename, data, 0o600)
 	if err != nil {
-		return errors.NewIOError(filename, "failed to write config file", err)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "config.write", "write config file %s", filename)
 	}
 
 	return nil
