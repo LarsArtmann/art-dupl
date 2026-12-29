@@ -6,6 +6,9 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+
+	errors "github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // CreateSubdirectories creates multiple directories in test temporary directory.
@@ -18,7 +21,8 @@ func (s *BDDTestSetup) CreateSubdirectories(paths ...string) error {
 
 		err := os.MkdirAll(fullPath, 0o750)
 		if err != nil {
-			return fmt.Errorf("failed to create directory %s (for paths %v): %w", path, paths, err)
+			return errors.Annotatef(err, errorfamily.Infrastructure, "testutil.fixture_dir",
+			"failed to create directory %s (for paths %v)", path, paths)
 		}
 	}
 
@@ -36,13 +40,15 @@ func (s *BDDTestSetup) CreateFileWithContent(subpath, content string) error {
 	// Ensure directory exists
 	err := os.MkdirAll(dir, 0o750)
 	if err != nil {
-		return fmt.Errorf("failed to create directory %s (for %s): %w", dir, subpath, err)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "testutil.fixture_dir",
+			"failed to create directory %s (for %s)", dir, subpath)
 	}
 
 	// Write file
 	err = os.WriteFile(fullPath, []byte(content), 0o600)
 	if err != nil {
-		return fmt.Errorf("failed to write file %s (%d bytes): %w", subpath, len(content), err)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "testutil.fixture_file",
+			"failed to write file %s (%d bytes)", subpath, len(content))
 	}
 
 	return nil
@@ -84,7 +90,8 @@ func (s *BDDTestSetup) CreateNamedDuplicateFilesAndRun(
 
 	err := s.CreateDuplicateFiles(filenames, content)
 	if err != nil {
-		return nil, fmt.Errorf("failed to create duplicate files (content=%q): %w", content, err)
+		return nil, errors.Annotatef(err, errorfamily.Infrastructure, "testutil.duplicate_files",
+			"failed to create duplicate files (content=%q)", content)
 	}
 
 	return s.RunArtDupl(args...)
@@ -103,17 +110,14 @@ func (s *BDDTestSetup) RunWithConfigFile(
 
 	err := os.WriteFile(configPath, []byte(configContent), 0o600)
 	if err != nil {
-		return nil, fmt.Errorf("failed to write config file %s: %w", configFileName, err)
+		return nil, errors.Annotatef(err, errorfamily.Infrastructure, "testutil.config_file",
+			"failed to write config file %s", configFileName)
 	}
 
 	err = s.CreateDuplicateFiles(fileNames, code)
 	if err != nil {
-		return nil, fmt.Errorf(
-			"failed to create %d duplicate files (%d bytes): %w",
-			len(fileNames),
-			len(code),
-			err,
-		)
+		return nil, errors.Annotatef(err, errorfamily.Infrastructure, "testutil.duplicate_files",
+			"failed to create %d duplicate files (%d bytes)", len(fileNames), len(code))
 	}
 
 	return s.RunArtDupl("--config", configPath, s.TmpDir)
@@ -168,7 +172,8 @@ func (s *BDDTestSetup) CreateVendorDuplicateFiles(vendorPath, code string) error
 	// Create the vendor directory structure
 	err := s.CreateSubdirectories(vendorPath)
 	if err != nil {
-		return fmt.Errorf("failed to create vendor directory %s: %w", vendorPath, err)
+		return errors.Annotate(err, errorfamily.Infrastructure, "testutil.vendor",
+			"failed to create vendor directory "+vendorPath)
 	}
 
 	// Create duplicate files in the vendor directory
@@ -177,12 +182,14 @@ func (s *BDDTestSetup) CreateVendorDuplicateFiles(vendorPath, code string) error
 
 	err = s.CreateFileWithContent(lib1Path, code)
 	if err != nil {
-		return fmt.Errorf("failed to create vendor file %s (code=%q): %w", lib1Path, code, err)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "testutil.vendor",
+			"failed to create vendor file %s (code=%q)", lib1Path, code)
 	}
 
 	err = s.CreateFileWithContent(lib2Path, code)
 	if err != nil {
-		return fmt.Errorf("failed to create vendor file %s (code=%q): %w", lib2Path, code, err)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "testutil.vendor",
+			"failed to create vendor file %s (code=%q)", lib2Path, code)
 	}
 
 	return nil
@@ -267,12 +274,8 @@ func (s *BDDTestSetup) RunVendorTest(
 
 	err := s.CreateVendorDuplicateFiles("vendor/example", code)
 	if err != nil {
-		return nil, fmt.Errorf(
-			"failed to create vendor duplicate files (subcommand: %s, includeVendor: %t): %w",
-			subcommand,
-			includeVendor,
-			err,
-		)
+		return nil, errors.Annotatef(err, errorfamily.Infrastructure, "testutil.vendor",
+			"failed to create vendor duplicate files (subcommand: %s, includeVendor: %t)", subcommand, includeVendor)
 	}
 
 	// Build arguments
@@ -311,10 +314,8 @@ func (s *BDDTestSetup) RunVendorTestWithOptions(
 	// Create vendor directory with duplicate files
 	err := s.CreateVendorDuplicateFiles(vendorPath, code)
 	if err != nil {
-		return nil, fmt.Errorf(
-			"failed to create vendor duplicate files in %s (subcommand=%q, code=%q): %w",
-			vendorPath, subcommand, code, err,
-		)
+		return nil, errors.Annotatef(err, errorfamily.Infrastructure, "testutil.vendor",
+			"failed to create vendor duplicate files in %s (subcommand=%q, code=%q)", vendorPath, subcommand, code)
 	}
 
 	// Build arguments
