@@ -1,12 +1,13 @@
 package testutil
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
 
+	"github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/internal/utils"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // CommandResult holds the captured stdout and stderr from command execution.
@@ -49,7 +50,12 @@ type BDDTestSetup struct {
 func NewBDDTestSetupForGinkgo() (*BDDTestSetup, error) {
 	tmpDir, err := os.MkdirTemp("", "art-dupl-bdd-*")
 	if err != nil {
-		return nil, fmt.Errorf("failed to create temporary directory: %w", err)
+		return nil, errors.Annotate(
+			err,
+			errorfamily.Infrastructure,
+			"testutil.temp_dir",
+			"failed to create temporary directory",
+		)
 	}
 
 	return &BDDTestSetup{ // T/Executor/ExecutorResult are set later by Ginkgo test setup
