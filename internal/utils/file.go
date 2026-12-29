@@ -1,11 +1,11 @@
 package utils
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 
 	"github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // FileProcessor provides unified file operations with consistent error handling.
@@ -41,13 +41,13 @@ func (fp *FileProcessor) WriteFile(filename string, content []byte, perm os.File
 
 	err := os.MkdirAll(dir, 0o750)
 	if err != nil {
-		return errors.NewIOError(dir, "failed to create directory for "+filename, err)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "report.output_dir", "failed to create directory for %s", filename)
 	}
 
 	// Write file
 	err = os.WriteFile(fullPath, content, perm)
 	if err != nil {
-		return errors.NewIOError(fullPath, "failed to write file", err)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "report.write", "failed to write file %s", fullPath)
 	}
 
 	return nil
@@ -66,7 +66,7 @@ func (fp *FileProcessor) ReadFile(filename string) ([]byte, error) {
 		fullPath,
 	) // #nosec G304 -- Path is constructed from base directory and validated filename
 	if err != nil {
-		return nil, errors.NewIOError(fullPath, "failed to read file "+filename, err)
+		return nil, errors.Annotatef(err, errorfamily.Infrastructure, "report.read", "failed to read file %s", fullPath)
 	}
 
 	return data, nil
@@ -98,7 +98,7 @@ func (fp *FileProcessor) writeFiles(
 	for filename, content := range files {
 		err := writeFunc(filename, content)
 		if err != nil {
-			return fmt.Errorf("failed to write %s file %s: %w", fileType, filename, err)
+			return errors.Annotatef(err, errorfamily.Infrastructure, "report.write", "failed to write %s file %s", fileType, filename)
 		}
 	}
 
