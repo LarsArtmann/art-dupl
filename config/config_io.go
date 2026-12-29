@@ -33,7 +33,13 @@ func LoadConfig(filename string) (*Config, error) {
 			}
 		} else {
 			if err := json.Unmarshal(data, config); err != nil {
-				return nil, errors.Annotatef(err, errorfamily.Rejection, "config.parse", "parse config file %s", filename)
+				return nil, errors.Annotatef(
+					err,
+					errorfamily.Rejection,
+					"config.parse",
+					"parse config file %s",
+					filename,
+				)
 			}
 		}
 	}
@@ -52,12 +58,18 @@ func isYAMLFile(filename string) bool {
 func loadYAMLIntoConfig(data []byte, config *Config, filename string) error {
 	var raw map[string]any
 	if err := yaml.Unmarshal(data, &raw); err != nil {
-		return errors.NewConfigError("failed to parse YAML config file: "+filename, err)
+		return errors.Annotatef(err, errorfamily.Rejection, "config.parse", "parse YAML config file %s", filename)
 	}
 
 	jsonData, err := jsonutil.Marshal(raw)
 	if err != nil {
-		return errors.Annotatef(err, errorfamily.Orchestration, "json.marshal", "convert YAML config file %s to JSON", filename)
+		return errors.Annotatef(
+			err,
+			errorfamily.Orchestration,
+			"json.marshal",
+			"convert YAML config file %s to JSON",
+			filename,
+		)
 	}
 
 	if err := json.Unmarshal(jsonData, config); err != nil {
