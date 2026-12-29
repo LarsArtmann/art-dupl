@@ -23,6 +23,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 const (
@@ -50,10 +52,20 @@ const (
 // Infrastructure failures (fail-open) and verdict failures (fail-closed) are
 // distinct static errors so callers and logs can tell them apart.
 var (
-	errNoToolchain  = errors.New("no Go toolchain found")
-	errPinnedGoBad  = errors.New("pinned Go binary is not an executable file")
-	errCheckTimeout = errors.New("gate check exceeded its time budget and was killed")
+	errNoToolchain  = errorfamily.NewInfrastructure("daemon_gate.no_toolchain", "no Go toolchain found")
+	errPinnedGoBad  = errorfamily.NewInfrastructure("daemon_gate.pinned_go_bad", "pinned Go binary is not an executable file")
+	errCheckTimeout = errorfamily.NewTransient("daemon_gate.check_timeout", "gate check exceeded its time budget and was killed")
 )
+
+// detail returns sentinel with its message extended by the formatted detail;
+// errors.Is still matches the sentinel because code and family are kept.
+func detail(sentinel *errorfamily.Error, format string, args ...any) error {
+	return errorfamily.New(
+		sentinel.Family(),
+		sentinel.Code(),
+		sentinel.Message()+": "+fmt.Sprintf(format, args...),
+	)
+}
 
 func main() {
 	os.Exit(run(os.Stdout, os.Stderr, os.Getenv, exec.LookPath))
@@ -129,7 +141,7 @@ func resolveGo(getenv func(string) string, lookPath func(string) (string, error)
 	if pinned := getenv(envGoBin); pinned != "" {
 		info, statErr := os.Stat(pinned)
 		if statErr != nil || info.IsDir() {
-			return "", fmt.Errorf("%w: %s=%q (SystemNix must pin the nix store path)", errPinnedGoBad, envGoBin, pinned)
+			return "", detail(errPinnedGoBad, "%s=%q (SystemNix must pin the nix store path)", envGoBin, pinned)
 		}
 
 		return pinned, nil
@@ -137,9 +149,9 @@ func resolveGo(getenv func(string) string, lookPath func(string) (string, error)
 
 	found, err := lookPath("go")
 	if err != nil {
-		return "", fmt.Errorf(
-			"%w: %s is unset and %q is not on PATH — the gate cannot judge this repo, so it passes open; fix by pinning %s in the service environment",
+		return "", detail(
 			errNoToolchain,
+			"%s is unset and %q is not on PATH; the gate cannot judge this repo, so it passes open; fix by pinning %s in the service environment",
 			envGoBin,
 			"go",
 			envGoBin,
@@ -164,20 +176,20 @@ func runCheck(goBin string, check check, stdout, stderr io.Writer) error {
 	cmd.Env = gateEnv(os.Environ())
 
 	if err := cmd.Start(); err != nil {
-		return fmt.Errorf("start go %s: %w", args, err)
+		return errorfamily.Newf(errorfamily.Infrastructure, "daemon_gate.start", "start go %s", args).WithCause(err)
 	}
 
 	if err := cmd.Wait(); err != nil {
 		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
-			return fmt.Errorf(
-				"%w: go %s exceeded %s — a gate that hangs must not hang the daemon",
+			return detail(
 				errCheckTimeout,
+				"go %s exceeded %s; a gate that hangs must not hang the daemon",
 				args,
 				checkTimeout,
 			)
 		}
 
-		return fmt.Errorf("go %s failed (exit): %w", args, err)
+		return errorfamily.Newf(errorfamily.Orchestration, "daemon_gate.failed", "go %s failed (exit)", args).WithCause(err)
 	}
 
 	return nil
