@@ -18,7 +18,10 @@ var errExecutorNil error = errorfamily.NewOrchestration(
 )
 
 // errNoStdinPaths is returned when stdin content has no file paths.
-var errNoStdinPaths error = errorfamily.NewRejection("testutil.no_stdin_paths", "no file paths provided in stdin content")
+var errNoStdinPaths error = errorfamily.NewRejection(
+	"testutil.no_stdin_paths",
+	"no file paths provided in stdin content",
+)
 
 // commandError wraps a command error with output context.
 func commandError(msg string, err error, output []byte) error {
