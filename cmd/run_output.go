@@ -195,8 +195,15 @@ func handleJSONOutput(
 
 	err := jsonPrinter.OutputJSON(threshold, sortBy, detectionMethod)
 	if err != nil {
-		return errors.Annotatef(err, errorfamily.Infrastructure, "report.json",
-			"failed to output JSON (threshold: %d, sortBy: %s, detection: %s)", threshold, sortBy.String(), detectionMethod)
+		return errors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"report.json",
+			"failed to output JSON (threshold: %d, sortBy: %s, detection: %s)",
+			threshold,
+			sortBy.String(),
+			detectionMethod,
+		)
 	}
 
 	return nil
