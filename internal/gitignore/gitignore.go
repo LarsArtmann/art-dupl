@@ -8,6 +8,9 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	errors "github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 const maxScannerBufferSize = 64 * 1024 // 64 KiB max line size for .gitignore parsing
@@ -243,7 +246,7 @@ func matchGlob(pattern, name string) bool {
 func parseGitignoreFile(path string) ([]gitignorePattern, error) {
 	f, err := os.Open(filepath.Clean(path))
 	if err != nil {
-		return nil, fmt.Errorf("open gitignore %s: %w", path, err)
+		return nil, errors.Annotatef(err, errorfamily.Infrastructure, "gitignore.read", "open gitignore %s", path)
 	}
 	defer func() { _ = f.Close() }()
 
@@ -283,7 +286,7 @@ func parseGitignoreFile(path string) ([]gitignorePattern, error) {
 	}
 
 	if err := scanner.Err(); err != nil {
-		return patterns, fmt.Errorf("parse gitignore %s: %w", path, err)
+		return patterns, errors.Annotatef(err, errorfamily.Rejection, "gitignore.parse", "parse gitignore %s", path)
 	}
 
 	return patterns, nil
