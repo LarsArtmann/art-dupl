@@ -52,12 +52,12 @@ const (
 // Infrastructure failures (fail-open) and verdict failures (fail-closed) are
 // distinct static errors so callers and logs can tell them apart.
 var (
-	errNoToolchain = errorfamily.NewInfrastructure("daemon_gate.no_toolchain", "no Go toolchain found")
-	errPinnedGoBad = errorfamily.NewInfrastructure(
+	errNoToolchain error = errorfamily.NewInfrastructure("daemon_gate.no_toolchain", "no Go toolchain found")
+	errPinnedGoBad error = errorfamily.NewInfrastructure(
 		"daemon_gate.pinned_go_bad",
 		"pinned Go binary is not an executable file",
 	)
-	errCheckTimeout = errorfamily.NewTransient(
+	errCheckTimeout error = errorfamily.NewTransient(
 		"daemon_gate.check_timeout",
 		"gate check exceeded its time budget and was killed",
 	)
@@ -65,11 +65,15 @@ var (
 
 // detail returns sentinel with its message extended by the formatted detail;
 // errors.Is still matches the sentinel because code and family are kept.
-func detail(sentinel *errorfamily.Error, format string, args ...any) error {
+// sentinel must be a coded *errorfamily.Error; every caller passes one of the
+// sentinels above.
+func detail(sentinel error, format string, args ...any) error {
+	e := sentinel.(*errorfamily.Error)
+
 	return errorfamily.New(
-		sentinel.Family(),
-		sentinel.Code(),
-		sentinel.Message()+": "+fmt.Sprintf(format, args...),
+		e.Family(),
+		e.Code(),
+		e.Message()+": "+fmt.Sprintf(format, args...),
 	)
 }
 
