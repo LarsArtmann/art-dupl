@@ -287,7 +287,14 @@ func parseSnippetWrapped(
 
 	file, err := parser.ParseFile(fset, filename, synthetic, 0)
 	if err != nil {
-		return nil, errors.Annotatef(err, errorfamily.Rejection, "parse.snippet", "parse templ %s snippet %q", snippetKindName(kind), src)
+		return nil, errors.Annotatef(
+			err,
+			errorfamily.Rejection,
+			"parse.snippet",
+			"parse templ %s snippet %q",
+			snippetKindName(kind),
+			src,
+		)
 	}
 
 	targets := snippetTargets(kind, file, nil)
