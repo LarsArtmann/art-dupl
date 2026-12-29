@@ -62,7 +62,13 @@ func (fc *FileCache) serialize(nodes []*syntax.Node) ([]byte, error) {
 
 	err := enc.Encode(wrapper)
 	if err != nil {
-		return nil, errors.Annotatef(err, errorfamily.Orchestration, "cache.serialize", "failed to serialize %d nodes", len(nodes))
+		return nil, errors.Annotatef(
+			err,
+			errorfamily.Orchestration,
+			"cache.serialize",
+			"failed to serialize %d nodes",
+			len(nodes),
+		)
 	}
 
 	return buf.Bytes(), nil
@@ -77,12 +83,24 @@ func (fc *FileCache) deserialize(data []byte) ([]*syntax.Node, error) {
 
 	err := dec.Decode(&wrapper)
 	if err != nil {
-		return nil, errors.Annotatef(err, errorfamily.Corruption, "cache.deserialize", "failed to deserialize nodes (dataSize=%d bytes)", len(data))
+		return nil, errors.Annotatef(
+			err,
+			errorfamily.Corruption,
+			"cache.deserialize",
+			"failed to deserialize nodes (dataSize=%d bytes)",
+			len(data),
+		)
 	}
 
 	// Check version compatibility
 	if wrapper.Version != CacheVersion {
-		return nil, errorfamily.Newf(errorfamily.Corruption, "cache.version_mismatch", "cache version mismatch: got %d, want %d", wrapper.Version, CacheVersion)
+		return nil, errorfamily.Newf(
+			errorfamily.Corruption,
+			"cache.version_mismatch",
+			"cache version mismatch: got %d, want %d",
+			wrapper.Version,
+			CacheVersion,
+		)
 	}
 
 	return wrapper.Nodes, nil
