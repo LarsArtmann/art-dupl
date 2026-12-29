@@ -6,8 +6,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/LarsArtmann/art-dupl/pkg/logger"
 	errors "github.com/LarsArtmann/art-dupl/errors"
+	"github.com/LarsArtmann/art-dupl/pkg/logger"
 	errorfamily "github.com/larsartmann/go-error-family"
 )
 
@@ -177,7 +177,14 @@ func (d *detector) FindClonesStreamResult(
 
 // wrapValidationError wraps a validation error with context about the operation.
 func (d *detector) wrapValidationError(err error, operation string, fileCount int) error {
-	return errors.Annotatef(err, errorfamily.Rejection, "input.invalid", "input validation failed for %s %d files", operation, fileCount)
+	return errors.Annotatef(
+		err,
+		errorfamily.Rejection,
+		"input.invalid",
+		"input validation failed for %s %d files",
+		operation,
+		fileCount,
+	)
 }
 
 // validateInputsWithContext validates inputs and returns the error if validation fails.
