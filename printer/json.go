@@ -10,7 +10,7 @@ import (
 	"github.com/LarsArtmann/art-dupl/domain"
 	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/internal/jsonutil"
-	"github.com/larsartmann/go-error-family"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 type JSONOutput struct {
