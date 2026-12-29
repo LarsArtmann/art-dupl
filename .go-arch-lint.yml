@@ -259,7 +259,6 @@ deps:
   domain:
     mayDependOn:
       - pkg-utils
-      - errors
 
   baseline:
     mayDependOn:
