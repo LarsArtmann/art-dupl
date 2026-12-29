@@ -7,7 +7,8 @@ import (
 	"time"
 
 	"github.com/LarsArtmann/art-dupl/config"
-	duplerrors "github.com/LarsArtmann/art-dupl/errors"
+	errors "github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 	"github.com/spf13/cobra"
 )
 
@@ -31,9 +32,12 @@ func BuildConfigFromFlags(cmd *cobra.Command, args []string) (*config.Config, er
 
 	fileConfig, err := config.LoadOptionalConfig(configFile(cmd))
 	if err != nil {
-		return nil, duplerrors.WrapConfig(
+		return nil, errors.Annotatef(
 			err,
-			fmt.Sprintf("loading config from file %q", configFile(cmd)),
+			errorfamily.Infrastructure,
+			"config.read",
+			"loading config from file %q",
+			configFile(cmd),
 		)
 	}
 
@@ -49,9 +53,12 @@ func BuildConfigFromFlags(cmd *cobra.Command, args []string) (*config.Config, er
 
 	err = config.ValidateConfig(mergedConfig)
 	if err != nil {
-		return nil, duplerrors.WrapValidation(
+		return nil, errors.Annotatef(
 			err,
-			fmt.Sprintf("configuration validation failed (paths: %v)", mergedConfig.Paths),
+			errorfamily.Rejection,
+			"usage.config",
+			"configuration validation failed (paths: %v)",
+			mergedConfig.Paths,
 		)
 	}
 
@@ -252,32 +259,36 @@ func validateMutualExclusion(cmd *cobra.Command) error {
 	typeAwareSet := cmd.Flags().Changed("type-aware")
 
 	if semanticSet && structuralSet {
-		return duplerrors.NewValidationError(
+		return errorfamily.New(
+			errorfamily.Rejection,
+			"usage.mutual_exclusion",
 			"cannot use both --semantic and --structural flags; these are mutually exclusive",
-			nil,
 		)
 	}
 
 	if exactSet && structuralSet {
-		return duplerrors.NewValidationError(
+		return errorfamily.New(
+			errorfamily.Rejection,
+			"usage.mutual_exclusion",
 			"cannot use both --exact and --structural flags; these are mutually exclusive",
-			nil,
 		)
 	}
 
 	if typeAwareSet && structuralSet {
-		return duplerrors.NewValidationError(
+		return errorfamily.New(
+			errorfamily.Rejection,
+			"usage.type_aware",
 			"--type-aware is only effective with --semantic (default); --structural ignores all "+
 				"identifiers so type information would be silently discarded",
-			nil,
 		)
 	}
 
 	if typeAwareSet && exactSet {
-		return duplerrors.NewValidationError(
+		return errorfamily.New(
+			errorfamily.Rejection,
+			"usage.type_aware",
 			"--type-aware is only effective with --semantic (default); --exact hashes identifiers "+
 				"verbatim without canonicalization, so type information would be silently discarded",
-			nil,
 		)
 	}
 
@@ -290,18 +301,20 @@ func validateMutualExclusion(cmd *cobra.Command) error {
 	suggestGenericsSet := cmd.Flags().Changed("suggest-generics")
 
 	if suggestGenericsSet && structuralSet {
-		return duplerrors.NewValidationError(
+		return errorfamily.New(
+			errorfamily.Rejection,
+			"usage.suggest_generics",
 			"--suggest-generics is only effective with --semantic (default); --structural ignores all "+
 				"identifiers, so clones with different types cannot group and no generics candidates can form",
-			nil,
 		)
 	}
 
 	if suggestGenericsSet && exactSet {
-		return duplerrors.NewValidationError(
+		return errorfamily.New(
+			errorfamily.Rejection,
+			"usage.suggest_generics",
 			"--suggest-generics is only effective with --semantic (default); --exact hashes identifiers "+
 				"verbatim, so clones that differ only in types never group and no generics candidates can form",
-			nil,
 		)
 	}
 
@@ -379,9 +392,12 @@ func applyTimeoutFlag(cmd *cobra.Command, cfg *config.Config) error {
 
 	duration, err := time.ParseDuration(val)
 	if err != nil {
-		return duplerrors.WrapValidation(
+		return errors.Annotatef(
 			err,
-			fmt.Sprintf("invalid timeout format %q (use '30m', '1h', etc.)", val),
+			errorfamily.Rejection,
+			"usage.timeout",
+			"invalid timeout format %q (use '30m', '1h', etc.)",
+			val,
 		)
 	}
 
@@ -399,9 +415,12 @@ func applyDiffModeFlag(cmd *cobra.Command, cfg *config.Config) error {
 
 	parsed, err := config.ParseDiffMode(val)
 	if err != nil {
-		return duplerrors.WrapValidation(
+		return errors.Annotatef(
 			err,
-			fmt.Sprintf("invalid --diff value %q", val),
+			errorfamily.Rejection,
+			"usage.diff",
+			"invalid --diff value %q",
+			val,
 		)
 	}
 
@@ -450,7 +469,12 @@ func applyIncludeGeneratedFlag(cmd *cobra.Command, cfg *config.Config) error {
 
 	categories, err := parseIncludeGeneratedCategories(values)
 	if err != nil {
-		return duplerrors.WrapValidation(err, "invalid --include-generated value")
+		return errors.Annotate(
+			err,
+			errorfamily.Rejection,
+			"usage.include_generated",
+			"invalid --include-generated value",
+		)
 	}
 
 	for _, c := range categories {
@@ -500,9 +524,12 @@ func parseIncludeGeneratedCategories(values []string) ([]string, error) {
 			}
 
 			if !slices.Contains(valid, c) {
-				return nil, duplerrors.NewValidationError(
-					fmt.Sprintf("unknown --include-generated category %q (valid: %s)", c, strings.Join(valid, ", ")),
-					nil,
+				return nil, errorfamily.Newf(
+					errorfamily.Rejection,
+					"usage.include_generated",
+					"unknown --include-generated category %q (valid: %s)",
+					c,
+					strings.Join(valid, ", "),
 				)
 			}
 
