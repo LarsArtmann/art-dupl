@@ -2,11 +2,11 @@ package testutil
 
 import (
 	"bytes"
-	"errors"
 	"os"
 	"sync"
 
 	duplerrors "github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // captureMu serializes stdout/stderr replacement so that concurrent captures
@@ -53,7 +53,7 @@ func CaptureStdoutStderr(fn func() error) (stdout, stderr []byte, err error) {
 
 	stdoutR, stdoutW, pipeErr := os.Pipe()
 	if pipeErr != nil {
-		return nil, nil, duplerrors.WrapIO(pipeErr, "stdout", "create capture pipe")
+		return nil, nil, duplerrors.Annotatef(pipeErr, errorfamily.Infrastructure, "testutil.capture_pipe", "create capture pipe for stdout")
 	}
 
 	stderrR, stderrW, pipeErr := os.Pipe()
@@ -61,7 +61,7 @@ func CaptureStdoutStderr(fn func() error) (stdout, stderr []byte, err error) {
 		_ = stdoutR.Close()
 		_ = stdoutW.Close()
 
-		return nil, nil, duplerrors.WrapIO(pipeErr, "stderr", "create capture pipe")
+		return nil, nil, duplerrors.Annotatef(pipeErr, errorfamily.Infrastructure, "testutil.capture_pipe", "create capture pipe for stderr")
 	}
 
 	os.Stdout = stdoutW
@@ -102,7 +102,7 @@ func joinCaptureError(fnErr, stdoutErr, stderrErr error) error {
 		return fnErr
 	}
 
-	return duplerrors.WrapIO(errors.Join(fnErr, stdoutErr, stderrErr), "output", "copy captured output")
+	return duplerrors.Annotatef(errorfamily.Compose(fnErr, stdoutErr, stderrErr), errorfamily.Orchestration, "testutil.capture_copy", "copy captured output")
 }
 
 // CaptureCombinedOutput is like CaptureStdoutStderr but returns stdout and
