@@ -2,16 +2,17 @@ package artdupl
 
 import (
 	"context"
-	"fmt"
 	"path/filepath"
 	"sort"
 	"time"
 
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/detection"
 	"github.com/LarsArtmann/art-dupl/job"
 	"github.com/LarsArtmann/art-dupl/suffixtree"
 	"github.com/LarsArtmann/art-dupl/syntax"
 	"github.com/LarsArtmann/art-dupl/syntax/golang"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 type pipelineResult struct {
@@ -84,20 +85,22 @@ func (d *detector) buildPipelineWithTypeData(
 	select {
 	case err := <-done:
 		if err != nil {
-			return nil, fmt.Errorf("suffix tree build failed: %w", err)
+			return nil, errors.Annotate(err, errorfamily.Orchestration, "analysis.tree_build", "suffix tree build failed")
 		}
 	case <-ctx.Done():
-		return nil, fmt.Errorf(
-			"pipeline canceled after processing %d files: %w",
-			len(files),
+		return nil, errors.Annotatef(
 			ctx.Err(),
+			errorfamily.Transient,
+			"analysis.canceled",
+			"pipeline canceled after processing %d files",
+			len(files),
 		)
 	case <-time.After(d.opts.Timeout):
-		return nil, fmt.Errorf(
-			"analysis timed out after %v (processing %d files): %w",
+		return nil, errors.Detailf(
+			ErrAnalysisTimeout,
+			"analysis timed out after %v (processing %d files)",
 			d.opts.Timeout,
 			len(files),
-			ErrAnalysisTimeout,
 		)
 	}
 
@@ -106,7 +109,7 @@ func (d *detector) buildPipelineWithTypeData(
 	if err := tree.Update(
 		&syntax.Node{Type: -1},
 	); err != nil {
-		return nil, fmt.Errorf("suffix tree terminator update failed: %w", err)
+		return nil, errors.Annotate(err, errorfamily.Orchestration, "analysis.tree_build", "suffix tree terminator update failed")
 	}
 
 	d.reportProgress(60, "Building suffix tree", "")
