@@ -67,12 +67,22 @@ func (d *detector) buildCombinedPipelines(
 
 	typeAwareResult, err := d.buildPipelineWithTypeData(ctx, files, typeAwareData)
 	if err != nil {
-		return nil, nil, errors.Annotate(err, errorfamily.Orchestration, "analysis.type_aware_pass", "type-aware pass failed")
+		return nil, nil, errors.Annotate(
+			err,
+			errorfamily.Orchestration,
+			"analysis.type_aware_pass",
+			"type-aware pass failed",
+		)
 	}
 
 	genericsResult, err := d.buildPipelineWithTypeData(ctx, files, erasedData)
 	if err != nil {
-		return nil, nil, errors.Annotate(err, errorfamily.Orchestration, "analysis.generics_pass", "generics pass failed")
+		return nil, nil, errors.Annotate(
+			err,
+			errorfamily.Orchestration,
+			"analysis.generics_pass",
+			"generics pass failed",
+		)
 	}
 
 	return typeAwareResult, genericsResult, nil
@@ -90,12 +100,22 @@ func (d *detector) runCombinedDetection(
 ) (map[string][][]*syntax.Node, error) {
 	typeAwareGroups, err := d.detectGroups(ctx, typeAwareResult)
 	if err != nil {
-		return nil, errors.Annotate(err, errorfamily.Orchestration, "analysis.type_aware_pass", "type-aware detection failed")
+		return nil, errors.Annotate(
+			err,
+			errorfamily.Orchestration,
+			"analysis.type_aware_pass",
+			"type-aware detection failed",
+		)
 	}
 
 	genericsGroups, err := d.detectGroups(ctx, genericsResult)
 	if err != nil {
-		return nil, errors.Annotate(err, errorfamily.Orchestration, "analysis.generics_pass", "generics detection failed")
+		return nil, errors.Annotate(
+			err,
+			errorfamily.Orchestration,
+			"analysis.generics_pass",
+			"generics detection failed",
+		)
 	}
 
 	for hash, frags := range genericsGroups {

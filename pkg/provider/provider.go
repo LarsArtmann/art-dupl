@@ -25,7 +25,6 @@ package provider
 import (
 	"context"
 	"errors"
-	"fmt"
 	"io"
 	"os"
 	"runtime/debug"
@@ -37,6 +36,9 @@ import (
 	"github.com/LarsArtmann/art-dupl/printer/finding"
 	gofinding "github.com/larsartmann/go-finding"
 	toolsdk "github.com/larsartmann/go-finding/toolsdk"
+
+	duplerrors "github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // modulePath is this repository's Go module path, used to resolve the
@@ -169,7 +171,7 @@ func (cloneDetector) detectWithCoverage(ctx context.Context) ([]gofinding.Findin
 
 	files, err := collectSourceFiles(dir, gitignore.LoadTree(dir, io.Discard))
 	if err != nil {
-		return nil, 0, fmt.Errorf("collect source files under %s: %w", dir, err)
+		return nil, 0, duplerrors.Annotatef(err, errorfamily.Infrastructure, "provider.collect", "collect source files under %s", dir)
 	}
 
 	if len(files) == 0 {
@@ -185,14 +187,14 @@ func (cloneDetector) detectWithCoverage(ctx context.Context) ([]gofinding.Findin
 	// unchanged: validation never inspects consumer values).
 	threshold, err := toolsdk.IntFromContext(ctx, providerOptionThreshold, artdupl.DefaultThreshold)
 	if err != nil {
-		return nil, 0, fmt.Errorf("read %q option: %w", providerOptionThreshold, err)
+		return nil, 0, duplerrors.Annotatef(err, errorfamily.Rejection, "provider.threshold_option", "read %q option", providerOptionThreshold)
 	}
 
 	opts.Threshold = threshold
 
 	emitSuppressed, err := toolsdk.BoolFromContext(ctx, providerOptionEmitSuppressedAccepted, false)
 	if err != nil {
-		return nil, 0, fmt.Errorf("read %q option: %w", providerOptionEmitSuppressedAccepted, err)
+		return nil, 0, duplerrors.Annotatef(err, errorfamily.Rejection, "provider.option", "read %q option", providerOptionEmitSuppressedAccepted)
 	}
 
 	var acceptedSet *accept.AcceptedSet
@@ -202,7 +204,7 @@ func (cloneDetector) detectWithCoverage(ctx context.Context) ([]gofinding.Findin
 
 	detector, err := artdupl.NewDetector(opts)
 	if err != nil {
-		return nil, 0, fmt.Errorf("create art-dupl detector: %w", err)
+		return nil, 0, duplerrors.Annotate(err, errorfamily.Orchestration, "provider.detector", "create art-dupl detector")
 	}
 
 	defer func() { _ = detector.Close() }()
@@ -215,7 +217,7 @@ func (cloneDetector) detectWithCoverage(ctx context.Context) ([]gofinding.Findin
 			return []gofinding.Finding{}, len(files), nil
 		}
 
-		return nil, 0, fmt.Errorf("detect clones in %s: %w", dir, err)
+		return nil, 0, duplerrors.Annotatef(err, errorfamily.Orchestration, "provider.detect", "detect clones in %s", dir)
 	}
 
 	findings := findingsFromGroups(result.CloneGroups, acceptedSet)
