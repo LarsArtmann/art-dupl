@@ -3,12 +3,13 @@ package artdupl
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"os"
 	"time"
 
+		errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/domain"
 	"github.com/LarsArtmann/art-dupl/pkg/logger"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // DetectionMethod is an alias for domain.DetectionMethod, the canonical
@@ -135,7 +136,7 @@ func (s Summary) MarshalJSON() ([]byte, error) {
 		AnalysisTimeMS: s.AnalysisTime.Milliseconds(),
 	})
 	if err != nil {
-		return nil, fmt.Errorf("marshal summary: %w", err)
+		return nil, errors.Annotate(err, errorfamily.Orchestration, "json.marshal", "marshal summary")
 	}
 
 	return data, nil
@@ -152,7 +153,7 @@ func (s *Summary) UnmarshalJSON(data []byte) error {
 		AnalysisTimeMS int64 `json:"analysis_time_ms"`
 	}{}
 	if err := json.Unmarshal(data, &aux); err != nil {
-		return fmt.Errorf("unmarshal summary: %w", err)
+		return errors.Annotate(err, errorfamily.Corruption, "json.unmarshal", "unmarshal summary")
 	}
 
 	*s = Summary(aux.alias)
@@ -240,37 +241,37 @@ var readFileDefault = os.ReadFile // overridable default file reader
 // ValidateOptions checks if the provided options are valid.
 func ValidateOptions(opts *Options) error {
 	if opts == nil {
-		return fmt.Errorf("validate options failed (opts=%v): %w", opts, ErrNilOptions)
+		return errors.Detailf(ErrNilOptions, "validate options failed (opts=%v)", opts)
 	}
 
 	if opts.Threshold < 1 {
-		return fmt.Errorf("validate options failed (opts=%v): %w", opts, ErrInvalidThreshold)
+		return errors.Detailf(ErrInvalidThreshold, "validate options failed (opts=%v)", opts)
 	}
 
 	if opts.Threshold > 1000 {
-		return fmt.Errorf("validate options failed (opts=%v): %w", opts, ErrThresholdTooLarge)
+		return errors.Detailf(ErrThresholdTooLarge, "validate options failed (opts=%v)", opts)
 	}
 
 	if len(opts.DetectionMethods) == 0 {
-		return fmt.Errorf("validate options failed (opts=%v): %w", opts, ErrNoDetectionMethods)
+		return errors.Detailf(ErrNoDetectionMethods, "validate options failed (opts=%v)", opts)
 	}
 
 	if opts.MaxFileSize < 0 {
-		return fmt.Errorf("validate options failed (opts=%v): %w", opts, ErrInvalidMaxFileSize)
+		return errors.Detailf(ErrInvalidMaxFileSize, "validate options failed (opts=%v)", opts)
 	}
 
 	if opts.MaxWorkers < 1 {
-		return fmt.Errorf("validate options failed (opts=%v): %w", opts, ErrInvalidMaxWorkers)
+		return errors.Detailf(ErrInvalidMaxWorkers, "validate options failed (opts=%v)", opts)
 	}
 
 	if opts.Timeout < 0 {
-		return fmt.Errorf("validate options failed (opts=%v): %w", opts, ErrInvalidTimeout)
+		return errors.Detailf(ErrInvalidTimeout, "validate options failed (opts=%v)", opts)
 	}
 
 	// Validate detection methods using SDK's own type — no config dependency
 	for _, method := range opts.DetectionMethods {
 		if !method.IsValid() {
-			return fmt.Errorf("validate options failed (opts=%v): %w: %s", opts, ErrUnsupportedMethod, method)
+			return errors.Detailf(ErrUnsupportedMethod, "validate options failed (opts=%v): %s", opts, method)
 		}
 	}
 
