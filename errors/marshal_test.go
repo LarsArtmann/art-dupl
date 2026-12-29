@@ -23,7 +23,7 @@ func assertUnwrapsToCause(t *testing.T, err, cause error, msg string) {
 
 func TestMarshalError(t *testing.T) {
 	t.Run("typed json error becomes json.unsupported_type", func(t *testing.T) {
-		cause := &json.UnmarshalTypeError{Value: "string", Type: reflect.TypeOf(0)}
+		cause := &json.UnmarshalTypeError{Value: "string", Type: reflect.TypeFor[int]()}
 
 		result := HandleMarshalingError("marshal", "test data", cause)
 		if result == nil {

@@ -36,10 +36,7 @@ func HandleMarshalingError(operation, context string, err error) error {
 		return nil
 	}
 
-	_, isUnmarshalTypeErr := errors.AsType[*json.UnmarshalTypeError](err)
-	_, isUnsupportedTypeErr := errors.AsType[*json.UnsupportedTypeError](err)
-	_, isUnsupportedValueErr := errors.AsType[*json.UnsupportedValueError](err)
-	if isUnmarshalTypeErr || isUnsupportedTypeErr || isUnsupportedValueErr {
+	if isUnsupportedJSONError(err) {
 		return DetailCause(ErrUnsupportedType, err, operation+" "+context)
 	}
 
@@ -48,6 +45,16 @@ func HandleMarshalingError(operation, context string, err error) error {
 	}
 
 	return Annotate(err, errorfamily.Orchestration, "json.marshal", operation+" "+context)
+}
+
+// isUnsupportedJSONError reports whether err is one of encoding/json's typed
+// complaints about a value or a type it cannot represent.
+func isUnsupportedJSONError(err error) bool {
+	_, isUnmarshalTypeErr := errors.AsType[*json.UnmarshalTypeError](err)
+	_, isUnsupportedTypeErr := errors.AsType[*json.UnsupportedTypeError](err)
+	_, isUnsupportedValueErr := errors.AsType[*json.UnsupportedValueError](err)
+
+	return isUnmarshalTypeErr || isUnsupportedTypeErr || isUnsupportedValueErr
 }
 
 // marshalJSON marshals v and wraps any error via HandleMarshalingError.
