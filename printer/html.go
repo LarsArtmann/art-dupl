@@ -11,6 +11,8 @@ import (
 
 	"github.com/LarsArtmann/art-dupl/config"
 	"github.com/LarsArtmann/art-dupl/domain"
+	"github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // classificationStats tracks counts for HTML summary.
@@ -322,11 +324,13 @@ func (p *htmlprinter) OutputHTML(threshold int, sortBy config.SortCriteria) erro
 			sortBy,
 		)
 		if err != nil {
-			return fmt.Errorf(
-				"output HTML (threshold: %d, sortBy: %s): %w",
+			return errors.Annotatef(
+				err,
+				errorfamily.Infrastructure,
+				"report.html",
+				"output HTML (threshold: %d, sortBy: %s)",
 				threshold,
 				sortBy.String(),
-				err,
 			)
 		}
 	}
