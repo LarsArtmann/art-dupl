@@ -1,6 +1,7 @@
 package cache
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -8,6 +9,7 @@ import (
 	"time"
 
 	"github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // Metadata contains cache metadata.
@@ -37,7 +39,7 @@ func (fc *FileCache) loadMetadata() {
 		return
 	}
 
-	_ = errors.SafeUnmarshal(data, &fc.metadata, "cache metadata")
+	_ = json.Unmarshal(data, &fc.metadata)
 
 	if fc.metadata.Version != 0 && fc.metadata.Version != CacheVersion {
 		fmt.Fprintf(os.Stderr,
@@ -62,12 +64,18 @@ func (fc *FileCache) saveMetadata() error {
 
 	data, err := errors.SafeMarshalIndent(snapshot, "", "  ", "cache metadata")
 	if err != nil {
-		return errors.Wrap(err, errors.CacheError, "failed to marshal cache metadata")
+		return errors.Annotate(err, errorfamily.Orchestration, "cache.metadata", "failed to marshal cache metadata")
 	}
 
 	err = os.WriteFile(metadataPath, data, cacheFilePerms)
 	if err != nil {
-		return errors.WrapFile(err, metadataPath, "write")
+		return errors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"cache.metadata",
+			"write cache metadata file %s",
+			metadataPath,
+		)
 	}
 
 	return nil
