@@ -9,9 +9,11 @@ import (
 	"time"
 
 	"github.com/LarsArtmann/art-dupl/config"
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/job"
 	"github.com/LarsArtmann/art-dupl/printer"
 	"github.com/LarsArtmann/art-dupl/syntax"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // runAllModes runs all detection methods and generates all output formats.
@@ -28,11 +30,13 @@ func runAllModes(ctx context.Context, cfg *config.Config, sortBy, outputDir stri
 
 	err := os.MkdirAll(outputDir, 0o750)
 	if err != nil {
-		return fmt.Errorf(
-			"failed to create output directory %q (sortBy=%s): %w",
+		return errors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"report.output_dir",
+			"failed to create output directory %q (sortBy=%s)",
 			outputDir,
 			sortBy,
-			err,
 		)
 	}
 
@@ -47,22 +51,26 @@ func runAllModes(ctx context.Context, cfg *config.Config, sortBy, outputDir stri
 	// Run analysis once
 	duplChan, parseStats, _, _, err := executeAnalysis(ctx, cfg, cfg.Paths, cfg.OutputFormat, stderr)
 	if err != nil {
-		return fmt.Errorf(
-			"analysis failed for paths %v (sortBy=%s, outputDir=%s): %w",
+		return errors.Annotatef(
+			err,
+			errorfamily.Orchestration,
+			"analysis.failed",
+			"analysis failed for paths %v (sortBy=%s, outputDir=%s)",
 			cfg.Paths,
 			sortBy,
 			outputDir,
-			err,
 		)
 	}
 
 	// Check for cancellation after analysis completes
 	if ctx.Err() != nil {
-		return fmt.Errorf(
-			"context cancelled (sortBy=%s, outputDir=%s): %w",
+		return errors.Annotatef(
+			ctx.Err(),
+			errorfamily.Transient,
+			"analysis.canceled",
+			"context cancelled (sortBy=%s, outputDir=%s)",
 			sortBy,
 			outputDir,
-			ctx.Err(),
 		)
 	}
 
@@ -100,15 +108,15 @@ func runAllModes(ctx context.Context, cfg *config.Config, sortBy, outputDir stri
 			stderr,
 		)
 		if err != nil {
-			return fmt.Errorf(
-				"write format file failed (matches=%v, parseStats=%v, format=%s, filename=%s, sortByEnum=%s, detectionMethodStr=%s): %w",
-				matches,
-				parseStats,
+			return errors.Annotatef(
+				err,
+				errorfamily.Infrastructure,
+				"report.write",
+				"write format file failed (format=%s, filename=%s, sortBy=%s, detectionMethod=%s)",
 				format,
 				filename,
 				sortByEnum,
 				detectionMethodStr,
-				err,
 			)
 		}
 
@@ -137,7 +145,13 @@ func writeFormatFile(
 	// #nosec G304 -- filename is constructed from controlled config output dir and format
 	file, err := os.Create(filename)
 	if err != nil {
-		return fmt.Errorf("failed to create output file %q: %w", filename, err)
+		return errors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"report.write",
+			"failed to create output file %q",
+			filename,
+			)
 	}
 
 	defer func() {
@@ -206,15 +220,15 @@ func writeFormatFile(
 		suppression,
 	)
 	if err != nil {
-		return fmt.Errorf(
-			"failed to print %s format (matches=%v, parseStats=%v, filename=%s, sortByEnum=%s, detectionMethodStr=%s): %w",
+		return errors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"report.print",
+			"failed to print %s format (filename=%s, sortBy=%s, detectionMethod=%s)",
 			format,
-			matches,
-			parseStats,
 			filename,
 			sortByEnum,
 			detectionMethodStr,
-			err,
 		)
 	}
 
