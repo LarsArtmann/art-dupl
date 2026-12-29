@@ -6,8 +6,8 @@ import (
 	"sort"
 	"time"
 
-	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/detection"
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/job"
 	"github.com/LarsArtmann/art-dupl/suffixtree"
 	"github.com/LarsArtmann/art-dupl/syntax"
@@ -85,7 +85,12 @@ func (d *detector) buildPipelineWithTypeData(
 	select {
 	case err := <-done:
 		if err != nil {
-			return nil, errors.Annotate(err, errorfamily.Orchestration, "analysis.tree_build", "suffix tree build failed")
+			return nil, errors.Annotate(
+				err,
+				errorfamily.Orchestration,
+				"analysis.tree_build",
+				"suffix tree build failed",
+			)
 		}
 	case <-ctx.Done():
 		return nil, errors.Annotatef(
@@ -109,7 +114,12 @@ func (d *detector) buildPipelineWithTypeData(
 	if err := tree.Update(
 		&syntax.Node{Type: -1},
 	); err != nil {
-		return nil, errors.Annotate(err, errorfamily.Orchestration, "analysis.tree_build", "suffix tree terminator update failed")
+		return nil, errors.Annotate(
+			err,
+			errorfamily.Orchestration,
+			"analysis.tree_build",
+			"suffix tree terminator update failed",
+		)
 	}
 
 	d.reportProgress(60, "Building suffix tree", "")
