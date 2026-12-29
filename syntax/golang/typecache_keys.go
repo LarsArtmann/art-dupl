@@ -14,10 +14,9 @@ import (
 	"slices"
 	"strings"
 
-	"golang.org/x/tools/go/packages"
-
 	duplerrors "github.com/LarsArtmann/art-dupl/errors"
 	errorfamily "github.com/larsartmann/go-error-family"
+	"golang.org/x/tools/go/packages"
 )
 
 const (
@@ -222,7 +221,13 @@ func listPackageGraph(ctx context.Context, moduleDir string, files []string) (*p
 
 	loaded, err := packages.Load(cfg, patterns...)
 	if err != nil {
-		return nil, duplerrors.Annotatef(err, errorfamily.Infrastructure, "type_load.list", "listing the packages of %d files", len(files))
+		return nil, duplerrors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"type_load.list",
+			"listing the packages of %d files",
+			len(files),
+		)
 	}
 
 	graph := &packageGraph{byFile: make(map[string]*packages.Package, len(files))}
