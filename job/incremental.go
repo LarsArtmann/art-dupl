@@ -2,23 +2,27 @@ package job
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"os"
 	"sync"
 	"time"
 
 	"github.com/LarsArtmann/art-dupl/cache"
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/pkg/logger"
 	"github.com/LarsArtmann/art-dupl/syntax"
 	"github.com/LarsArtmann/art-dupl/syntax/golang"
+	errorfamily "github.com/larsartmann/go-error-family"
 	"golang.org/x/sync/singleflight"
 )
 
 // errUnexpectedSingleflightType is returned when a singleflight result does not
 // have the expected []*syntax.Node type. This should be unreachable since the
 // callback is internal, but the type assertion is guarded defensively.
-var errUnexpectedSingleflightType = errors.New("unexpected singleflight result type")
+var errUnexpectedSingleflightType error = errorfamily.NewOrchestration(
+	"internal.singleflight_type",
+	"unexpected singleflight result type",
+)
 
 // IncrementalParser parses files with caching support.
 // It uses content hashing to detect unchanged files and loads cached AST nodes.
@@ -350,7 +354,7 @@ func (ip *IncrementalParser) parseFile(file string) ([]*syntax.Node, int, bool) 
 
 		ast, _, parseErr := ParseFileByExtensionWithConfig(file, ip.mode, ip.typeInfos.LookupPreloaded(file))
 		if parseErr != nil {
-			return nil, fmt.Errorf("parse file: %w", parseErr)
+			return nil, errors.Annotatef(parseErr, errorfamily.Orchestration, "parse.file", "parse file %s", file)
 		}
 
 		nodes := syntax.SerializeWithMaxChildren(ast, ip.maxChildren)
@@ -387,7 +391,7 @@ func (ip *IncrementalParser) parseFile(file string) ([]*syntax.Node, int, bool) 
 	// on the rare wait-then-cached race and costs one extra clone per group.
 	parsedNodes, ok := v.([]*syntax.Node)
 	if !ok {
-		return ip.handleFileError(file, fmt.Errorf("%w: %T", errUnexpectedSingleflightType, v), "parse")
+		return ip.handleFileError(file, errors.Detailf(errUnexpectedSingleflightType, "%T", v), "parse")
 	}
 
 	return stampFilename(syntax.CloneNodes(parsedNodes), file), lines, false
