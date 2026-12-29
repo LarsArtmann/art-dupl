@@ -2,18 +2,18 @@ package cmd
 
 import (
 	"context"
-	"fmt"
 	"io"
 	"os"
 
 	"github.com/LarsArtmann/art-dupl/baseline"
 	"github.com/LarsArtmann/art-dupl/config"
 	"github.com/LarsArtmann/art-dupl/domain"
-	duplerrors "github.com/LarsArtmann/art-dupl/errors"
+	"github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/internal/jsonutil"
 	"github.com/LarsArtmann/art-dupl/printer"
 	"github.com/LarsArtmann/art-dupl/printer/actionability"
 	"github.com/LarsArtmann/art-dupl/syntax"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // runDiffReport runs clone detection, then compares the results against a
@@ -27,14 +27,12 @@ func runDiffReport(
 	stderr io.Writer,
 ) error {
 	if !baseline.Exists(baselinePath) {
-		return duplerrors.NewValidationError(
-			fmt.Sprintf("baseline file %s not found; run `art-dupl baseline` first", baselinePath), nil,
-		)
+		return errorfamily.Newf(errorfamily.Rejection, "usage.baseline_path", "baseline file %s not found; run `art-dupl baseline` first", baselinePath)
 	}
 
 	bf, err := baseline.Load(baselinePath)
 	if err != nil {
-		return duplerrors.Wrap(err, duplerrors.IOError, "loading baseline "+baselinePath)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "baseline.read", "loading baseline %s", baselinePath)
 	}
 
 	// The diff report is only as meaningful as the hash space it compares in:
@@ -65,7 +63,7 @@ func runDiffReport(
 
 	currentGroups, err := collectCurrentGroups(keys, groups, mergedConfig, suppression)
 	if err != nil {
-		return fmt.Errorf("collecting clone groups: %w", err)
+		return errors.Annotate(err, errorfamily.Orchestration, "analysis.collect", "collecting clone groups")
 	}
 
 	report := printer.NewDiffReport(currentGroups, bf)
@@ -75,7 +73,7 @@ func runDiffReport(
 	}
 
 	if err := printer.PrintDiffText(os.Stdout, report); err != nil {
-		return fmt.Errorf("write diff report: %w", err)
+		return errors.Annotate(err, errorfamily.Infrastructure, "report.diff_write", "write diff report")
 	}
 
 	return nil
@@ -110,7 +108,7 @@ func collectCurrentGroups(
 			printer.WithDisabledPatterns(suppression.DisabledPatterns),
 		)
 		if err != nil {
-			return nil, fmt.Errorf("processing clones for group %s: %w", k, err)
+			return nil, errors.Annotatef(err, errorfamily.Orchestration, "clone.process", "processing clones for group %s", k)
 		}
 
 		if shouldSuppressGroup(group, suppression) && !suppression.ShowSuppressed {
@@ -126,11 +124,11 @@ func collectCurrentGroups(
 func outputDiffJSON(report printer.DiffReport) error {
 	data, err := jsonutil.MarshalIndent(report, "", "  ")
 	if err != nil {
-		return fmt.Errorf("marshal diff report: %w", err)
+		return errors.Annotate(err, errorfamily.Orchestration, "json.marshal", "marshal diff report")
 	}
 
 	if _, err := os.Stdout.Write(data); err != nil {
-		return fmt.Errorf("write diff report: %w", err)
+		return errors.Annotate(err, errorfamily.Infrastructure, "report.diff_write", "write diff report")
 	}
 
 	return nil
