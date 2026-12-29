@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	duplerrors "github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 func TestCopyToBufferSurfacesCopyError(t *testing.T) {
@@ -133,8 +133,8 @@ func TestCaptureStdoutStderrTagsCopyFailureAsIOError(t *testing.T) {
 		t.Fatal("err = nil, want an IO-tagged copy failure")
 	}
 
-	if !duplerrors.Is(err, duplerrors.IOError) {
-		t.Errorf("err = %v, want IO category (duplerrors.Is with duplerrors.IOError)", err)
+	if got := errorfamily.Classify(err); got != errorfamily.Orchestration {
+		t.Errorf("err = %v, want Orchestration family (errorfamily.Classify), got %v", err, got)
 	}
 
 	if !errors.Is(err, io.ErrClosedPipe) {
@@ -167,8 +167,8 @@ func TestCaptureStdoutStderrKeepsFnErrorAlongCopyFailure(t *testing.T) {
 		t.Errorf("err = %v, want errors.Is(err, io.ErrClosedPipe)", err)
 	}
 
-	if !duplerrors.Is(err, duplerrors.IOError) {
-		t.Errorf("err = %v, want IO category (duplerrors.Is with duplerrors.IOError)", err)
+	if got := errorfamily.Classify(err); got != errorfamily.Orchestration {
+		t.Errorf("err = %v, want Orchestration family (errorfamily.Classify), got %v", err, got)
 	}
 }
 
