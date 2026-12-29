@@ -6,8 +6,8 @@ import (
 	"os"
 	"time"
 
-		errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/domain"
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/pkg/logger"
 	errorfamily "github.com/larsartmann/go-error-family"
 )
