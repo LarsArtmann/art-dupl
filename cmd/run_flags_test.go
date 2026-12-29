@@ -10,8 +10,9 @@ import (
 	"testing"
 
 	"github.com/LarsArtmann/art-dupl/config"
-	duplerrors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/spf13/cobra"
+
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 func TestPrintBuildingStatus_QuietSuppresses(t *testing.T) {
@@ -161,7 +162,7 @@ func TestParseOutputFormat(t *testing.T) {
 func TestExitCodeForError_WrappedInternal(t *testing.T) {
 	t.Parallel()
 
-	wrapped := fmt.Errorf("outer: %w", duplerrors.NewInternalError("inner boom", nil))
+	wrapped := fmt.Errorf("outer: %w", errorfamily.NewOrchestration("internal.test_wrapped", "inner boom"))
 
 	got := ExitCodeForError(wrapped)
 	if got != ExitInternalError {
@@ -172,7 +173,7 @@ func TestExitCodeForError_WrappedInternal(t *testing.T) {
 func TestExitCodeForError_WrappedValidation(t *testing.T) {
 	t.Parallel()
 
-	orig := duplerrors.NewValidationError("bad threshold", nil)
+	orig := errorfamily.NewRejection("usage.threshold", "bad threshold")
 	wrapped := errors.Join(orig, errors.New("extra context"))
 
 	got := ExitCodeForError(wrapped)
