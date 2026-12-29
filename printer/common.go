@@ -7,6 +7,7 @@ import (
 
 	duplerrors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/syntax"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 func findLineBeg(file []byte, index int) int {
@@ -131,10 +132,11 @@ func canStripTabs(block []byte, start, count int) bool {
 	return true
 }
 
-// writeFormattedOutput writes data to the writer with proper error wrapping.
+// writeFormattedOutput writes data to the writer, annotating write errors
+// with a coded infrastructure error.
 func writeFormattedOutput(w io.Writer, data []byte, formatName string) error {
 	if _, err := w.Write(data); err != nil {
-		return duplerrors.WrapIO(err, formatName, "write")
+		return duplerrors.Annotatef(err, errorfamily.Infrastructure, "report.write", "write %s", formatName)
 	}
 
 	return nil
