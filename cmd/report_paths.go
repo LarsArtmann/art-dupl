@@ -2,17 +2,16 @@ package cmd
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"time"
 
 	"github.com/LarsArtmann/art-dupl/config"
-	duplerrors "github.com/LarsArtmann/art-dupl/errors"
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/job"
 	"github.com/LarsArtmann/art-dupl/syntax"
+	errorfamily "github.com/larsartmann/go-error-family"
 	"github.com/spf13/cobra"
 )
 
@@ -61,20 +60,20 @@ func validateJSONOutTarget(cmd *cobra.Command, format config.OutputFormat) error
 			continue
 		}
 
-		return duplerrors.NewValidationError(
-			fmt.Sprintf(
-				"--json-out cannot be combined with --%s, which %s, so nothing would render the JSON document; drop one of the two flags",
-				mode.flag,
-				mode.instead,
-			),
-			nil,
+		return errorfamily.Newf(
+			errorfamily.Rejection,
+			"usage.json_out",
+			"--json-out cannot be combined with --%s, which %s, so nothing would render the JSON document; drop one of the two flags",
+			mode.flag,
+			mode.instead,
 		)
 	}
 
 	if baselinePath, _ := cmd.Flags().GetString("diff-report"); baselinePath != "" {
-		return duplerrors.NewValidationError(
+		return errorfamily.New(
+			errorfamily.Rejection,
+			"usage.json_out",
 			"--json-out cannot be combined with --diff-report, which renders its own comparison report; drop one of the two flags",
-			nil,
 		)
 	}
 
@@ -112,17 +111,18 @@ func rejectStdoutJSONOut(cmd *cobra.Command) error {
 		return nil
 	}
 
-	return duplerrors.NewValidationError(
+	return errorfamily.New(
+		errorfamily.Rejection,
+		"usage.json_out",
 		"--json-out - is not supported: stdout carries the primary report, so a sidecar written there would corrupt it; "+
 			"drop --json-out and use --json (or --format json), or name a file",
-		nil,
 	)
 }
 
 // writeJSONOutFile creates the --json-out sidecar at target and the
 // directories above it, hands the file to write, and always closes it. A
-// close failure is joined into the result: a lost flush must not look like a
-// written document.
+// close failure is folded into the write failure's message: a lost flush must
+// not look like a written document.
 func writeJSONOutFile(target string, write func(file *os.File) error) error {
 	if err := ensureParentDir(target); err != nil {
 		return err
@@ -131,13 +131,20 @@ func writeJSONOutFile(target string, write func(file *os.File) error) error {
 	// #nosec G304 -- the path is the user's own --json-out argument
 	file, err := os.Create(target)
 	if err != nil {
-		return duplerrors.Wrap(err, duplerrors.IOError, "create --json-out file "+target)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "report.json_out", "create --json-out file %s", target)
 	}
 
 	writeErr := write(file)
 
 	if closeErr := file.Close(); closeErr != nil {
-		return errors.Join(writeErr, duplerrors.Wrap(closeErr, duplerrors.IOError, "close --json-out file "+target))
+		return errors.Annotatef(
+			writeErr,
+			errorfamily.Infrastructure,
+			"report.json_out",
+			"write --json-out file %s (closing the file failed too: %v)",
+			target,
+			closeErr,
+		)
 	}
 
 	return writeErr
@@ -152,14 +159,13 @@ func rejectSameDestination(target, other, otherPath, remedy string) error {
 		return nil
 	}
 
-	return duplerrors.NewValidationError(
-		fmt.Sprintf(
-			"--json-out %s and %s both point at the same file, so the second write would overwrite the first; %s",
-			target,
-			other,
-			remedy,
-		),
-		nil,
+	return errorfamily.Newf(
+		errorfamily.Rejection,
+		"usage.json_out",
+		"--json-out %s and %s both point at the same file, so the second write would overwrite the first; %s",
+		target,
+		other,
+		remedy,
 	)
 }
 
@@ -253,7 +259,7 @@ func writeJSONOut(
 		stderr,
 	)
 	if err != nil {
-		return duplerrors.Wrap(err, duplerrors.IOError, "--json-out file "+target)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "report.json_out", "write --json-out file %s", target)
 	}
 
 	return nil
@@ -269,7 +275,7 @@ func ensureParentDir(path string) error {
 
 	err := os.MkdirAll(dir, 0o750)
 	if err != nil {
-		return duplerrors.Wrap(err, duplerrors.IOError, "creating report directory "+dir)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "report.output_dir", "create report directory %s", dir)
 	}
 
 	return nil

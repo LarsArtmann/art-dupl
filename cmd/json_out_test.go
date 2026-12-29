@@ -13,10 +13,10 @@ import (
 	"testing"
 
 	"github.com/LarsArtmann/art-dupl/config"
-	duplerrors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/internal/testutil"
 	"github.com/LarsArtmann/art-dupl/printer"
 	"github.com/LarsArtmann/art-dupl/syntax"
+	errorfamily "github.com/larsartmann/go-error-family"
 	"github.com/spf13/cobra"
 )
 
@@ -65,8 +65,8 @@ func TestValidateJSONOutTargetRejectsNonRenderingModes(t *testing.T) {
 			t.Fatalf("%s with --json-out must be rejected (the file would never be written)", mode)
 		}
 
-		if !duplerrors.Is(err, duplerrors.ValidationError) {
-			t.Errorf("%s rejection must be a validation error (exit 2), got %T: %v", mode, err, err)
+		if errorfamily.Classify(err) != errorfamily.Rejection {
+			t.Errorf("%s rejection must be a Rejection (exit 2), got %T: %v", mode, err, err)
 		}
 
 		if !strings.Contains(err.Error(), mode) {
@@ -85,8 +85,8 @@ func TestValidateJSONOutTargetRejectsDiffReport(t *testing.T) {
 		t.Fatal("--diff-report with --json-out must be rejected")
 	}
 
-	if !duplerrors.Is(err, duplerrors.ValidationError) {
-		t.Errorf("expected validation error (exit 2), got %T: %v", err, err)
+	if errorfamily.Classify(err) != errorfamily.Rejection {
+		t.Errorf("expected a Rejection (exit 2), got %T: %v", err, err)
 	}
 }
 
@@ -125,7 +125,10 @@ func TestValidateJSONOutTargetRejectsTerminalHTMLDefaultPath(t *testing.T) {
 
 	// The same target is fine for a non-HTML primary format: nothing else
 	// writes that path there.
-	if err := validateJSONOutTarget(jsonOutTestCmd(t, "--json-out", defaultHTMLReportPath), config.OutputFormatText); err != nil {
+	if err := validateJSONOutTarget(
+		jsonOutTestCmd(t, "--json-out", defaultHTMLReportPath),
+		config.OutputFormatText,
+	); err != nil {
 		t.Errorf("text output must allow any --json-out path, got %v", err)
 	}
 }
@@ -406,7 +409,10 @@ func TestJSONOutWithEveryPrimaryFormat(t *testing.T) {
 			name:    "--simple-json",
 			primary: []string{"--simple-json"},
 			checkOutput: func(t *testing.T, stdout string) {
-				if trimmed := strings.TrimSpace(stdout); !strings.HasPrefix(trimmed, "[") || !strings.Contains(trimmed, "a.go") {
+				if trimmed := strings.TrimSpace(
+					stdout,
+				); !strings.HasPrefix(trimmed, "[") ||
+					!strings.Contains(trimmed, "a.go") {
 					t.Errorf("primary --simple-json output is not the impact array:\n%s", stdout)
 				}
 			},
