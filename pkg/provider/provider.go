@@ -30,15 +30,14 @@ import (
 	"runtime/debug"
 
 	"github.com/LarsArtmann/art-dupl/domain"
+	duplerrors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/internal/accept"
 	"github.com/LarsArtmann/art-dupl/internal/gitignore"
 	"github.com/LarsArtmann/art-dupl/pkg/artdupl"
 	"github.com/LarsArtmann/art-dupl/printer/finding"
+	errorfamily "github.com/larsartmann/go-error-family"
 	gofinding "github.com/larsartmann/go-finding"
 	toolsdk "github.com/larsartmann/go-finding/toolsdk"
-
-	duplerrors "github.com/LarsArtmann/art-dupl/errors"
-	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // modulePath is this repository's Go module path, used to resolve the
@@ -171,7 +170,13 @@ func (cloneDetector) detectWithCoverage(ctx context.Context) ([]gofinding.Findin
 
 	files, err := collectSourceFiles(dir, gitignore.LoadTree(dir, io.Discard))
 	if err != nil {
-		return nil, 0, duplerrors.Annotatef(err, errorfamily.Infrastructure, "provider.collect", "collect source files under %s", dir)
+		return nil, 0, duplerrors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"provider.collect",
+			"collect source files under %s",
+			dir,
+		)
 	}
 
 	if len(files) == 0 {
@@ -187,14 +192,26 @@ func (cloneDetector) detectWithCoverage(ctx context.Context) ([]gofinding.Findin
 	// unchanged: validation never inspects consumer values).
 	threshold, err := toolsdk.IntFromContext(ctx, providerOptionThreshold, artdupl.DefaultThreshold)
 	if err != nil {
-		return nil, 0, duplerrors.Annotatef(err, errorfamily.Rejection, "provider.threshold_option", "read %q option", providerOptionThreshold)
+		return nil, 0, duplerrors.Annotatef(
+			err,
+			errorfamily.Rejection,
+			"provider.threshold_option",
+			"read %q option",
+			providerOptionThreshold,
+		)
 	}
 
 	opts.Threshold = threshold
 
 	emitSuppressed, err := toolsdk.BoolFromContext(ctx, providerOptionEmitSuppressedAccepted, false)
 	if err != nil {
-		return nil, 0, duplerrors.Annotatef(err, errorfamily.Rejection, "provider.option", "read %q option", providerOptionEmitSuppressedAccepted)
+		return nil, 0, duplerrors.Annotatef(
+			err,
+			errorfamily.Rejection,
+			"provider.option",
+			"read %q option",
+			providerOptionEmitSuppressedAccepted,
+		)
 	}
 
 	var acceptedSet *accept.AcceptedSet
@@ -204,7 +221,12 @@ func (cloneDetector) detectWithCoverage(ctx context.Context) ([]gofinding.Findin
 
 	detector, err := artdupl.NewDetector(opts)
 	if err != nil {
-		return nil, 0, duplerrors.Annotate(err, errorfamily.Orchestration, "provider.detector", "create art-dupl detector")
+		return nil, 0, duplerrors.Annotate(
+			err,
+			errorfamily.Orchestration,
+			"provider.detector",
+			"create art-dupl detector",
+		)
 	}
 
 	defer func() { _ = detector.Close() }()
@@ -217,7 +239,13 @@ func (cloneDetector) detectWithCoverage(ctx context.Context) ([]gofinding.Findin
 			return []gofinding.Finding{}, len(files), nil
 		}
 
-		return nil, 0, duplerrors.Annotatef(err, errorfamily.Orchestration, "provider.detect", "detect clones in %s", dir)
+		return nil, 0, duplerrors.Annotatef(
+			err,
+			errorfamily.Orchestration,
+			"provider.detect",
+			"detect clones in %s",
+			dir,
+		)
 	}
 
 	findings := findingsFromGroups(result.CloneGroups, acceptedSet)
