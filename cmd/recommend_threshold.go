@@ -6,7 +6,9 @@ import (
 	"os"
 	"path/filepath"
 
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/config"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // Threshold recommendation boundaries based on codebase size.
@@ -93,7 +95,7 @@ func runRecommendThreshold(ctx context.Context, cfg *config.Config) error {
 	)
 
 	if _, err := os.Stdout.WriteString(output); err != nil {
-		return fmt.Errorf("write threshold recommendation: %w", err)
+		return errors.Annotate(err, errorfamily.Infrastructure, "report.recommend_threshold", "write threshold recommendation")
 	}
 
 	return nil
