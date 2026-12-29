@@ -9,32 +9,27 @@ import (
 	"time"
 
 	"github.com/LarsArtmann/art-dupl/config"
-	duplerrors "github.com/LarsArtmann/art-dupl/errors"
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/internal/utils"
 	"github.com/LarsArtmann/art-dupl/printer"
 	"github.com/LarsArtmann/art-dupl/printer/actionability"
 	"github.com/LarsArtmann/art-dupl/syntax"
 	"github.com/charmbracelet/x/term"
+	errorfamily "github.com/larsartmann/go-error-family"
 	"github.com/spf13/cobra"
 )
 
-// wrapAnalysisError wraps an analysis error with context about the paths being analyzed.
+// wrapAnalysisError annotates an analysis error with context about the paths
+// being analyzed.
 func wrapAnalysisError(err error, paths []string) error {
-	return duplerrors.Wrap(
-		err,
-		duplerrors.AnalysisError,
-		fmt.Sprintf("analysis failed for paths %v", paths),
-	)
+	return errors.Annotatef(err, errorfamily.Orchestration, "analysis.failed", "analysis failed for paths %v", paths)
 }
 
 // setDetectionMethods parses and sets detection methods from flag value.
 func setDetectionMethods(appConfig *config.Config, detectionMethods string) error {
 	parsedMethods, err := config.ParseDetectionMethods(detectionMethods)
 	if err != nil {
-		return duplerrors.WrapValidation(
-			err,
-			fmt.Sprintf("invalid detection methods %q", detectionMethods),
-		)
+		return errors.Annotatef(err, errorfamily.Rejection, "usage.detection_methods", "invalid detection methods %q", detectionMethods)
 	}
 
 	appConfig.DetectionMethods = parsedMethods
@@ -83,7 +78,7 @@ func runCmd(cmd *cobra.Command, args []string) error {
 
 	_, err := config.ParseSortCriteria(sortBy)
 	if err != nil {
-		return duplerrors.WrapValidation(err, fmt.Sprintf("invalid --sort value %q", sortBy))
+		return errors.Annotatef(err, errorfamily.Rejection, "usage.sort", "invalid --sort value %q", sortBy)
 	}
 
 	mergedConfig, err := BuildConfigFromFlags(cmd, args)
@@ -100,10 +95,7 @@ func runCmd(cmd *cobra.Command, args []string) error {
 
 	err = config.ValidateConfig(mergedConfig)
 	if err != nil {
-		return duplerrors.WrapValidation(
-			err,
-			fmt.Sprintf("configuration validation failed (paths: %v)", mergedConfig.Paths),
-		)
+		return errors.Annotatef(err, errorfamily.Rejection, "usage.config", "configuration validation failed (paths: %v)", mergedConfig.Paths)
 	}
 
 	ctx := cmd.Context()
@@ -274,15 +266,7 @@ func runStandardAnalysis(
 	timing.recordPrintPhase(ctx, printStart)
 
 	if err != nil {
-		return duplerrors.Wrap(
-			err,
-			duplerrors.AnalysisError,
-			fmt.Sprintf(
-				"failed to print duplicates (sortBy: %s, threshold: %d)",
-				sortBy,
-				mergedConfig.Threshold,
-			),
-		)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "report.print", "failed to print duplicates (sortBy: %s, threshold: %d)", sortBy, mergedConfig.Threshold)
 	}
 
 	// Human-readable channels only: machine formats (JSON, SARIF, plumbing,
@@ -363,13 +347,13 @@ func resolveHTMLOutput(
 
 	if dir := filepath.Dir(target); dir != "" && dir != "." {
 		if err := os.MkdirAll(dir, 0o750); err != nil {
-			return nil, nil, duplerrors.Wrap(err, duplerrors.IOError, "creating HTML output directory "+dir)
+			return nil, nil, errors.Annotatef(err, errorfamily.Infrastructure, "report.output_dir", "creating HTML output directory %s", dir)
 		}
 	}
 
 	f, err := os.Create(target)
 	if err != nil {
-		return nil, nil, duplerrors.Wrap(err, duplerrors.IOError, "creating HTML output file "+target)
+		return nil, nil, errors.Annotatef(err, errorfamily.Infrastructure, "report.html", "creating HTML output file %s", target)
 	}
 
 	if auto {
