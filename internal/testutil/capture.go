@@ -94,8 +94,9 @@ func CaptureStdoutStderr(fn func() error) (stdout, stderr []byte, err error) {
 
 // joinCaptureError merges fn's error with the pipe-copy errors: when both
 // copies succeeded it returns fnErr unchanged so callers' errors.Is checks
-// keep working, and when a copy failed it tags the combined error with the
-// IO category while every cause stays reachable via errors.Is/As.
+// keep working, and when a copy failed it annotates the combined error with
+// the Orchestration family and the testutil.capture_copy code while every
+// cause stays reachable via errors.Is/As.
 func joinCaptureError(fnErr, stdoutErr, stderrErr error) error {
 	if stdoutErr == nil && stderrErr == nil {
 		return fnErr
