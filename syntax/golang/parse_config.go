@@ -1,9 +1,8 @@
 package golang
 
 import (
-	"fmt"
-
 	"github.com/LarsArtmann/art-dupl/domain"
+	"github.com/LarsArtmann/art-dupl/errors"
 )
 
 // ErrInvalidDetectionMode aliases the domain-level sentinel so that
@@ -58,7 +57,7 @@ func MustParseConfig(mode DetectionMode) ParseConfig {
 // Validate returns nil if the config is valid, otherwise an error describing the problem.
 func (cfg ParseConfig) Validate() error {
 	if !cfg.Mode.IsValid() {
-		return fmt.Errorf("%w: %q", ErrInvalidDetectionMode, cfg.Mode)
+		return errors.Detailf(ErrInvalidDetectionMode, "%q", cfg.Mode)
 	}
 
 	return nil
