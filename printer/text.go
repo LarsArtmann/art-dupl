@@ -10,6 +10,7 @@ import (
 	"github.com/LarsArtmann/art-dupl/domain"
 	duplerrors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/dustin/go-humanize"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // maxPreviewRunes limits the code preview shown after each clone location
@@ -106,18 +107,18 @@ func (p *TextPrinter) PrintClones(
 	isFileDupe := p.isFileDupe
 
 	if err := p.writeGroupHeader(isFileDupe, clones); err != nil {
-		return duplerrors.Wrap(err, duplerrors.InternalError, "write group header")
+		return duplerrors.Annotate(err, errorfamily.Infrastructure, "report.write", "write group header")
 	}
 
 	if len(clones) > 0 && clones[0].Classification.GenericsCandidate {
 		if err := p.writeGenericsHint(clones[0].Classification); err != nil {
-			return duplerrors.Wrap(err, duplerrors.InternalError, "write generics hint")
+			return duplerrors.Annotate(err, errorfamily.Infrastructure, "report.write", "write generics hint")
 		}
 	}
 
 	if p.explain && len(clones) > 0 {
 		if err := p.writeExplanation(representativeClassification(clones), len(clones)); err != nil {
-			return duplerrors.Wrap(err, duplerrors.InternalError, "write explanation")
+			return duplerrors.Annotate(err, errorfamily.Infrastructure, "report.write", "write explanation")
 		}
 	}
 
@@ -151,9 +152,10 @@ func (p *TextPrinter) writeFileDupeHeader(clones []domain.ProcessedClone) error 
 		len(clones),
 		fileSizeStr,
 	); err != nil {
-		return duplerrors.Wrapf(
+		return duplerrors.Annotatef(
 			err,
-			duplerrors.InternalError,
+			errorfamily.Infrastructure,
+			"report.write",
 			"write file duplicate header (hash: %s, files: %d)",
 			hashPrefix,
 			len(clones),
@@ -173,7 +175,13 @@ func (p *TextPrinter) writeCloneHeader(clones []domain.ProcessedClone) error {
 	}
 
 	if _, err := fmt.Fprintf(p.w, "found %d clones:\n", len(clones)); err != nil {
-		return duplerrors.Wrapf(err, duplerrors.InternalError, "write clone count header (%d clones)", len(clones))
+		return duplerrors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"report.write",
+			"write clone count header (%d clones)",
+			len(clones),
+		)
 	}
 
 	return nil
@@ -368,9 +376,10 @@ func (p *TextPrinter) writeRichGroupHeader(count int, cls domain.CloneClassifica
 		tokenLineSummary(cls.Tokens, cls.Lines),
 		cls.Suggestion,
 	); err != nil {
-		return duplerrors.Wrapf(
+		return duplerrors.Annotatef(
 			err,
-			duplerrors.IOError,
+			errorfamily.Infrastructure,
+			"report.write",
 			"write rich group header (count=%d, category=%q, priority=%q)",
 			count, cls.Category, cls.Priority,
 		)
@@ -386,7 +395,7 @@ func (p *TextPrinter) writeGenericsHint(cls domain.CloneClassification) error {
 	}
 
 	if _, err := fmt.Fprintf(p.w, "  generics: %s\n", hint); err != nil {
-		return fmt.Errorf("write generics hint: %w", err)
+		return duplerrors.Annotate(err, errorfamily.Infrastructure, "report.write", "write generics hint")
 	}
 
 	return nil
@@ -426,7 +435,7 @@ func (p *TextPrinter) writeExplanation(cls domain.CloneClassification, cloneCoun
 	}
 
 	if _, err := fmt.Fprintf(p.w, "  explain: %s\n", strings.Join(parts, " | ")); err != nil {
-		return fmt.Errorf("write explanation line: %w", err)
+		return duplerrors.Annotate(err, errorfamily.Infrastructure, "report.write", "write explanation line")
 	}
 
 	if cls.Suggestion != "" {
@@ -436,7 +445,7 @@ func (p *TextPrinter) writeExplanation(cls domain.CloneClassification, cloneCoun
 		}
 
 		if _, err := fmt.Fprintf(p.w, "  %s: %s\n", label, cls.Suggestion); err != nil {
-			return fmt.Errorf("write suggestion line: %w", err)
+			return duplerrors.Annotate(err, errorfamily.Infrastructure, "report.write", "write suggestion line")
 		}
 	}
 
@@ -486,11 +495,13 @@ func (p *TextPrinter) OutputText(threshold int, sortBy config.SortCriteria) erro
 
 	err := p.PrintHeader()
 	if err != nil {
-		return fmt.Errorf(
-			"print header (threshold: %d, sortBy: %s): %w",
+		return duplerrors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"report.header",
+			"print header (threshold: %d, sortBy: %s)",
 			threshold,
 			sortBy.String(),
-			err,
 		)
 	}
 
@@ -524,7 +535,16 @@ func (p *TextPrinter) OutputText(threshold int, sortBy config.SortCriteria) erro
 
 // cloneWriteErr wraps a write error with a "write clone X filename:line-line" prefix.
 func cloneWriteErr(cl domain.ProcessedClone, kind string, err error) error {
-	return fmt.Errorf("write clone %s %s:%d-%d: %w", kind, cl.Filename, cl.LineStart, cl.LineEnd, err)
+	return duplerrors.Annotatef(
+		err,
+		errorfamily.Infrastructure,
+		"report.write",
+		"write clone %s %s:%d-%d",
+		kind,
+		cl.Filename,
+		cl.LineStart,
+		cl.LineEnd,
+	)
 }
 
 // formatBytes returns a human-readable byte-size string using IEC binary units
