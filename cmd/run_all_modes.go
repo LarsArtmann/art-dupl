@@ -151,7 +151,7 @@ func writeFormatFile(
 			"report.write",
 			"failed to create output file %q",
 			filename,
-			)
+		)
 	}
 
 	defer func() {
