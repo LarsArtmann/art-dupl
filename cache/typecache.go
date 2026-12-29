@@ -1,13 +1,13 @@
 package cache
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 
 	"github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 const (
@@ -39,7 +39,13 @@ type TypeCache struct {
 // NewTypeCache returns the store under dir and creates the directory.
 func NewTypeCache(dir string, maxEntries int) (*TypeCache, error) {
 	if err := os.MkdirAll(dir, cacheDirPerms); err != nil {
-		return nil, errors.NewIOError(dir, "failed to create the type cache directory", err)
+		return nil, errors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"cache.type_cache",
+			"failed to create the type cache directory %s",
+			dir,
+		)
 	}
 
 	return &TypeCache{dir: dir, maxEntries: maxEntries}, nil
@@ -73,7 +79,13 @@ func (c *TypeCache) Put(key string, document []byte) error {
 
 	temp, err := os.CreateTemp(c.dir, "entry-*")
 	if err != nil {
-		return errors.NewIOError(c.dir, "failed to create a type cache entry", err)
+		return errors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"cache.type_cache",
+			"failed to create a type cache entry %s",
+			c.dir,
+		)
 	}
 
 	tempName := temp.Name()
@@ -82,19 +94,37 @@ func (c *TypeCache) Put(key string, document []byte) error {
 		_ = temp.Close()
 		_ = os.Remove(tempName)
 
-		return errors.NewIOError(tempName, "failed to write a type cache entry", err)
+		return errors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"cache.type_cache",
+			"failed to write a type cache entry %s",
+			tempName,
+		)
 	}
 
 	if err := temp.Close(); err != nil {
 		_ = os.Remove(tempName)
 
-		return errors.NewIOError(tempName, "failed to close a type cache entry", err)
+		return errors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"cache.type_cache",
+			"failed to close a type cache entry %s",
+			tempName,
+		)
 	}
 
 	if err := os.Rename(tempName, path); err != nil {
 		_ = os.Remove(tempName)
 
-		return errors.NewIOError(path, "failed to store a type cache entry", err)
+		return errors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"cache.type_cache",
+			"failed to store a type cache entry %s",
+			path,
+		)
 	}
 
 	return c.prune()
@@ -113,7 +143,12 @@ func (c *TypeCache) Count() (int, error) {
 // path returns the file a key is stored in.
 func (c *TypeCache) path(key string) (string, error) {
 	if key == "" || strings.Trim(key, hexDigits) != "" {
-		return "", errors.NewValidationError(fmt.Sprintf("type cache key must be hexadecimal, got %q", key), nil)
+		return "", errorfamily.Newf(
+			errorfamily.Orchestration,
+			"internal.type_cache_key",
+			"type cache key must be hexadecimal, got %q",
+			key,
+		)
 	}
 
 	return filepath.Join(c.dir, key+typeCacheEntrySuffix), nil
@@ -139,7 +174,13 @@ func (c *TypeCache) prune() error {
 
 	for _, entry := range entries[:max(len(entries)-keep, 0)] {
 		if err := os.Remove(filepath.Join(c.dir, entry.Name())); err != nil {
-			return errors.NewIOError(entry.Name(), "failed to remove a type cache entry", err)
+			return errors.Annotatef(
+				err,
+				errorfamily.Infrastructure,
+				"cache.type_cache",
+				"failed to remove a type cache entry %s",
+				entry.Name(),
+			)
 		}
 	}
 
@@ -150,7 +191,13 @@ func (c *TypeCache) prune() error {
 func (c *TypeCache) entryInfos() ([]os.FileInfo, error) {
 	dirEntries, err := os.ReadDir(c.dir)
 	if err != nil {
-		return nil, errors.NewIOError(c.dir, "failed to read the type cache directory", err)
+		return nil, errors.Annotatef(
+			err,
+			errorfamily.Infrastructure,
+			"cache.type_cache",
+			"failed to read the type cache directory %s",
+			c.dir,
+		)
 	}
 
 	infos := make([]os.FileInfo, 0, len(dirEntries))
@@ -162,7 +209,13 @@ func (c *TypeCache) entryInfos() ([]os.FileInfo, error) {
 
 		info, err := dirEntry.Info()
 		if err != nil {
-			return nil, errors.NewIOError(dirEntry.Name(), "failed to read a type cache entry", err)
+			return nil, errors.Annotatef(
+				err,
+				errorfamily.Infrastructure,
+				"cache.type_cache",
+				"failed to read a type cache entry %s",
+				dirEntry.Name(),
+			)
 		}
 
 		infos = append(infos, info)
