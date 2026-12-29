@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"context"
-	"fmt"
 	"time"
 
 	"github.com/LarsArtmann/art-dupl/config"
@@ -12,6 +11,7 @@ import (
 	"github.com/LarsArtmann/art-dupl/printer"
 	"github.com/LarsArtmann/art-dupl/printer/actionability"
 	"github.com/LarsArtmann/art-dupl/syntax"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 func printDupls(
@@ -42,28 +42,26 @@ func printDupls(
 
 	err := printHeader(p, sortBy, threshold)
 	if err != nil {
-		return fmt.Errorf("print header (threshold: %d, sortBy: %s, detection: %s): %w",
-			threshold, sortBy.String(), detectionMethod, err)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "report.header",
+			"print header (threshold: %d, sortBy: %s, detection: %s)", threshold, sortBy.String(), detectionMethod)
 	}
 
 	err = printCloneGroups(p, fread, groups, keys, sortBy, semantic, suppression)
 	if err != nil {
-		return fmt.Errorf("print clone groups (fread: %v, sortBy: %s): %w", fread, sortBy.String(), err)
+		// `fread: %v` printed a function pointer, which helps nobody: dropped.
+		return errors.Annotatef(err, errorfamily.Infrastructure, "report.print_groups",
+			"print clone groups (sortBy: %s)", sortBy.String())
 	}
 
 	err = handleJSONOutput(p, format, threshold, sortBy, detectionMethod)
 	if err != nil {
-		return fmt.Errorf("json output (threshold: %d, sortBy: %s, detection: %s): %w",
-			threshold, sortBy.String(), detectionMethod, err)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "report.json",
+			"json output (threshold: %d, sortBy: %s, detection: %s)", threshold, sortBy.String(), detectionMethod)
 	}
 
 	if ctx.Err() != nil {
-		return fmt.Errorf(
-			"context cancelled after output (threshold: %d, sortBy: %s): %w",
-			threshold,
-			sortBy.String(),
-			ctx.Err(),
-		)
+		return errors.Annotatef(ctx.Err(), errorfamily.Transient, "analysis.canceled",
+			"context cancelled after output (threshold: %d, sortBy: %s)", threshold, sortBy.String())
 	}
 
 	return printFooter(p)
@@ -84,15 +82,8 @@ func getSortedKeys(groups map[string][][]*syntax.Node, sortBy config.SortCriteri
 func printHeader(p printer.Printer, sortBy config.SortCriteria, threshold int) error {
 	err := p.PrintHeader()
 	if err != nil {
-		return errors.Wrap(
-			err,
-			errors.AnalysisError,
-			fmt.Sprintf(
-				"failed to print header (sortBy: %s, threshold: %d)",
-				sortBy.String(),
-				threshold,
-			),
-		)
+		return errors.Annotatef(err, errorfamily.Orchestration, "analysis.failed",
+			"failed to print header (sortBy: %s, threshold: %d)", sortBy.String(), threshold)
 	}
 
 	return nil
@@ -142,7 +133,7 @@ func printCloneGroups(
 			printer.WithDisabledPatterns(suppression.DisabledPatterns),
 		)
 		if err != nil {
-			return errors.Wrapf(err, errors.AnalysisError,
+			return errors.Annotatef(err, errorfamily.Orchestration, "clone.process",
 				"failed to process clones for hash %s", k)
 		}
 
@@ -171,8 +162,8 @@ func printCloneGroups(
 
 		err = p.PrintClones(group, sortBy)
 		if err != nil {
-			return errors.Wrap(err, errors.AnalysisError,
-				fmt.Sprintf("failed to print clones for hash %s (sortBy: %s)", k, sortBy.String()))
+			return errors.Annotatef(err, errorfamily.Infrastructure, "report.print_groups",
+				"failed to print clones for hash %s (sortBy: %s)", k, sortBy.String())
 		}
 	}
 
@@ -204,8 +195,8 @@ func handleJSONOutput(
 
 	err := jsonPrinter.OutputJSON(threshold, sortBy, detectionMethod)
 	if err != nil {
-		return fmt.Errorf("failed to output JSON (threshold: %d, sortBy: %s, detection: %s): %w",
-			threshold, sortBy.String(), detectionMethod, err)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "report.json",
+			"failed to output JSON (threshold: %d, sortBy: %s, detection: %s)", threshold, sortBy.String(), detectionMethod)
 	}
 
 	return nil
@@ -214,7 +205,7 @@ func handleJSONOutput(
 func printFooter(p printer.Printer) error {
 	err := p.PrintFooter()
 	if err != nil {
-		return fmt.Errorf("failed to print footer: %w", err)
+		return errors.Annotate(err, errorfamily.Infrastructure, "report.footer", "failed to print footer")
 	}
 
 	return nil
