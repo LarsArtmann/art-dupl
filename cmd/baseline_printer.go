@@ -1,12 +1,12 @@
 package cmd
 
 import (
-	"fmt"
-
 	"github.com/LarsArtmann/art-dupl/baseline"
 	"github.com/LarsArtmann/art-dupl/config"
 	"github.com/LarsArtmann/art-dupl/domain"
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/printer"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // baselineFilterPrinter wraps a Printer and suppresses clone groups whose hash
@@ -79,7 +79,7 @@ func (p *baselineFilterPrinter) PrintClones(
 
 	err := p.Printer.PrintClones(group, sortBy...)
 	if err != nil {
-		return fmt.Errorf("print clone group %s: %w", group.Hash, err)
+		return errors.Annotatef(err, errorfamily.Infrastructure, "report.baseline", "print clone group %s", group.Hash)
 	}
 
 	return nil
