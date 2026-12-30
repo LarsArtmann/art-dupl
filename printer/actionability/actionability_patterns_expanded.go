@@ -106,7 +106,7 @@ func hasCommandReceiver(sel *domain.CloneNode) bool {
 
 // isErrorWrappingReturn reports whether every clone is an IfStmt with a
 // nil check where the body contains only a return with fmt.Errorf or
-// errors.Wrap. This is the standard Go error-wrapping idiom.
+// fmt.Errorf with %w. This is the standard Go error-wrapping idiom.
 func isErrorWrappingReturn(nodeSeqs [][]*domain.CloneNode) bool {
 	return everySequenceMatch(nodeSeqs, func(seq []*domain.CloneNode) bool {
 		if len(seq) != 1 {
