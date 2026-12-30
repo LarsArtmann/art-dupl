@@ -427,13 +427,27 @@ has no effect.
 
 ### Exit Codes
 
-| Code | Meaning                                                                         |
-| ---- | ------------------------------------------------------------------------------- |
-| 0    | Success (no errors, clones may or may not be found)                             |
-| 1    | General error (analysis failure) **or `check` found new clones** (gate verdict) |
-| 2    | Configuration/validation error (bad flag, missing baseline, invalid value)      |
-| 3    | Internal error                                                                  |
-| 130  | Interrupted (Ctrl+C)                                                            |
+| Code | Meaning                                                                                                                                                                          | Example                                                                                              |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| 0    | Success (clones may or may not be found)                                                                                                                                          | A clean run that prints the report and exits                                                         |
+| 1    | Everything else: an entry that could not be read during the crawl (`path.read`), or `check` finding new clones (an answer, not a misconfiguration)                                 | `art-dupl check . -t 15` reports a clone group that is not in the baseline                           |
+| 2    | A wrong invocation: a refused flag or config file (codes starting with `usage.` or `config.`), a flag the parser rejected, a missing path, a malformed config file, or a baseline that cannot be compared | `art-dupl --threshold 0 .` refuses a threshold below 1                                               |
+| 3    | An internal pipeline failure (family Orchestration)                                                                                                                               | The analysis pipeline itself failed — please report it                                               |
+| 130  | The run was canceled (Ctrl+C) or its time limit passed                                                                                                                            | Interrupting a long run with Ctrl+C                                                                  |
+
+**Reading an error:** every coded error prints its code in square brackets (for
+example `[rejection:usage.threshold]`), followed by a `Fix:` line and a
+`Way out:` line. The full list of codes lives in
+[`docs/ERROR_REFERENCE.md`](docs/ERROR_REFERENCE.md).
+
+```text
+  ERROR  
+  Configuration validation failed (paths: [.]): [rejection:usage.threshold] threshold must be >= 1: 0 (use --
+  threshold/-t with a value of 1 or higher; default is 5).
+Fix: Pass a value of 1 or higher, for example --threshold 5.
+
+Way out: Run without --threshold to use the default 5.
+```
 
 ## CI/CD Integration
 
@@ -644,7 +658,7 @@ art-dupl --suggest-generics -t 1 --json ./src
 
 - Same ~100x slower as `--type-aware` (full type checking required)
 - Combine with `--type-aware` to run BOTH analyses in one pass over one shared type-check (see "Combined Mode" below)
-- INVALID with `--exact` or `--structural`: these modes make the type-divergent grouping the enhancer needs impossible, so the combination is rejected with a validation error instead of silently paying the slow parse for zero candidates
+- INVALID with `--exact` or `--structural`: these modes make the type-divergent grouping the enhancer needs impossible, so the combination is rejected with a coded error instead of silently paying the slow parse for zero candidates
 - Candidates require ≥2 distinct positions with differing types and ≥4 lines per instance (tune or disable with `--suggest-generics-min-lines`, `0` disables the line gate)
 - Use `--min-tokens` to filter noise from small clone groups
 - Output shows `generics:` hint line with type differences (text), `generics_candidate`/`generics_hint` fields (JSON), or result properties (SARIF). When every divergence is a type-argument pair of one generic (`list[int]` vs `list[string]`), the hint reads `differs only in generic instantiation` instead of listing the types as unrelated differences.
@@ -1297,6 +1311,12 @@ measured walls for three tree sizes and what each flag is worth are in
   "maxChildrenSerial": 5000  // Lower for large files
 }
 ```
+
+#### The Run Stops with `[infrastructure:path.read]`
+
+An entry could not be read during the crawl (for example a file or directory
+your user has no permission for). Two ways out: fix the permission, or pass
+`--exclude-pattern` for that directory so it is skipped.
 
 ### Getting Help
 
