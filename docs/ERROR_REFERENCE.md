@@ -440,6 +440,15 @@ This page is generated: run `go test ./cmd/ -run TestErrorReferenceGolden -updat
 - **Fix:** Check that the path exists and that you may read the file, then run the command again.
 - **Way out:** Run with --only go to scan only Go files, or on a tree that leaves the unreadable file out.
 
+## `path.`
+
+### `path.read` (Infrastructure)
+
+- **What:** One or more files or directories could not be read while the run collected its files.
+- **Why:** The operating system refused to read an entry of the tree: a missing permission, a broken link, or a file that vanished during the walk.
+- **Fix:** Make the path named in the message readable, for example with chmod u+r, or remove it, then run the command again.
+- **Way out:** Pass --exclude-pattern for the unreadable directory so the walk never opens it.
+
 ## `report.`
 
 ### `report.baseline` (Infrastructure)
