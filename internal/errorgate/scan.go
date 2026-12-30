@@ -238,8 +238,8 @@ func importName(imp *ast.ImportSpec, path string) string {
 		return imp.Name.Name
 	}
 
-	if slash := strings.LastIndex(path, "/"); slash >= 0 {
-		return path[slash+1:]
+	if _, name, found := strings.CutLast(path, "/"); found {
+		return name
 	}
 
 	return path
@@ -299,6 +299,7 @@ func (s *scan) recordFamilyCall(method string, args []ast.Expr, file string, lin
 	switch method {
 	case "New", "Newf":
 		family, familyOK := selectorName(arg(args, 0))
+
 		code, codeOK := stringLiteral(arg(args, 1))
 		if familyOK && codeOK {
 			s.addCode(code, family, nextStringLiteral(args, 2), file, line)
@@ -326,6 +327,7 @@ func (s *scan) recordAnnotate(method string, args []ast.Expr, file string, line 
 	}
 
 	family, familyOK := selectorName(arg(args, 1))
+
 	code, codeOK := stringLiteral(arg(args, 2))
 	if !familyOK || !codeOK {
 		return

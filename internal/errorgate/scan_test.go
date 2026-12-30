@@ -110,7 +110,7 @@ func TestCodeWithTwoFamilies(t *testing.T) {
 	}
 
 	wantFiles := []string{"multi1.go", "multi2.go"}
-	gotFiles := []string{}
+	gotFiles := make([]string, 0, len(info.Sites))
 
 	for _, site := range info.Sites {
 		gotFiles = append(gotFiles, site.File)
@@ -154,6 +154,7 @@ func TestTerminalCodesExcludesSDKAndPrefixedCodes(t *testing.T) {
 	}
 
 	got := slices.Sorted(maps.Keys(report.TerminalCodes()))
+
 	want := []string{"a.multi", "a.ok", "a.ok2"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("terminal codes\ngot:  %v\nwant: %v", got, want)
