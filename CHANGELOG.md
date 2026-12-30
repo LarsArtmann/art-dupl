@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Errors are coded errors of go-error-family** (2026-12-30): art-dupl migrates to `github.com/larsartmann/go-error-family` v0.12.0 as its only error model (ADR-0031); every failure reports a code and a family instead of a plain message.
 - **Exit code 3 means an internal pipeline failure** (2026-12-30): the Orchestration family, a defect to report, exits 3; a refused flag, config file or baseline exits 2 (`usage.` and `config.` codes), a canceled or timed-out run exits 130, and everything else that is not a success exits 1.
+- **A path that does not exist is refused** (2026-12-30): `usage.paths` names every missing path and exits 2, also when the other paths exist; before, the run went on without it and printed one line on stderr, so a mistyped path or a mistyped subcommand silently narrowed the scan.
 - **SDK callers match errors by code or family** (2026-12-30): match with `errorfamily.Code`/`errorfamily.Classify` or with `errors.Is` as before; the exported sentinel names of the Go module are unchanged, so existing `errors.Is` checks keep working.
 
 ### Fixed
