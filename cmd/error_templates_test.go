@@ -7,7 +7,6 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -41,15 +40,12 @@ var updateErrorReference = flag.Bool(
 	"rewrite docs/ERROR_REFERENCE.md from the current error templates",
 )
 
-// repoRoot returns the repository root: one directory above this test file
-// in the cmd directory.
+// repoRoot returns the repository root. The test binary runs with its package
+// directory as the working directory, one level below the root (the route the
+// jsonv2gate takes). The path of this file cannot be used instead: a
+// -trimpath build, as the nix sandbox makes it, records it module-relative.
 func repoRoot() (string, error) {
-	_, thisFile, _, ok := runtime.Caller(0)
-	if !ok {
-		return "", errors.New("runtime.Caller could not locate this test file")
-	}
-
-	return filepath.Abs(filepath.Join(filepath.Dir(thisFile), ".."))
+	return filepath.Abs("..")
 }
 
 // inspectedReport scans the repository once and shares the report with every
