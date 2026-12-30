@@ -9,7 +9,7 @@ import (
 	"github.com/LarsArtmann/art-dupl/baseline"
 	"github.com/LarsArtmann/art-dupl/cache"
 	"github.com/LarsArtmann/art-dupl/config"
-	duplerrors "github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 	"github.com/zeebo/xxh3"
 )
 
@@ -115,12 +115,10 @@ func ensureBaselineIdentityMatches(
 	running := analyzerIdentity(cfg)
 
 	if bf.Analyzer == nil {
-		return duplerrors.NewValidationError(
-			fmt.Sprintf(
-				"baseline %s carries no analyzer identity (recorded before identity tracking); "+
-					"re-record it with `art-dupl baseline`, or drop --%s to compare unverified",
-				path, baselineVersionMustMatchFlag,
-			), nil,
+		return errorfamily.Newf(errorfamily.Rejection, "usage.baseline_identity",
+			"baseline %s carries no analyzer identity (recorded before identity tracking); "+
+				"re-record it with `art-dupl baseline`, or drop --%s to compare unverified",
+			path, baselineVersionMustMatchFlag,
 		)
 	}
 
@@ -128,11 +126,9 @@ func ensureBaselineIdentityMatches(
 		return nil
 	}
 
-	return duplerrors.NewValidationError(
-		fmt.Sprintf(
-			"baseline %s was recorded by %s; running %s: clone-group hashes are not comparable, "+
-				"re-record the baseline with the running binary or drop --%s",
-			path, bf.Analyzer.String(), running.String(), baselineVersionMustMatchFlag,
-		), nil,
+	return errorfamily.Newf(errorfamily.Rejection, "usage.baseline_identity",
+		"baseline %s was recorded by %s; running %s: clone-group hashes are not comparable, "+
+			"re-record the baseline with the running binary or drop --%s",
+		path, bf.Analyzer.String(), running.String(), baselineVersionMustMatchFlag,
 	)
 }

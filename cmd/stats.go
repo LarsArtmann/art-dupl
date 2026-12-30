@@ -8,13 +8,14 @@ import (
 	"time"
 
 	"github.com/LarsArtmann/art-dupl/config"
-	duplerrors "github.com/LarsArtmann/art-dupl/errors"
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/internal/utils"
 	"github.com/LarsArtmann/art-dupl/job"
 	"github.com/LarsArtmann/art-dupl/printer"
 	"github.com/LarsArtmann/art-dupl/printer/stats"
 	"github.com/LarsArtmann/art-dupl/syntax"
 	"github.com/LarsArtmann/gogenfilter/v3"
+	"github.com/larsartmann/go-error-family"
 	"github.com/spf13/cobra"
 )
 
@@ -96,7 +97,7 @@ func runStats(c *cobra.Command, arguments []string) error {
 	// Parse and validate format
 	format, err := config.ParseOutputFormat(formatStr)
 	if err != nil {
-		return duplerrors.WrapValidation(err, "invalid format value")
+		return errors.Annotate(err, errorfamily.Rejection, "usage.output_format", "invalid format value")
 	}
 
 	mergedConfig, err := BuildConfigFromFlags(c, arguments)
@@ -179,7 +180,7 @@ func printStatsReport(
 
 	err := printHeader(p, config.SortByHash, cfg.Threshold)
 	if err != nil {
-		return duplerrors.Wrap(err, duplerrors.AnalysisError, "failed to print stats header")
+		return errors.Annotate(err, errorfamily.Infrastructure, "report.stats", "failed to print stats header")
 	}
 
 	err = printCloneGroups(p, os.ReadFile, groups, keys, config.SortByHash, cfg.DetectionMode.IsSemantic(),
@@ -190,7 +191,7 @@ func printStatsReport(
 
 	err = p.PrintFooter()
 	if err != nil {
-		return duplerrors.Wrap(err, duplerrors.AnalysisError, "failed to print stats footer")
+		return errors.Annotate(err, errorfamily.Infrastructure, "report.stats", "failed to print stats footer")
 	}
 
 	return nil
@@ -290,7 +291,7 @@ func createOutputWriter(filename string, stderr io.Writer) (io.Writer, func(), e
 	// #nosec G304 -- user-controlled output path
 	f, err := os.Create(filename)
 	if err != nil {
-		return nil, nil, duplerrors.Wrap(err, duplerrors.IOError, "failed to create output file")
+		return nil, nil, errors.Annotate(err, errorfamily.Infrastructure, "report.write", "failed to create output file")
 	}
 
 	cleanup := func() {
