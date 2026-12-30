@@ -68,6 +68,10 @@ components:
   jsonutil:
     in: internal/jsonutil/**
 
+  # Coded-error scanner behind ADR-0031 (the errorgate gate test and the cmd template coverage read one scan)
+  errorgate:
+    in: internal/errorgate/**
+
   # .gitignore matching (shared by cmd and the toolsdk provider crawl)
   gitignore:
     in: internal/gitignore/**
@@ -148,6 +152,7 @@ deps:
       - jsonutil
       - gitignore
       - accept
+      - errorgate
 
   detection:
     mayDependOn:
