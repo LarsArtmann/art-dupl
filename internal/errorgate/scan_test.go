@@ -47,7 +47,9 @@ func TestInspectReportsExpectedCodesAndViolations(t *testing.T) {
 			},
 			"sdk.only": {
 				Families: []string{"Infrastructure"},
-				Sites:    []Site{{File: "pkg/x.go", Line: lineOf(t, "pkg/x.go", `NewInfrastructure(`), Message: "sdk only"}},
+				Sites: []Site{
+					{File: "pkg/x.go", Line: lineOf(t, "pkg/x.go", `NewInfrastructure(`), Message: "sdk only"},
+				},
 			},
 		},
 		Violations: []Violation{
