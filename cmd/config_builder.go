@@ -51,6 +51,11 @@ func BuildConfigFromFlags(cmd *cobra.Command, args []string) (*config.Config, er
 		mergedConfig.DetectionMode = config.DetectionModeSemantic
 	}
 
+	// The merge skips zero values as "unset", so a flag the user passed with a
+	// zero value (for example --threshold 0) is applied again after it: the
+	// value must reach validation and the run, not fall back to a default.
+	applyChangedIntFlags(cmd, mergedConfig)
+
 	err = config.ValidateConfig(mergedConfig)
 	if err != nil {
 		return nil, errors.Annotatef(
