@@ -9,11 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Nothing yet.
+- **Every error carries a stable code and a family** (2026-12-30): the code is `prefix.name`, for example `usage.threshold`, and the family decides the exit code; the CLI prints a `Fix:` line and a `Way out:` line under every coded error so you know what to do next.
+- **A generated error reference lists every code** (2026-12-30): `docs/ERROR_REFERENCE.md` documents every code with what it means, why it happened, how to fix it, a way out, and the families with their exit codes.
 
 ### Changed
 
-- Nothing yet.
+- **Errors are coded errors of go-error-family** (2026-12-30): art-dupl migrates to `github.com/larsartmann/go-error-family` v0.12.0 as its only error model (ADR-0031); every failure reports a code and a family instead of a plain message.
+- **Exit code 3 means an internal pipeline failure** (2026-12-30): the Orchestration family, a defect to report, exits 3; a refused flag, config file or baseline exits 2 (`usage.` and `config.` codes), a canceled or timed-out run exits 130, and everything else that is not a success exits 1.
+- **SDK callers match errors by code or family** (2026-12-30): match with `errorfamily.Code`/`errorfamily.Classify` or with `errors.Is` as before; the exported sentinel names of the Go module are unchanged, so existing `errors.Is` checks keep working.
+
+### Fixed
+
+- **A flag value of zero is no longer treated as "not given"** (2026-12-30): an explicitly passed `--threshold 0` (or any flag with a zero value) reaches validation and is rejected with exit 2 instead of being silently replaced by the default.
+- **Error messages no longer print function pointers or whole structs** (2026-12-30): context such as `fread=0x...` is gone, so failures render readable details instead of memory addresses.
+
+### Removed
+
+- **The in-house error taxonomy is gone** (2026-12-30): the `errors.DuplError` type, its seven categories, the `New*Error`/`Wrap*` constructors and `errors.SafeUnmarshal` are removed; users of the Go module who imported those symbols switch to `errors.Annotate`/`errors.Annotatef` and the coded sentinels.
 
 ### Fixed
 
