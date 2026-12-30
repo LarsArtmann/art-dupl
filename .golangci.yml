@@ -315,14 +315,6 @@ linters:
         - github.com/LarsArtmann/art-dupl/errors
         - github.com/larsartmann/go-error-family
       ignore-sigs:
-        - errors.Wrap
-        - errors.Wrapf
-        - errors.WrapFile
-        - fmt.Errorf(
-        - errors.New(
-        - stderrors.New(
-        - domain.NewValidationError(
-        - errors.HandleMarshalingError(
         - errors.WrapIO(
         - .Err(
   exclusions:
