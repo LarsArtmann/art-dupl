@@ -22,10 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **A flag value of zero is no longer treated as "not given"** (2026-12-30): an explicitly passed `--threshold 0` (or any flag with a zero value) reaches validation and is rejected with exit 2 instead of being silently replaced by the default.
 - **Error messages no longer print function pointers or whole structs** (2026-12-30): context such as `fread=0x...` is gone, so failures render readable details instead of memory addresses.
+- **A file the run cannot read no longer disappears silently** (2026-12-30): when the crawl meets a directory or file it may not read, the run now fails with `[infrastructure:path.read]`, names the entry, and offers the two ways out (make it readable, or exclude it with `--exclude-pattern`) instead of reporting a result that lacks those files; hash-only mode and the `--files` stdin feed are not covered yet.
+- **A wrong command line exits 2** (2026-12-30): an unknown flag, a flag without its value or a flag with an invalid value used to exit 1 like a failed run.
 
 ### Removed
 
-- **The in-house error taxonomy is gone** (2026-12-30): the `errors.DuplError` type, its seven categories, the `New*Error`/`Wrap*` constructors and `errors.SafeUnmarshal` are removed; users of the Go module who imported those symbols switch to `errors.Annotate`/`errors.Annotatef` and the coded sentinels.
+- **The in-house error taxonomy is gone** (2026-12-30): the `errors.DuplError` type, its eight categories, the `New*Error`/`Wrap*` constructors and `errors.SafeUnmarshal` are removed; users of the Go module who imported those symbols switch to `errors.Annotate`/`errors.Annotatef` and the coded sentinels.
 
 ### Fixed
 

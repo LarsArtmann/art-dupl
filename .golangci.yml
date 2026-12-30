@@ -314,8 +314,9 @@ linters:
         - github.com/LarsArtmann/art-dupl/pkg/enum
         - github.com/LarsArtmann/art-dupl/errors
         - github.com/larsartmann/go-error-family
+      # A context's Err() is returned as it is on purpose: errors.Is(err,
+      # context.Canceled) is how the CLI maps a canceled run to exit 130 (ADR-0031).
       ignore-sigs:
-        - errors.WrapIO(
         - .Err(
   exclusions:
     generated: lax
