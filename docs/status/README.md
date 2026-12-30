@@ -6,6 +6,7 @@ This directory contains comprehensive status reports for the art-dupl project.
 
 | Date       | Time  | Report                                                                                                                                          | Key Highlights                                                                                                                                                                                                 |
 | ---------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-30 | 14:00 | [Coded errors on go-error-family: migration status and self-review](./2026-12-30_14-00_coded-errors-migration-status-and-self-review.md) | **Latest snapshot.** HEAD `22b5f48a`, not pushed; every error coded (ADR-0031), 103 codes with `Fix:` and `Way out:` lines, generated `docs/ERROR_REFERENCE.md`; boundary gate and `nix flake check` green; four defects fixed on the way (`--threshold 0`, unreadable entries, flag-parser exit code, missing path); CI unproven; 17 TODO rows |
 | 2026-12-28 | 07:52 | [Master plan close-out, provider bug and self-review](./2026-12-28_07-52_master-plan-close-out-and-self-review.md)                              | head `79ede6f7` pushed; provider bug for hidden checkouts fixed (0 to 1,797 findings), unreleased; Windows flake fixed at its root; macOS lane unproven; the commit daemon holds commits in eight repositories |
 | 2026-12-18 | 19:17 | [Master plan execution status](./2026-12-18_19-17_master-plan-execution-status.md)                                                              | 15 of 48 plan rows done; A24 and A26a closed; the dependency refresh (A15) is verified locally in four unpushed commits; 32 rows not started                                                                   |
 | 2026-12-18 | 15:55 | [`.buildflow.yml` deleter forensics](./2026-12-18_15-55_buildflow-yml-deleter-forensics.md)                                                     | deleter not identified; the pipeline's own code and the auto-commit daemon are excluded at source level; the pre-commit hook now runs the config gate                                                          |
@@ -36,13 +37,13 @@ This directory contains comprehensive status reports for the art-dupl project.
 | 2026-01-22 | 01:24 | [BDD Test Fixes & Quality Improvements](./archived/2026-01-22_01-24_BDD_TEST_FIXES_AND_QUALITY_IMPROVEMENTS.md)                                 | Test reliability: 81.5% → 100%, 10 tests fixed                                                                                                                                                                 |
 | 2026-01-22 | 00:34 | [Fang Integration Comprehensive Status](./archived/2026-01-22_00-34_fang-integration-comprehensive-status.md)                                   | CLI framework integration                                                                                                                                                                                      |
 
-> No dated report is live (2026-12-18): the rows above are archived, their links
-> point into `./archived/`. The 28 undated legacy reports moved to
+> Four dated reports are live (2026-12-30): the first four rows. Every other row is
+> archived and its link points into `./archived/`. The 28 undated legacy reports moved to
 > `./archived/legacy-undated/` (listed in `./archived/MANIFEST-2026-12-18.md`).
 
 ## 📊 Current State
 
-**Last Updated:** 2026-12-18
+**Last Updated:** 2026-12-30
 
 | Where to look                       | What it holds                                                              |
 | ----------------------------------- | -------------------------------------------------------------------------- |
@@ -52,6 +53,6 @@ This directory contains comprehensive status reports for the art-dupl project.
 | `./archived/`                       | dated snapshots (reports, plans, audits) and the undated legacy reports    |
 | `./archived/MANIFEST-2026-12-18.md` | the reports archived on 2026-12-18 and the legacy files moved the same day |
 
-- Dated live reports: none. The docs-health drain of 2026-12-18 gave every dated report a verdict on each item and archived all nineteen.
+- Dated live reports: four (one of 2026-12-30, one of 2026-12-28, two of 2026-12-18). The docs-health drain of 2026-12-18 gave every earlier dated report a verdict on each item and archived all nineteen.
 - Next docs-health pass: due 2027-01-18 (AGENTS.md, cadence bullet).
 - The narrative this index carried from 2026-01-22 (task completion, lint violations, the milestones of that week) is archived as `./archived/2026-01-22_02-08_status-index-narrative.md`.
