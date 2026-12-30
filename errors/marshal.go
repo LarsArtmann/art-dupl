@@ -24,13 +24,11 @@ var (
 // strings, which are unstable) so callers can match ErrUnsupportedType
 // via errors.Is.
 //
-// Marshal-time type incompatibilities (UnsupportedTypeError or
-// UnsupportedValueError) and decode-time value/type mismatches
-// (UnmarshalTypeError) become Corruption errors with code
-// json.unsupported_type, carrying the original error as their cause. Any
-// other unmarshal failure becomes a Corruption error with code
-// json.unmarshal; any other operation yields an Orchestration error with
-// code json.marshal. The detail message is "<operation> <context>".
+// Marshal-time type incompatibilities (UnsupportedTypeError,
+// UnsupportedValueError or UnmarshalTypeError) become Corruption errors
+// with code json.unsupported_type, carrying the original error as their
+// cause. Any other operation yields an Orchestration error with code
+// json.marshal. The detail message is "<operation> <context>".
 func HandleMarshalingError(operation, context string, err error) error {
 	if err == nil {
 		return nil
@@ -38,10 +36,6 @@ func HandleMarshalingError(operation, context string, err error) error {
 
 	if isUnsupportedJSONError(err) {
 		return DetailCause(ErrUnsupportedType, err, operation+" "+context)
-	}
-
-	if operation == "unmarshal" {
-		return Annotate(err, errorfamily.Corruption, "json.unmarshal", operation+" "+context)
 	}
 
 	return Annotate(err, errorfamily.Orchestration, "json.marshal", operation+" "+context)
@@ -109,14 +103,4 @@ func SafeMarshalIndentNilSafe(v any, prefix, indent, nilErrorMessage string) ([]
 	}
 
 	return data, nil
-}
-
-// SafeUnmarshal provides safe unmarshaling with consistent error handling.
-func SafeUnmarshal(data []byte, v any, context string) error {
-	err := json.Unmarshal(data, v)
-	if err != nil {
-		return HandleMarshalingError("unmarshal", context, err)
-	}
-
-	return nil
 }

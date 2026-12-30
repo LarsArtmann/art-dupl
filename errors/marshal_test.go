@@ -60,25 +60,6 @@ func TestMarshalError(t *testing.T) {
 		}
 	})
 
-	t.Run("unmarshal failure becomes json.unmarshal", func(t *testing.T) {
-		cause := errors.New("json syntax error")
-
-		result := HandleMarshalingError("unmarshal", "test data", cause)
-		if result == nil {
-			t.Fatal("Should return error")
-		}
-
-		if code := errorfamily.Code(result); code != "json.unmarshal" {
-			t.Errorf("Code should be json.unmarshal, got %q", code)
-		}
-
-		if family := errorfamily.Classify(result); family != errorfamily.Corruption {
-			t.Errorf("Family should be Corruption, got %v", family)
-		}
-
-		assertUnwrapsToCause(t, result, cause, "Should unwrap to cause")
-	})
-
 	t.Run("marshal failure becomes json.marshal", func(t *testing.T) {
 		cause := errors.New("generic json error")
 
@@ -263,42 +244,6 @@ func TestSafeMarshalIndentNilSafe(t *testing.T) {
 		_, err := SafeMarshalIndentNilSafe(data, "", "  ", "nil error")
 		if err == nil {
 			t.Error("Should error for unmarshalable data")
-		}
-	})
-}
-
-func TestSafeUnmarshal(t *testing.T) {
-	t.Run("successful unmarshal", func(t *testing.T) {
-		data := []byte(`{"key":"value"}`)
-
-		var result map[string]string
-
-		err := SafeUnmarshal(data, &result, "test data")
-		if err != nil {
-			t.Errorf("Should not error: %v", err)
-		}
-
-		if result["key"] != "value" {
-			t.Error("Should unmarshal correctly")
-		}
-	})
-
-	t.Run("unmarshal error", func(t *testing.T) {
-		data := []byte(`{invalid json`)
-
-		var result map[string]string
-
-		err := SafeUnmarshal(data, &result, "test data")
-		if err == nil {
-			t.Error("Should error for invalid JSON")
-		}
-
-		if code := errorfamily.Code(err); code != "json.unmarshal" {
-			t.Errorf("Code should be json.unmarshal, got %q", code)
-		}
-
-		if family := errorfamily.Classify(err); family != errorfamily.Corruption {
-			t.Errorf("Family should be Corruption, got %v", family)
 		}
 	})
 }
