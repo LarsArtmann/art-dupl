@@ -78,8 +78,13 @@ func main() {
 				}
 			}
 		default:
-			// Provide helpful hints for common errors
-			renderHelpLink("Quick Fix: Check file paths and permissions")
+			// Print the fix of the error's code when its template names one;
+			// the old generic hint was wrong for most errors.
+			if fix, wayOut, ok := cmd.ErrorHint(err); ok {
+				renderHelpLink("Fix: " + fix)
+				renderHelpLink("Way out: " + wayOut)
+			}
+
 			renderHelpLink("Get Help: art-dupl --help")
 		}
 
