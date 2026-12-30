@@ -15,7 +15,7 @@ import (
 	"github.com/LarsArtmann/art-dupl/printer/stats"
 	"github.com/LarsArtmann/art-dupl/syntax"
 	"github.com/LarsArtmann/gogenfilter/v3"
-	"github.com/larsartmann/go-error-family"
+	errorfamily "github.com/larsartmann/go-error-family"
 	"github.com/spf13/cobra"
 )
 
@@ -291,7 +291,12 @@ func createOutputWriter(filename string, stderr io.Writer) (io.Writer, func(), e
 	// #nosec G304 -- user-controlled output path
 	f, err := os.Create(filename)
 	if err != nil {
-		return nil, nil, errors.Annotate(err, errorfamily.Infrastructure, "report.write", "failed to create output file")
+		return nil, nil, errors.Annotate(
+			err,
+			errorfamily.Infrastructure,
+			"report.write",
+			"failed to create output file",
+		)
 	}
 
 	cleanup := func() {
