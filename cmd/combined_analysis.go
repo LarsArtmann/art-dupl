@@ -9,12 +9,13 @@ import (
 
 	"github.com/LarsArtmann/art-dupl/config"
 	"github.com/LarsArtmann/art-dupl/detection"
-	duplerrors "github.com/LarsArtmann/art-dupl/errors"
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/job"
 	"github.com/LarsArtmann/art-dupl/pkg/logger"
 	"github.com/LarsArtmann/art-dupl/syntax"
 	"github.com/LarsArtmann/art-dupl/syntax/golang"
 	"github.com/LarsArtmann/gogenfilter/v3"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // isCombinedTypeAndGenericsMode reports whether both --type-aware and
@@ -87,13 +88,12 @@ func executeCombinedAnalysis(
 
 	for _, result := range []treeBuildResult{resultTa, resultSg} {
 		if result.err != nil {
-			return nil, job.ParseStats{}, nil, nil, duplerrors.Wrap(
+			return nil, job.ParseStats{}, nil, nil, errors.Annotatef(
 				result.err,
-				duplerrors.AnalysisError,
-				fmt.Sprintf(
-					"failed to build suffix tree for paths %v (combined type-aware + suggest-generics mode)",
-					paths,
-				),
+				errorfamily.Orchestration,
+				"analysis.tree_build",
+				"failed to build suffix tree for paths %v (combined type-aware + suggest-generics mode)",
+				paths,
 			)
 		}
 	}
