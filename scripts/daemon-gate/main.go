@@ -66,14 +66,28 @@ var (
 // detail returns sentinel with its message extended by the formatted detail;
 // errors.Is still matches the sentinel because code and family are kept.
 // sentinel must be a coded *errorfamily.Error; every caller passes one of the
-// sentinels above.
+// sentinels above. A sentinel that is not a coded error (an internal contract
+// violation) yields an Orchestration error with code
+// daemon_gate.uncoded_sentinel, with the sentinel as its cause when non-nil.
 func detail(sentinel error, format string, args ...any) error {
-	e := sentinel.(*errorfamily.Error)
+	coded, ok := errors.AsType[*errorfamily.Error](sentinel)
+	if !ok {
+		uncoded := errorfamily.New(
+			errorfamily.Orchestration,
+			"daemon_gate.uncoded_sentinel",
+			fmt.Sprintf("detail requires a coded error sentinel (got %T)", sentinel),
+		)
+		if sentinel != nil {
+			uncoded = uncoded.WithCause(sentinel)
+		}
+
+		return uncoded
+	}
 
 	return errorfamily.New(
-		e.Family(),
-		e.Code(),
-		e.Message()+": "+fmt.Sprintf(format, args...),
+		coded.Family(),
+		coded.Code(),
+		coded.Message()+": "+fmt.Sprintf(format, args...),
 	)
 }
 
