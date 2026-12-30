@@ -702,9 +702,9 @@ This page is generated: run `go test ./cmd/ -run TestErrorReferenceGolden -updat
 
 ### `usage.paths` (Rejection)
 
-- **What:** None of the paths given for the analysis exist.
-- **Why:** The analysis needs at least one readable directory or file to scan.
-- **Fix:** Pass at least one path that exists, for example . for the current directory.
+- **What:** One or more of the paths given for the analysis do not exist.
+- **Why:** A run scans every path it is given, so a name the operating system does not know is refused, not skipped.
+- **Fix:** Check the spelling of the names in the message, or pass only paths that exist, for example . for the current directory.
 - **Way out:** Run with no path arguments to analyze the current directory.
 
 ### `usage.sort` (Rejection)
