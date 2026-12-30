@@ -33,7 +33,9 @@
 #    time.Duration config round-trips and deterministic output), and
 #    internal/jsonv2gate is the deterministic AST-scanner detector for it.
 #    -count=1 defeats the stale-test-cache masking that let recurrences
-#    through.
+#    through. The same test line also runs the errorgate (ADR-0031), which
+#    fails on a production file that creates an uncoded error, or on an error
+#    code that carries two families.
 # 2. The go-line pin. go.mod and .golangci.yml must name the same three-part
 #    Go version (AGENTS.md "Go toolchain"). Rewriters flipped the pin to a
 #    two-part `go 1.27` five times, and TestGoModPinsPatchVersion only fires
@@ -61,11 +63,11 @@ set -e
 
 export GOWORK=off
 
-echo "[pre-commit] jsonv2gate: v1-only JSON invariant (recurrences #1-#21); pipeline config: .buildflow.yml present with both skip steps"
+echo "[pre-commit] jsonv2gate: v1-only JSON invariant (recurrences #1-#21); errorgate: coded errors (ADR-0031); pipeline config: .buildflow.yml present with both skip steps"
 if command -v go >/dev/null 2>&1; then
-	go test -count=1 ./internal/jsonv2gate/ ./internal/pipelineconfig/
+	go test -count=1 ./internal/jsonv2gate/ ./internal/pipelineconfig/ ./internal/errorgate/
 else
-	echo "[pre-commit] WARNING: go not in PATH, jsonv2gate and pipelineconfig SKIPPED" >&2
+	echo "[pre-commit] WARNING: go not in PATH, jsonv2gate, errorgate and pipelineconfig SKIPPED" >&2
 fi
 
 echo "[pre-commit] go-line pin: go.mod and .golangci.yml name the same three-part Go version"
