@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 
 	"github.com/LarsArtmann/art-dupl/internal/testutil"
+	errorfamily "github.com/larsartmann/go-error-family"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 )
@@ -194,13 +195,14 @@ var _ = Describe("Configuration File Loading", func() {
 	Context("When configuration file has invalid format", func() {
 		It("should handle malformed JSON gracefully", func() {
 			configContent := `{ invalid json content }`
-			output, err := runWithConfig(
+			_, err := runWithConfig(
 				configContent,
 				malformedTestCode,
 				[]string{"malformed1.go", "malformed2.go"},
 			)
 			Expect(err).To(HaveOccurred())
-			Expect(string(output)).To(ContainSubstring("error"))
+			Expect(errorfamily.Code(err)).To(Equal("config.parse"))
+			Expect(errorfamily.Classify(err)).To(Equal(errorfamily.Rejection))
 		})
 
 		It("should handle missing config file gracefully", func() {
