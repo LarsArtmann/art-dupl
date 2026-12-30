@@ -13,35 +13,34 @@ import (
 	errorfamily "github.com/larsartmann/go-error-family"
 )
 
-// validatePaths checks that at least one given path exists on the filesystem.
-// Skips validation when reading paths from stdin (positional paths still serve
-// as the .gitignore discovery root in stdin mode).
-// If some paths are invalid, they're silently skipped during crawl (with stderr warning).
-// Only returns an error when NONE of the specified paths exist.
+// validatePaths checks that every given path exists on the filesystem: a run
+// must never report on fewer paths than were asked for, so a path that does
+// not exist is refused with its name in the message (exit 2, usage.paths).
+// Validation is skipped when the file list comes from stdin, where the
+// positional paths only serve as the .gitignore discovery root.
 func validatePaths(paths []string, filesFromStdin bool) error {
 	if filesFromStdin || len(paths) == 0 {
 		return nil
 	}
 
-	var invalid []string
+	var missing []string
 
 	for _, path := range paths {
-		_, err := os.Stat(path)
-		if err != nil {
-			invalid = append(invalid, path)
+		if _, err := os.Stat(path); err != nil {
+			missing = append(missing, path)
 		}
 	}
 
-	if len(invalid) == len(paths) {
-		return errorfamily.Newf(
-			errorfamily.Rejection,
-			"usage.paths",
-			"none of the specified paths exist: %s",
-			strings.Join(invalid, ", "),
-		)
+	if len(missing) == 0 {
+		return nil
 	}
 
-	return nil
+	return errorfamily.Newf(
+		errorfamily.Rejection,
+		"usage.paths",
+		"these paths do not exist: %s",
+		strings.Join(missing, ", "),
+	)
 }
 
 // verboseFprintf prints a message to stderr if verbose mode is enabled.

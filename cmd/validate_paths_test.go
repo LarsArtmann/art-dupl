@@ -3,7 +3,10 @@ package cmd
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 func TestValidatePaths(t *testing.T) {
@@ -50,6 +53,11 @@ func TestValidatePaths(t *testing.T) {
 			paths:   []string{filepath.Join(t.TempDir(), "missing.go")},
 			wantErr: true,
 		},
+		{
+			name:    "one missing path among existing paths fails too",
+			paths:   []string{existingFile, filepath.Join(t.TempDir(), "missing.go")},
+			wantErr: true,
+		},
 	}
 
 	for _, tt := range tests {
@@ -61,6 +69,20 @@ func TestValidatePaths(t *testing.T) {
 			if tt.wantErr {
 				if err == nil {
 					t.Fatalf("validatePaths(%v, %v) = nil, want error", tt.paths, tt.filesFromStdin)
+				}
+
+				if errorfamily.Code(err) != "usage.paths" {
+					t.Errorf("validatePaths(%v) code = %q, want usage.paths", tt.paths, errorfamily.Code(err))
+				}
+
+				for _, path := range tt.paths {
+					if path == existingFile {
+						continue
+					}
+
+					if !strings.Contains(err.Error(), path) {
+						t.Errorf("validatePaths(%v) error %q does not name the missing path %q", tt.paths, err, path)
+					}
 				}
 
 				return
