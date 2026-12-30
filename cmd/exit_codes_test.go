@@ -92,6 +92,56 @@ func TestExitCodeForError(t *testing.T) {
 				errorfamily.Orchestration, "x.y", "context"),
 			want: ExitConfigError,
 		},
+		{
+			name: "unknown flag returns config exit",
+			err:  errors.New("unknown flag: --no-such-flag"),
+			want: ExitConfigError,
+		},
+		{
+			name: "unknown shorthand flag returns config exit",
+			err:  errors.New(`unknown shorthand flag: 'z' in -z`),
+			want: ExitConfigError,
+		},
+		{
+			name: "flag needs an argument returns config exit",
+			err:  errors.New("flag needs an argument: --threshold"),
+			want: ExitConfigError,
+		},
+		{
+			name: "bad flag syntax returns config exit",
+			err:  errors.New("bad flag syntax: --threshold=abc"),
+			want: ExitConfigError,
+		},
+		{
+			name: "invalid argument returns config exit",
+			err:  errors.New(`invalid argument "abc" for "-t, --threshold" flag: invalid argument`),
+			want: ExitConfigError,
+		},
+		{
+			// The parser check reads the top-level message only, so an annotated
+			// Infrastructure error whose cause text starts with a parser form is
+			// not re-classified and stays a general error.
+			name: "annotated infrastructure around parse error returns general",
+			err: duplerrors.Annotatef(errors.New("unknown flag: --a"),
+				errorfamily.Infrastructure, "config.read", "outer"),
+			want: ExitGeneralError,
+		},
+		{
+			// Decision under test: when the project annotates a parse error as a
+			// coded usage rejection, the wrapper message hides the parser form, so
+			// isFlagParseError does not match — rule 4 (coded usage) still returns
+			// ExitConfigError.
+			name: "annotated usage rejection around parse error returns config exit",
+			err: duplerrors.Annotatef(errors.New("unknown flag: --a"),
+				errorfamily.Rejection, "usage.flag", "loading x"),
+			want: ExitConfigError,
+		},
+		{
+			// Cancel wins over the parser message form: the cancel rule runs first.
+			name: "canceled with parse form message returns interrupted",
+			err:  fmt.Errorf("unknown flag: --a: %w", context.Canceled),
+			want: ExitInterrupted,
+		},
 	}
 
 	for _, tt := range tests {

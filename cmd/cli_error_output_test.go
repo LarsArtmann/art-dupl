@@ -17,8 +17,9 @@ var ansiEscape = regexp.MustCompile("\x1b\\[[0-9;]*[A-Za-z]")
 // TestCLIErrorOutput_Process pins what the command-line framework prints for an
 // unknown flag. That layer is wired in the binary's main package, so it is only
 // reachable through the real process: the flag must be named, the hint must
-// point at help, stdout must stay empty, the exit code must be the general
-// error, and color must change the bytes but never the text.
+// point at help, stdout must stay empty, the exit code must be the config
+// error (a refused flag is a usage rejection and exits 2), and color must
+// change the bytes but never the text.
 func TestCLIErrorOutput_Process(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping subprocess test in short mode")
@@ -45,8 +46,8 @@ func TestCLIErrorOutput_Process(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			stdout, stderr, code := runBinaryCapture(t, binaryPath, tc.env, "--no-such-flag")
 
-			if code != ExitGeneralError {
-				t.Errorf("exit code = %d, want %d (ExitGeneralError)", code, ExitGeneralError)
+			if code != ExitConfigError {
+				t.Errorf("exit code = %d, want %d (ExitConfigError)", code, ExitConfigError)
 			}
 
 			if len(stdout) != 0 {
