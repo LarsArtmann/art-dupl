@@ -139,9 +139,18 @@ The route column says where each item went at report time: `TODO` is a row in `T
 
 ## Report gates
 
-Filled in after the report, the index row and the harvest were written:
+Run after the report, the index row and the harvest were written (each exit status read from the command, 14:45 to 14:55):
 
-- `dprint check` on this report, `docs/status/README.md`, `TODO_LIST.md`, `ROADMAP.md`.
-- `scripts/check-docs-freshness.sh --strict` (the empty-snapshot guard for this file).
-- `python3 scripts/citation-sweep.py` (the citation gate over the reports).
-- `docs-gates freshness .`, `docs-gates cadence .`, `docs-gates rows` on this report.
+| Gate | Result |
+| ---- | ------ |
+| `dprint check` on this report, `docs/status/README.md`, `TODO_LIST.md`, `ROADMAP.md` | exit 0 (two tables realigned by `dprint fmt` first) |
+| `scripts/check-docs-freshness.sh --strict` | exit 0: the empty-snapshot guard accepts this file |
+| `python3 scripts/citation-sweep.py` | exit 0, 9 reports, 0 stale citations (it covers `docs/review/` and `docs/research/`, not this file) |
+| `docs-gates freshness .` | FRESH, 0 unharvested open section f items. The first run failed on item 2: its words (`name`, `template`, `golden`, `test`, `flag`, `load`, `timing`) each appear on eight or more living lines and count as generic; the item now names `TestErrorReferenceGolden` and `TestRecordPrintPhaseSplitsWaitFromFormat`, which its TODO row names too |
+| `docs-gates cadence .` | ARCHIVE-HEALTHY and PURGE-HEALTHY: 4 unarchived reports (threshold 15), the oldest 12 days old (threshold 21), 0 struck rows in `TODO_LIST.md` |
+| `docs-gates rows` on this report | clean; the section f table is ledger-exempt by its marker |
+| `docs-gates routing .`, `docs-gates stamps .`, `docs-gates agents .`, `docs-gates citations .` | exit 0 each: 0 unrouted open rows in 4 reports, no stamp past 90 days, `AGENTS.md` within its freshness bars, 5 citations resolve |
+
+The index row in `docs/status/README.md` claims "Latest snapshot" and is the only row that does; the same edit corrected two stale statements there (it said no dated report was live while three were listed).
+
+Not run on this report: the whole `docs-gates` battery (its annotate gate replays the archive and reports the known `audit-all` finding of about 1.2K unstruck items, baseline-accepted in BuildFlow), and `nix flake check` (the `docs-freshness` check of the flake runs the script above, which passes).
