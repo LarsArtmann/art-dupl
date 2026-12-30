@@ -130,7 +130,7 @@ func TestCaptureStdoutStderrTagsCopyFailureAsOrchestration(t *testing.T) {
 	})
 
 	if err == nil {
-		t.Fatal("err = nil, want an IO-tagged copy failure")
+		t.Fatal("err = nil, want a copy failure annotated as testutil.capture_copy")
 	}
 
 	if got := errorfamily.Classify(err); got != errorfamily.Orchestration {
