@@ -1,3 +1,8 @@
+// Package errors keeps coded errors of github.com/larsartmann/go-error-family
+// carrying every error of this project. This package adds context annotations
+// that keep the coded cause's family and code (Annotate, Annotatef), detail
+// instances of a coded sentinel (Detail, Detailf, DetailCause), and the JSON
+// marshal helpers.
 package errors
 
 import (
