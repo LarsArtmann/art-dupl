@@ -2,15 +2,17 @@
 # Session-start health check for art-dupl. Run it in the first minute of a
 # session, before the first edit.
 #
-# It answers five questions that each cost this repo days when they went
+# It answers six questions that each cost this repo days when they went
 # unnoticed:
 # 1. What is checked out: the HEAD sha and how many files are dirty?
 # 2. Is the jsonv2 invariant intact? The auto-commit class behind 21
 #    recurrences turns the tree red without a single failing build.
-# 3. Is a BuildFlow pipeline live? It rewrites Go files under the session.
-# 4. Does .buildflow.yml still carry its two skip steps? Without them the next
+# 3. Is the coded-error invariant intact (ADR-0031)? Production code must not
+#    create uncoded errors, and an error code must not carry two families.
+# 4. Is a BuildFlow pipeline live? It rewrites Go files under the session.
+# 5. Does .buildflow.yml still carry its two skip steps? Without them the next
 #    pipeline re-poisons the tree.
-# 5. Is the pre-commit gate wired? An unset core.hooksPath leaves the tracked
+# 6. Is the pre-commit gate wired? An unset core.hooksPath leaves the tracked
 #    hook in the tree but not on the path.
 #
 # Usage: scripts/session-start.sh
@@ -41,6 +43,16 @@ else
 	echo "        3. Diff every poisoned file against the newest commit where it was known good" >&2
 	echo "           and restore it from there, one source per file when a file carries newer work" >&2
 	echo "        4. go test -count=1 ./internal/jsonv2gate/   must be green before anything else" >&2
+	FAILED=1
+fi
+
+if go test -count=1 ./internal/errorgate/ >/dev/null 2>&1; then
+	echo "errorgate: green (every production error carries a family and a code, ADR-0031)"
+else
+	echo "FAIL: the errorgate is red. A production file creates an uncoded error, or one code" >&2
+	echo "      carries two families (ADR-0031). The gate's output names each file and line." >&2
+	go test -count=1 ./internal/errorgate/ 2>&1 | grep -E '^\s+[a-z].*\.go:[0-9]+:|--- FAIL' | head -n 10 >&2 || true
+	echo "      New error: errorfamily.New<Family>(\"prefix.name\", \"message\"). Context for a cause: errors.Annotatef." >&2
 	FAILED=1
 fi
 

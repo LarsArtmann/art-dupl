@@ -43,6 +43,11 @@
 # lines on failure, because a transient failure (two BuildFlow runs colliding
 # on their shared database) must not look like a lint finding.
 #
+# Error audit: both profiles run `erraudit lint ./... --max` (ADR-0031, coded
+# errors on the go-error-family). It fails the gate on a bare error or an
+# uncoded stdlib error constructor. It fails open when erraudit is not in
+# PATH, with a note on stderr.
+#
 # Exit codes: 0 pass, 1 gate failed, 2 usage error.
 
 set -euo pipefail
@@ -182,7 +187,7 @@ rm -f "$tidy_mod_copy" "$tidy_sum_copy"
 trap - EXIT
 
 if [ "$mode" = "full" ]; then
-	echo "== boundary gate (full): build + vet + tidy + lint + race ./... =="
+	echo "== boundary gate (full): build + vet + tidy + lint + erraudit + race ./... =="
 	go build ./...
 	go vet ./...
 	if ! CGO_ENABLED=1 go test -count=1 -race -timeout 15m ./...; then
@@ -191,7 +196,7 @@ if [ "$mode" = "full" ]; then
 		exit 1
 	fi
 else
-	echo "== boundary gate (fast): build + vet + tidy + race on internal/config/cmd + lint =="
+	echo "== boundary gate (fast): build + vet + tidy + race on internal/config/cmd + lint + erraudit =="
 	go build ./...
 	go vet ./...
 	if ! CGO_ENABLED=1 go test -count=1 -race -timeout 15m ./internal/... ./config/... ./cmd/...; then
@@ -214,5 +219,25 @@ if ! buildflow -s golangci-lint --fail-on warning >"$lint_log" 2>&1; then
 	tail -n 40 "$lint_log" >&2
 	exit 1
 fi
+
+erraudit_log=$(mktemp)
+erraudit_cleanup() {
+	rm -f "$erraudit_log"
+}
+trap erraudit_cleanup EXIT
+if command -v erraudit >/dev/null 2>&1; then
+	if ! erraudit lint ./... --max >"$erraudit_log" 2>&1; then
+		echo "BOUNDARY GATE FAILED (erraudit: an error path without a coded error)" >&2
+		echo "note: every error is a coded error of go-error-family (ADR-0031): a new error is" >&2
+		echo "      errorfamily.New<Family>(\"prefix.name\", \"message\"), context for a cause is errors.Annotatef;" >&2
+		echo "      the findings follow" >&2
+		tail -n 40 "$erraudit_log" >&2
+		exit 1
+	fi
+else
+	echo "note: erraudit not in PATH, the error audit was skipped" >&2
+fi
+rm -f "$erraudit_log"
+trap - EXIT
 
 echo "boundary gate OK ($((SECONDS - start))s, $mode profile, $load_summary)"
