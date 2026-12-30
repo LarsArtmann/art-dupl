@@ -64,7 +64,7 @@ func (fc *FileCache) saveMetadata() error {
 
 	data, err := errors.SafeMarshalIndent(snapshot, "", "  ", "cache metadata")
 	if err != nil {
-		return errors.Annotate(err, errorfamily.Orchestration, "cache.metadata", "failed to marshal cache metadata")
+		return errors.Annotate(err, errorfamily.Orchestration, "cache.serialize", "failed to marshal cache metadata")
 	}
 
 	err = os.WriteFile(metadataPath, data, cacheFilePerms)
