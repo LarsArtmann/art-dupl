@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 
 	"github.com/LarsArtmann/art-dupl/internal/testutil"
+	errorfamily "github.com/larsartmann/go-error-family"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 )
@@ -68,23 +69,28 @@ var _ = Describe("Error Handling", func() {
 	})
 
 	Context("When analyzing non-existent paths", func() {
-		It("should handle missing directory gracefully", func() {
+		It("should refuse a missing directory and name it", func() {
 			nonExistentPath := "/tmp/art-dupl-test-nonexistent-xyz123"
 
 			output, err := setup.RunArtDupl(nonExistentPath)
 
-			// Tool gracefully skips non-existent paths (TmpDir is always prepended)
-			Expect(err).ToNot(HaveOccurred(), "Should handle non-existent path gracefully")
+			// A path that does not exist is refused with exit 2, also when other
+			// paths exist (TmpDir is always prepended): a run never reports on
+			// fewer paths than were asked for.
+			Expect(err).To(HaveOccurred(), "Should refuse a non-existent path")
+			Expect(errorfamily.Code(err)).To(Equal("usage.paths"))
+			Expect(err.Error()).To(ContainSubstring(nonExistentPath))
 			Expect(string(output)).NotTo(BeEmpty(), "Should produce output")
 		})
 
-		It("should handle non-existent file gracefully", func() {
+		It("should refuse a missing file and name it", func() {
 			nonExistentFile := "/tmp/art-dupl-test-nonexistent-file.go"
 
 			output, err := setup.RunArtDupl(nonExistentFile)
 
-			// Tool gracefully skips non-existent paths (TmpDir is always prepended)
-			Expect(err).ToNot(HaveOccurred(), "Should handle non-existent file gracefully")
+			Expect(err).To(HaveOccurred(), "Should refuse a non-existent file")
+			Expect(errorfamily.Code(err)).To(Equal("usage.paths"))
+			Expect(err.Error()).To(ContainSubstring(nonExistentFile))
 			Expect(string(output)).NotTo(BeEmpty(), "Should produce output")
 		})
 	})

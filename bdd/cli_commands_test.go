@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/LarsArtmann/art-dupl/internal/testutil"
+	errorfamily "github.com/larsartmann/go-error-family"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	"github.com/onsi/gomega/types"
@@ -328,11 +329,12 @@ var _ = Describe("CLI Completion Commands", func() {
 	})
 
 	Context("When requesting man page", func() {
-		It("should handle missing man subcommand gracefully", func() {
+		It("should refuse the missing man subcommand as a path that does not exist", func() {
 			output, err := setup.RunArtDupl("man")
-			// "man" is not a registered subcommand — treated as a path argument
-			// The tool should handle this gracefully (skip non-existent path)
-			Expect(err).ToNot(HaveOccurred())
+			// "man" is not a registered subcommand, so it is a path argument, and a
+			// path that does not exist is refused with exit 2 (usage.paths).
+			Expect(err).To(HaveOccurred())
+			Expect(errorfamily.Code(err)).To(Equal("usage.paths"))
 			Expect(string(output)).ToNot(BeEmpty())
 		})
 	})
