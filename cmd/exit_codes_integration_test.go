@@ -3,9 +3,10 @@ package cmd
 import (
 	"testing"
 
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/config"
 	"github.com/LarsArtmann/art-dupl/domain"
-	duplerrors "github.com/LarsArtmann/art-dupl/errors"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 func TestExitCodes_ConfigValidation(t *testing.T) {
@@ -28,7 +29,7 @@ func TestExitCodes_ConfigValidation(t *testing.T) {
 			t.Fatal("expected validation error for threshold=-1")
 		}
 
-		wrapped := duplerrors.WrapValidation(err, "config validation failed")
+		wrapped := errors.Annotatef(err, errorfamily.Rejection, "usage.config", "configuration validation failed")
 
 		code := ExitCodeForError(wrapped)
 		if code != ExitConfigError {
