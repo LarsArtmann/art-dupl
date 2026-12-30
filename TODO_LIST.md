@@ -1,6 +1,6 @@
 # TODO List
 
-**Last Updated:** 2026-12-22
+**Last Updated:** 2026-12-30
 
 Actionable items for the next 2-4 weeks. Completed work lives in `CHANGELOG.md`.
 This file is OPEN work only - no completed, rejected, or resolved items.
@@ -23,6 +23,27 @@ or external by nature.
 ---
 
 ## MEDIUM Priority
+
+### Coded errors follow-ups (harvested 2026-12-30 from `docs/status/2026-12-30_14-00_coded-errors-migration-status-and-self-review.md`)
+
+Open items of the coded-errors migration (ADR-0031) at HEAD `22b5f48a`; each row names the section of the report it came from. The hash-only row of the same day stays in the master-plan section below.
+
+- [ ] **Verify CI on the coded-errors tree after the push (2026-12-30, report section f item 1)**: HEAD `22b5f48a` is not pushed, so the twelve required checks plus Fetchability, Self-Analysis and Clone Detection never ran on it. After the push: `scripts/ci-green.sh --sha <sha> --wait 20`, read every job, rerun a cancelled macOS lane once (`--retry 1`). The macOS and windows lanes are the only proof for the mode-0000 tests, which skip there by design; the linux proof is `scripts/check-boundary.sh --full` and `nix flake check` (both exit 0 on 2026-12-30).
+- [ ] **Name the one red cmd run of 2026-12-30 (report section f item 2)**: one `go test -count=1 ./cmd/ ./bdd/` run failed in `cmd` at about 13:30 with the test name lost. Probe A: edit a template in `cmd/error_templates_usage.go` and run `go test ./cmd/ -run TestErrorReferenceGolden` without `-update-error-reference` (it must fail; the red run came before the golden regeneration). Probe B: `go test -count=20 ./cmd/` under load, to rule out a timing test (`TestRecordPrintPhaseSplitsWaitFromFormat` rests on a 40 ms fixture); a timing test that fails under load gets a timing review.
+- [ ] **Template guard test: named flags and subcommands exist (report section f item 4)**: `cmd/error_templates_test.go` checks the shape of a template, not its content: every `--flag` named in a Fix or Way out line must be a flag of the command the text names and every `art-dupl <word>` a registered subcommand. A template once named a `config show` command that does not exist.
+- [ ] **Read the 103 error templates against the binary (report section f item 5)**: the tables in `cmd/error_templates_usage.go`, `cmd/error_templates_analysis.go` and `cmd/error_templates_engine.go` were written by subagents within hours and no human read them. Run the Fix step of ten sampled codes with the real binary, unify the voice (imperative, no internal identifiers), and have the owner read the `usage.` table.
+- [ ] **Code flag-parser errors at the source (report section f item 6)**: `isFlagParseError` in `cmd/exit_codes.go` returns exit 2 for five message prefixes of pflag; a wording change in pflag turns exit 2 back into 1. Produce a coded `usage.flag` Rejection in the root command's `SetFlagErrorFunc` and in the unknown-command path, add its template, and keep the prefix rule as a fallback with a test.
+- [ ] **One source for the exit rules (report section f item 7)**: the five rules are hand-written in `AGENTS.md`, `HOW_TO_USE.md`, `docs/TROUBLESHOOTING.md`, `FEATURES.md`, `docs/api/API.md` and in the generated `docs/ERROR_REFERENCE.md`. Keep the generated section and turn the other five into links to it.
+- [ ] **Crawl API: options struct and an explicit error return (report section f item 8)**: `crawlPathsWithFileCheck` in `cmd/run_crawl.go` takes twelve positional parameters and the unreadable-entries collector rides a context value (`withUnreadableEntries`, `cmd/crawl_errors.go`). Replace both with a `CrawlOptions` argument and a returned error, and drop the two plain-text stderr lines (`error: cannot stat`, `error: walking`) once every caller reads the coded error.
+- [ ] **ADR for the three behavior changes of 2026-12-30 (report section f item 9)**: a path that does not exist is refused (`cmd/run_setup.go`), an entry the crawl cannot read fails the run (`cmd/crawl_errors.go`), and a flag the parser rejects exits 2 (`cmd/exit_codes.go`). Recorded in `CHANGELOG.md` and `AGENTS.md` only; write it as an ADR in `docs/adr/` (an amendment to ADR-0031 or a new number).
+- [ ] **Website docs: exit codes and reading an error (report section f item 10)**: `website/src` was not read for exit-code or error text; add the Fix and Way out reading and a link to `docs/ERROR_REFERENCE.md` where the site documents CI usage (`README.md` has the sentence to mirror).
+- [ ] **Coverage of the new error units (report section f item 11)**: measure `internal/errorgate`, `cmd/crawl_errors.go`, `cmd/exit_codes.go`, `errors/annotate.go` and the template registry with `go test -cover`; add tests where a file stays below its package median.
+- [ ] **daemon-gate `detail`: test the uncoded-sentinel path (report section f item 12)**: the Orchestration error `daemon_gate.uncoded_sentinel` of `scripts/daemon-gate/main.go` has no test; add one to `scripts/daemon-gate/main_test.go`.
+- [ ] **BDD helpers assert the code, not a substring (report section f item 13)**: `assertErrorMessage` and `verifyBadFlag` in `bdd/error_handling_test.go` match "error", "no such" and "not found" and discard the returned error (`output, _ :=`); assert `errorfamily.Code` per case.
+- [ ] **errorgate: code shape and shared messages (report section f item 14)**: add two rules to the scan of `internal/errorgate/scan.go`: a code is lower-case `prefix.name` (letters, digits, underscores) and two codes never share one message, the meaning the retired `TestNoDuplicateErrorNewMessages` scanner had.
+- [ ] **Docs-status index gate (report section f item 15)**: `scripts/docs-index-check.sh` does not exist in this repository: every dated report under `docs/status/` is a row of `docs/status/README.md`, exactly one row claims "Latest snapshot", no link dangles; a script with a `--self-test` and a flake check.
+- [ ] **Self-scan ledger: judge the four new hidden groups (report section f item 16)**: `-t 5` on art-dupl itself detects 66 groups and shows 0 (62 on 2026-11-23). Run `scripts/self-scan.sh` and `scripts/ledger-diff.sh` before the 2027-01-17 due date and record the verdicts in `docs/SELF_CLEAN_LEDGER.md`.
+- [ ] **Archive the coded-errors migration plan (report section f item 17)**: the plan with its per-file tables lives only in `~/.cache/art-dupl-erraudit/PLAN.md`, outside the repository; copy it to `docs/planning/2026-12-28_coded-errors-migration-plan.md` so the record of which file moved in which wave survives the cache.
 
 ### 2026-12-17 master plan: every update, 48 tasks (Pareto tiers, execution graph, micro breakdown)
 
