@@ -321,6 +321,23 @@ nix build .#checks.x86_64-linux.self-test
 
 This builds art-dupl, runs `art-dupl -t 1 --plumbing .` on the full source tree, and fails if any output is produced. The invariant means: **art-dupl must never ship with duplication that it itself can detect**. If this check fails, either fix the duplication or lower the detection sensitivity (but prefer fixing the duplication).
 
+## Error Gates and Error Assertions
+
+Errors are coded (`github.com/larsartmann/go-error-family`, ADR-0031): each carries a family and a stable `prefix.name` code. Assert on the code/family/shape, never on message text or a type assertion:
+
+- `errors.Is(err, ErrX)` — matches a sentinel (code AND family); test sentinels are built with `errorfamily.New<Family>("code", "message")`.
+- `errorfamily.Code(err) == "prefix.name"` — matches a code.
+- `errorfamily.Classify(err) == errorfamily.<Family>` — matches a family.
+- `errors.AsType[T](err)` — matches a shape (never a bare `err.(T)` on an error).
+
+Gates (each runs in every `go test ./...`; the error gate also in `scripts/session-start.sh` and `.githooks/pre-commit`):
+
+- `internal/errorgate/` — forbids `errors.New`/`errors.Join`/`fmt.Errorf` in production code, and that every code has exactly one family with non-empty terminal codes (`TestProductionCodeCarriesCodedErrors`, `TestEveryCodeHasOneFamily`, `TestTerminalCodesAreNotEmpty`).
+- `erraudit lint ./... --max` (a step of `scripts/check-boundary.sh`) — exits 0 with no disable flag.
+- `cmd/error_templates_test.go` — every terminal code has a well-formed template and hint (`TestErrorTemplatesCoverEveryTerminalCode`, `TestErrorTemplatesAreWellFormed`, `TestErrorHint`); `cmd/exit_codes_test.go` pins the exit-code rules.
+
+The error reference `docs/ERROR_REFERENCE.md` is generated, never edited by hand; regenerate the golden with `go test ./cmd/ -run TestErrorReferenceGolden -update-error-reference`. In TEST files only, stdlib `errors.New`, `fmt.Errorf`, and `errors.Join` are allowed — the production gate above forbids them in non-test code.
+
 ## Mutation Scan
 
 `scripts/mutation-scan.sh` runs gremlins (`github.com/go-gremlins/gremlins`, pinned at v0.10.0) over `suffixtree/`, `hash/`, `job/` and `syntax/` once a month (the decision of 2026-12-22, with the first report: `docs/research/2026-12-22_mutation-testing-spike.md`). gremlins writes mutants into the source files, so the script runs it on a detached worktree under `~/.cache/art-dupl/mutation/`, never on the checkout.

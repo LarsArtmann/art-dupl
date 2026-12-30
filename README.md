@@ -151,6 +151,8 @@ art-dupl baseline . -t 5
 art-dupl check . -t 5
 ```
 
+Exit codes for a pipeline: `0` nothing to act on, `1` new clones or a failed run, `2` a wrong invocation (a refused flag, path or config file), `3` an internal failure, `130` a canceled run. Every error prints a stable code in brackets with a `Fix:` and a `Way out:` line; [docs/ERROR_REFERENCE.md](docs/ERROR_REFERENCE.md) lists every code with its meaning and remedies.
+
 **GitHub Actions template** included at [`templates/github-actions-duplicate-check.yml`](templates/github-actions-duplicate-check.yml).
 
 **Pre-commit hook** template at [`templates/pre-commit-hook.yaml`](templates/pre-commit-hook.yaml).
