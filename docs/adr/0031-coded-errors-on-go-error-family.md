@@ -117,5 +117,5 @@ system together:
   tests match sentinels with `errors.Is` and codes with `errorfamily.Code`.
 - The exit codes 2 and 3 are now derived from family and code, so a wrapped validation
   error keeps exit 2 where the old outermost-type rule could lose it.
-- Adding go-error-family to `scripts/daemon-gate` adds one first-party module with no
-  dependencies of its own; the binary's fail-open and fail-closed verdicts are unchanged.
+- Adding go-error-family to `scripts/daemon-gate` (done 2026-12-30) added one first-party module
+  with no dependencies of its own; the binary's fail-open and fail-closed verdicts are unchanged.
