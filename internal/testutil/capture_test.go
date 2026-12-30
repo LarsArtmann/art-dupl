@@ -120,7 +120,7 @@ func TestCaptureStdoutStderrPassesThroughFnError(t *testing.T) {
 	}
 }
 
-func TestCaptureStdoutStderrTagsCopyFailureAsIOError(t *testing.T) {
+func TestCaptureStdoutStderrTagsCopyFailureAsOrchestration(t *testing.T) {
 	injectStderrCopyFailure(t)
 
 	stdout, _, err := CaptureStdoutStderr(func() error {
