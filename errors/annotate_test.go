@@ -2,7 +2,7 @@ package errors
 
 import (
 	"errors"
-	"fmt"
+	"strings"
 	"testing"
 
 	errorfamily "github.com/larsartmann/go-error-family"
@@ -27,15 +27,19 @@ func TestAnnotate(t *testing.T) {
 		message    string
 		wantFamily errorfamily.Family
 		wantCode   string
+		wantCoded  bool   // the result is itself a *errorfamily.Error
+		wantText   string // the exact Error() text
 	}{
 		{
-			name:       "coded cause keeps family and code",
+			name:       "coded cause keeps family and code with one prefix",
 			cause:      errorfamily.NewRejection("usage.threshold", "must be at least 1"),
 			fallback:   errorfamily.Infrastructure,
 			code:       "internal.annotation",
 			message:    "loading clones failed",
 			wantFamily: errorfamily.Rejection,
 			wantCode:   "usage.threshold",
+			wantCoded:  false,
+			wantText:   "loading clones failed: [rejection:usage.threshold] must be at least 1",
 		},
 		{
 			name:       "uncoded cause gets fallback family and code",
@@ -45,6 +49,8 @@ func TestAnnotate(t *testing.T) {
 			message:    "reading the cache failed",
 			wantFamily: errorfamily.Infrastructure,
 			wantCode:   "cache.read",
+			wantCoded:  true,
+			wantText:   "[infrastructure:cache.read] reading the cache failed: boom",
 		},
 	}
 
@@ -63,15 +69,72 @@ func TestAnnotate(t *testing.T) {
 				t.Errorf("code = %q, want %q", got, tc.wantCode)
 			}
 
-			want := fmt.Sprintf("[%s:%s] %s: %s", tc.wantFamily, tc.wantCode, tc.message, tc.cause.Error())
-			if result.Error() != want {
-				t.Errorf("Error() = %q, want %q", result.Error(), want)
+			if got := result.Error(); got != tc.wantText {
+				t.Errorf("Error() = %q, want %q", got, tc.wantText)
+			}
+
+			if got := strings.Count(result.Error(), "["); got != 1 {
+				t.Errorf("Error() carries %d code prefixes, want exactly 1", got)
+			}
+
+			_, coded := result.(*errorfamily.Error)
+			if coded != tc.wantCoded {
+				t.Errorf("result is a *errorfamily.Error = %v, want %v", coded, tc.wantCoded)
 			}
 
 			if !errors.Is(result, tc.cause) {
 				t.Errorf("errors.Is(result, cause) = false, want true")
 			}
 		})
+	}
+}
+
+func TestAnnotateCodedCauseCarriesCodeOnce(t *testing.T) {
+	stdlibSentinel := errors.New("disk on fire")
+	codedSentinel := errorfamily.NewRejection("usage.threshold", "must be at least 1")
+	cause := codedSentinel.WithCause(stdlibSentinel)
+
+	result := Annotate(cause, errorfamily.Infrastructure, "internal.annotation", "loading clones failed")
+	if result == nil {
+		t.Fatal("Annotate returned nil for a non-nil cause")
+	}
+
+	if !errors.Is(result, codedSentinel) {
+		t.Errorf("errors.Is(result, codedSentinel) = false, want true")
+	}
+
+	if !errors.Is(result, stdlibSentinel) {
+		t.Errorf("errors.Is(result, stdlibSentinel) = false, want true")
+	}
+
+	if got := errorfamily.Code(result); got != "usage.threshold" {
+		t.Errorf("code = %q, want %q", got, "usage.threshold")
+	}
+
+	if got := errorfamily.Classify(result); got != errorfamily.Rejection {
+		t.Errorf("family = %s, want %s", got, errorfamily.Rejection)
+	}
+
+	found, ok := errors.AsType[codedClassified](result)
+	if !ok {
+		t.Fatal("result tree does not satisfy codedClassified")
+	}
+
+	if got := found.ErrorCode(); got != "usage.threshold" {
+		t.Errorf("codedClassified.ErrorCode() = %q, want %q", got, "usage.threshold")
+	}
+
+	if got := found.ErrorFamily(); got != errorfamily.Rejection {
+		t.Errorf("codedClassified.ErrorFamily() = %s, want %s", got, errorfamily.Rejection)
+	}
+
+	want := "loading clones failed: " + cause.Error()
+	if result.Error() != want {
+		t.Errorf("Error() = %q, want %q", result.Error(), want)
+	}
+
+	if got := strings.Count(result.Error(), "["); got != 1 {
+		t.Errorf("Error() carries %d code prefixes, want exactly 1", got)
 	}
 }
 

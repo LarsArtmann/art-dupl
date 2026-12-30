@@ -25,29 +25,51 @@ type codedClassified interface {
 	errorfamily.Classified
 }
 
+// annotation adds context in front of a coded cause without adding a second
+// code: it answers with the cause's family and code, so it reads as one error.
+type annotation struct {
+	message string
+	cause   error
+}
+
+// Error renders the annotation message followed by the cause's text, whose
+// leading "[family:code]" prefix is the tree's only one.
+func (a *annotation) Error() string { return a.message + ": " + a.cause.Error() }
+
+// Unwrap exposes the cause, so errors.Is and errors.As traverse the chain.
+func (a *annotation) Unwrap() error { return a.cause }
+
+// ErrorCode answers with the cause's code, satisfying errorfamily.Coded.
+func (a *annotation) ErrorCode() string { return errorfamily.Code(a.cause) }
+
+// ErrorFamily answers with the cause's family, satisfying errorfamily.Classified.
+func (a *annotation) ErrorFamily() errorfamily.Family { return errorfamily.Classify(a.cause) }
+
 // Annotate adds context to err without re-classifying it. The fallback family
 // and code classify the result only when no value in err's tree implements both
 // errorfamily.Coded and errorfamily.Classified (one value must carry both: a
 // joined tree could otherwise match the two interfaces on different nodes).
-// When one does, its family and code are kept and only the message is replaced.
-// The cause stays reachable, so errors.Is(result, err) holds. A nil err returns
-// nil.
+// When one does, the result keeps the cause's family and code and carries the
+// code once in its text: a plain context wrapper in front of the coded cause,
+// not a second coded error. The cause stays reachable, so
+// errors.Is(result, err) holds. A nil err returns nil.
 func Annotate(err error, fallback errorfamily.Family, code, message string) error {
 	if err == nil {
 		return nil
 	}
 
-	found, ok := errors.AsType[codedClassified](err)
+	_, ok := errors.AsType[codedClassified](err)
 	if !ok {
 		return errorfamily.New(fallback, code, message).WithCause(err)
 	}
 
-	return errorfamily.New(found.ErrorFamily(), found.ErrorCode(), message).WithCause(err)
+	return &annotation{message: message, cause: err}
 }
 
 // Annotatef adds formatted context to err without re-classifying it. The
 // message is built with fmt.Sprintf(format, args...) and everything else is
-// delegated to Annotate. A nil err returns nil.
+// delegated to Annotate: the result keeps the cause's family and code and
+// carries the code once in its text. A nil err returns nil.
 func Annotatef(err error, fallback errorfamily.Family, code, format string, args ...any) error {
 	return Annotate(err, fallback, code, fmt.Sprintf(format, args...))
 }
