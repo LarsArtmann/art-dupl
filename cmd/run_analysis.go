@@ -45,14 +45,25 @@ func executeAnalysis(
 
 	err := validatePaths(paths, cfg.FilesFromStdin)
 	if err != nil {
-		return nil, job.ParseStats{}, nil, nil, errors.Annotate(err, errorfamily.Rejection, "usage.paths", "path validation failed")
+		return nil, job.ParseStats{}, nil, nil, errors.Annotate(
+			err,
+			errorfamily.Rejection,
+			"usage.paths",
+			"path validation failed",
+		)
 	}
 
 	startProfile := startProfiling(stderr, cfg)
 
 	filterParam, err := setupFilter(stderr, cfg)
 	if err != nil {
-		return nil, job.ParseStats{}, nil, nil, errors.Annotatef(err, errorfamily.Orchestration, "analysis.failed", "failed to setup filter (outputFormat: %s)", outputFormat)
+		return nil, job.ParseStats{}, nil, nil, errors.Annotatef(
+			err,
+			errorfamily.Orchestration,
+			"analysis.failed",
+			"failed to setup filter (outputFormat: %s)",
+			outputFormat,
+		)
 	}
 
 	var filterStats *FilterStats = newTrackedFilterStats(filterParam, cfg)
@@ -81,7 +92,14 @@ func executeAnalysis(
 	job.RecordStage(ctx, job.PhaseIngest, time.Since(ingestStart))
 
 	if result.err != nil {
-		return nil, job.ParseStats{}, nil, nil, errors.Annotatef(result.err, errorfamily.Orchestration, "analysis.tree_build", "failed to build suffix tree for paths %v (outputFormat: %s)", paths, outputFormat)
+		return nil, job.ParseStats{}, nil, nil, errors.Annotatef(
+			result.err,
+			errorfamily.Orchestration,
+			"analysis.tree_build",
+			"failed to build suffix tree for paths %v (outputFormat: %s)",
+			paths,
+			outputFormat,
+		)
 	}
 
 	multiDetector := detection.NewMultiDetector(detection.Config{

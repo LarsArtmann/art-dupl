@@ -5,8 +5,9 @@ import (
 	"os"
 	"runtime"
 
+	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/internal/jsonutil"
-
+	errorfamily "github.com/larsartmann/go-error-family"
 	"github.com/spf13/cobra"
 )
 
@@ -49,7 +50,7 @@ func NewVersionCommand() *cobra.Command {
 
 				data, err := jsonutil.MarshalIndent(info, "", "  ")
 				if err != nil {
-					return fmt.Errorf("marshal version info: %w", err)
+					return errors.Annotate(err, errorfamily.Orchestration, "json.marshal", "marshal version info")
 				}
 
 				_, _ = fmt.Fprintln(cmd.OutOrStdout(), string(data))
