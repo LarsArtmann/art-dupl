@@ -10,9 +10,10 @@ import (
 	"github.com/LarsArtmann/art-dupl/cache"
 	"github.com/LarsArtmann/art-dupl/config"
 	"github.com/LarsArtmann/art-dupl/detection"
-	duplerrors "github.com/LarsArtmann/art-dupl/errors"
+	"github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/job"
 	"github.com/LarsArtmann/art-dupl/syntax"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // analysisCounterKey carries a per-run analysis counter in the context.
@@ -44,18 +45,14 @@ func executeAnalysis(
 
 	err := validatePaths(paths, cfg.FilesFromStdin)
 	if err != nil {
-		return nil, job.ParseStats{}, nil, nil, duplerrors.WrapValidation(err, "path validation failed")
+		return nil, job.ParseStats{}, nil, nil, errors.Annotate(err, errorfamily.Rejection, "usage.paths", "path validation failed")
 	}
 
 	startProfile := startProfiling(stderr, cfg)
 
 	filterParam, err := setupFilter(stderr, cfg)
 	if err != nil {
-		return nil, job.ParseStats{}, nil, nil, duplerrors.Wrap(
-			err,
-			duplerrors.AnalysisError,
-			fmt.Sprintf("failed to setup filter (outputFormat: %s)", outputFormat),
-		)
+		return nil, job.ParseStats{}, nil, nil, errors.Annotatef(err, errorfamily.Orchestration, "analysis.failed", "failed to setup filter (outputFormat: %s)", outputFormat)
 	}
 
 	var filterStats *FilterStats = newTrackedFilterStats(filterParam, cfg)
@@ -84,15 +81,7 @@ func executeAnalysis(
 	job.RecordStage(ctx, job.PhaseIngest, time.Since(ingestStart))
 
 	if result.err != nil {
-		return nil, job.ParseStats{}, nil, nil, duplerrors.Wrap(
-			result.err,
-			duplerrors.AnalysisError,
-			fmt.Sprintf(
-				"failed to build suffix tree for paths %v (outputFormat: %s)",
-				paths,
-				outputFormat,
-			),
-		)
+		return nil, job.ParseStats{}, nil, nil, errors.Annotatef(result.err, errorfamily.Orchestration, "analysis.tree_build", "failed to build suffix tree for paths %v (outputFormat: %s)", paths, outputFormat)
 	}
 
 	multiDetector := detection.NewMultiDetector(detection.Config{
