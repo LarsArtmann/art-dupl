@@ -223,33 +223,49 @@ art-dupl is a Go tool for finding code clones using suffix tree algorithms and h
 ### 📦 errors
 
 **Location:** `./errors`\
-**Purpose:** Rich error handling with context and stack traces
+**Purpose:** Coded errors on go-error-family: context annotations that keep a coded cause's family and code, detail instances of coded sentinels, and safe JSON marshaling
 
 **Key Types:**
 
-- `ErrorType`: Error type categories
-  - `ParseError`: Parsing errors
-  - `ConfigError`: Configuration errors
-  - `IOError`: Input/output errors
-  - `ValidationError`: Validation errors
-  - `InternalError`: Internal errors
-
-- `DuplError`: Rich error structure
-  - `Type`: Error type
-  - `Message`: Error message
-  - `File`: File where error occurred
-  - `Line`: Line number where error occurred
-  - `Cause`: Wrapped error
-  - `Stack`: Stack trace
+- `errorfamily.Error` (from `github.com/larsartmann/go-error-family`): the coded error every project error is; `Error()` renders as `[family:code] message: cause`
+  - `Family`: behavioral class — `Rejection`, `Conflict`, `Transient`, `Infrastructure`, `Corruption`, `Orchestration`
+  - `Code`: stable identity `prefix.name` (for example `usage.threshold`); one family per code, renaming a code is a breaking change
+  - `Cause`: the error underneath, reachable via `Unwrap`
+- `ErrUnsupportedType`: Corruption sentinel (code `json.unsupported_type`) for values `encoding/json` cannot represent
+- `CodeUncodedSentinel`: code (`internal.uncoded_sentinel`) that `Detail`, `Detailf` and `DetailCause` use when the sentinel is not a coded error
 
 **Key Functions:**
 
-- `NewParseError(file, line, msg, cause)`: Creates parse error
-- `NewConfigError(msg, cause)`: Creates config error
-- `NewIOError(file, msg, cause)`: Creates I/O error
-- `NewValidationError(msg, cause)`: Creates validation error
-- `NewInternalError(msg, cause)`: Creates internal error
-- `Is(err, errorType)`: Checks if error matches type
+- `errorfamily.NewRejection(code, message)` (likewise `NewConflict`, `NewTransient`, `NewInfrastructure`, `NewCorruption`, `NewOrchestration`): creates a coded error
+- `Annotate(err, fallbackFamily, code, message)`: adds context to a cause; the result keeps a coded cause's family and code, the fallback classifies only an uncoded cause
+- `Annotatef(err, fallbackFamily, code, format, args...)`: formatted `Annotate`
+- `Detail(sentinel, detail)` / `DetailCause(sentinel, cause, detail)`: returns a specific instance of the sentinel's condition, keeping its family and code so `errors.Is` matches
+- `Detailf(sentinel, format, args...)`: formatted `Detail`
+- `errorfamily.Code(err)` / `errorfamily.Classify(err)`: reads the code / family of a coded error
+- `SafeMarshal(v, context)`, `SafeMarshalNilSafe(v, nilErrorMessage)`, `SafeMarshalIndent(v, prefix, indent, context)`, `SafeMarshalIndentNilSafe(v, prefix, indent, nilErrorMessage)`: safe JSON marshaling helpers
+- `HandleMarshalingError(operation, context, err)`: classifies a JSON marshaling failure: `json.unsupported_type` (Corruption) for typed `encoding/json` complaints, otherwise `json.marshal` (Orchestration)
+
+**Usage:**
+
+```go
+// Create an error
+err := errorfamily.NewRejection("usage.threshold", "threshold must be >= 1")
+
+// Add context to a cause; a coded cause keeps its family and code
+err = errors.Annotatef(ioErr, errorfamily.Infrastructure, "config.read", "loading config from file %q", path)
+
+// Make an instance of a sentinel's condition
+err = errors.Detailf(ErrInvalidThreshold, "%d", value)
+
+// Match a coded error
+if errors.Is(err, ErrInvalidThreshold) {
+    // Handle the invalid threshold
+}
+code := errorfamily.Code(err)       // "usage.threshold"
+family := errorfamily.Classify(err) // errorfamily.Rejection
+```
+
+**Rules:** production code uses no stdlib `errors.New`, `errors.Join` or `fmt.Errorf` and no `Wrap`/`Wrapf` constructors, and one family per code (enforced by the gate test `internal/errorgate`). Every code with its family, exit code and What/Why/Fix/WayOut advice is published in [`docs/ERROR_REFERENCE.md`](../ERROR_REFERENCE.md).
 
 ---
 
@@ -354,24 +370,27 @@ if err := config.ValidateConfig(merged); err != nil {
 
 ## Error Handling
 
-All errors are wrapped with rich context:
+Every error carries a stable code (`prefix.name`) and a family; `Error()` renders as `[family:code] message: cause`:
 
 ```go
-import "github.com/LarsArtmann/art-dupl/errors"
+// Add context to a cause; the coded cause keeps its family and code
+err := errors.Annotatef(ioErr, errorfamily.Infrastructure, "config.read", "loading config from file %q", path)
 
-// Create errors with context
-err := errors.NewParseError("file.go", 10, "failed to parse", ioErr)
-
-// Check error type
-if errors.Is(err, errors.ParseError) {
-    // Handle parse error
+// Match a coded error
+if errors.Is(err, ErrInvalidThreshold) {
+    // Handle the invalid threshold
 }
-
-// Access wrapped error
-if err != nil {
-    fmt.Printf("Cause: %v\n", errors.Unwrap(err))
-}
+code := errorfamily.Code(err)       // "usage.threshold"
+family := errorfamily.Classify(err) // errorfamily.Rejection
 ```
+
+At the CLI boundary:
+
+- `cmd.ExitCodeForError(err)` maps an error to the process exit code (`ExitSuccess` 0, `ExitGeneralError` 1, `ExitConfigError` 2, `ExitInternalError` 3, `ExitInterrupted` 130): nil returns 0; a canceled run (`context.Canceled`, `context.DeadlineExceeded`) returns 130; any Orchestration node in the error tree returns 3; a Rejection whose code starts with `usage.` or `config.` returns 2; otherwise 1.
+- `cmd.ErrorHint(err)` returns the `Fix` and `WayOut` advice of the first error tree node whose code has a registered message template. The templates are registered at package load from the three tables in `cmd/` (`usageTemplates`, `analysisTemplates`, `engineTemplates`), one What/Why/Fix/WayOut entry per code.
+- The gate test `internal/errorgate` enforces the rules: no stdlib `errors.New`, `errors.Join` or `fmt.Errorf` in production code, no `Wrap`/`Wrapf` constructors, and one family per code.
+
+The generated reference of every code lives in [`docs/ERROR_REFERENCE.md`](../ERROR_REFERENCE.md).
 
 ---
 
