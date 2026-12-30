@@ -1040,6 +1040,27 @@
     --tw-duration: 200ms;
     transition-duration: 200ms;
   }
+  .\[corruption\:json\.unsupported_type\] {
+    corruption: json.unsupported type;
+  }
+  .\[family\:code\] {
+    family: code;
+  }
+  .\[infrastructure\:cache\.read\] {
+    infrastructure: cache.read;
+  }
+  .\[infrastructure\:path\.read\] {
+    infrastructure: path.read;
+  }
+  .\[orchestration\:\.\.\.\] {
+    orchestration: ...;
+  }
+  .\[rejection\:config\.\.\.\] {
+    rejection: config...;
+  }
+  .\[rejection\:usage\.threshold\] {
+    rejection: usage.threshold;
+  }
   @media (hover: hover) {
     .group-hover\:rotate-12:is(:where(.group):hover *) {
       rotate: 12deg;
