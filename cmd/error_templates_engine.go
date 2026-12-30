@@ -171,4 +171,10 @@ var engineTemplates = map[string]errorfamily.MessageTemplate{
 		Fix:    "Re-run the command; if it fails again, report code internal.type_cache_key at https://github.com/LarsArtmann/art-dupl/issues with the command and `art-dupl version`.",
 		WayOut: "Run the same command without --type-aware and without --suggest-generics; plain detection needs no type cache.",
 	},
+	"path.read": {
+		What:   "One or more files or directories could not be read while the run collected its files.",
+		Why:    "The operating system refused to read an entry of the tree: a missing permission, a broken link, or a file that vanished during the walk.",
+		Fix:    "Make the path named in the message readable, for example with chmod u+r, or remove it, then run the command again.",
+		WayOut: "Pass --exclude-pattern for the unreadable directory so the walk never opens it.",
+	},
 }

@@ -56,6 +56,19 @@ func dumpTokensOutput(ctx context.Context, cfg *config.Config, w io.Writer, stde
 
 	filesChan := params.getFilesChan()
 
+	// The dump prints a token stream, so the whole file list must be known
+	// before the first token: collect the crawl, and refuse to print a
+	// partial tree's tokens when entries of it could not be read.
+	allFiles := collectFiles(ctx, filesChan)
+
+	if err := params.unreadable.Err(); err != nil {
+		fmt.Fprintf(stderr, "error: %v\n", err)
+
+		return err
+	}
+
+	filesChan = replayFiles(allFiles)
+
 	var (
 		schan     chan []*syntax.Node
 		statsChan chan job.ParseStats

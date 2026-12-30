@@ -32,17 +32,25 @@ type buildParams struct {
 	filterStats  *FilterStats
 	outputFormat config.OutputFormat
 	stderr       io.Writer
+	unreadable   *unreadableEntries
 }
 
 // getFilesChan creates a channel of file paths based on the build parameters.
-func (p buildParams) getFilesChan() chan string {
+// The crawl it starts records every entry it cannot read into a fresh
+// collector, which it stores on p and hands to the crawl through the context;
+// the tree build reads it back with p.unreadable.Err once the crawl has
+// finished. p must be an addressable value so the collector survives the
+// call.
+func (p *buildParams) getFilesChan() chan string {
+	p.unreadable = newUnreadableEntries()
+
 	var gitignore *GitignoreMatcher
 	if !p.cfg.IncludeIgnored {
 		gitignore = LoadGitignore(p.paths, p.stderr)
 	}
 
 	return filesFeedWithOptions(
-		p.ctx,
+		withUnreadableEntries(p.ctx, p.unreadable),
 		p.paths,
 		p.cfg.FilesFromStdin,
 		p.filterParam,
@@ -104,6 +112,13 @@ func finalizeTreeBuild(
 	}
 
 	parseStats := readStats()
+
+	// The crawl finished while BuildTree drained the node stream, so every
+	// entry it could not read is recorded by now; a report built from a tree
+	// that misses files must not look like success.
+	if err := params.unreadable.Err(); err != nil {
+		return treeBuildResult{err: err}
+	}
 
 	if err := tree.Update(&syntax.Node{Type: -1}); err != nil {
 		logger.Default.Error("suffix tree terminator update failed", "err", err)

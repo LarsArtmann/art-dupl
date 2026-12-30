@@ -84,7 +84,7 @@ var tableOwners = []struct {
 	{
 		name:     "engineTemplates",
 		table:    engineTemplates,
-		prefixes: []string{"clone.", "cache.", "internal."},
+		prefixes: []string{"clone.", "cache.", "internal.", "path."},
 	},
 }
 

@@ -291,6 +291,7 @@ func crawlSinglePathWithOpts(opts CrawlOptions, path string) {
 
 	info, err := os.Lstat(path)
 	if err != nil {
+		unreadableEntriesFrom(opts.Ctx).add(path, err)
 		fmt.Fprintf(opts.Stderr, "error: cannot stat %s: %v\n", path, err)
 
 		return
@@ -322,12 +323,57 @@ func (opts CrawlOptions) sendFile(path string) {
 
 // crawlDirectoryWithOpts walks a directory tree using CrawlOptions.
 func crawlDirectoryWithOpts(opts CrawlOptions, path string) {
-	err := filepath.Walk(path, func(p string, info os.FileInfo, _ error) error {
-		return handleWalkEntry(opts, p, info)
+	err := filepath.Walk(path, func(p string, info os.FileInfo, walkErr error) error {
+		if opts.Ctx.Err() != nil {
+			return opts.Ctx.Err()
+		}
+
+		if walkErr == nil {
+			return handleWalkEntry(opts, p, info)
+		}
+
+		// The walk hands every entry it could not read here (a directory it
+		// could not open, a file that vanished between ReadDir and Lstat) and
+		// keeps walking, so the siblings still reach the report. The crawl runs
+		// in its own goroutine and cannot return the error, so it is recorded
+		// for the tree build to fail the run with.
+		entry := filepath.ToSlash(p)
+		if matchesUserExcludePattern(entry, opts.FilterStats) {
+			opts.FilterStats.recordPatternCandidate(entry)
+
+			return nil
+		}
+
+		unreadableEntriesFrom(opts.Ctx).add(entry, walkErr)
+
+		return nil
 	})
 	if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, context.DeadlineExceeded) {
 		fmt.Fprintf(opts.Stderr, "error: walking %s: %v\n", path, err)
 	}
+}
+
+// matchesUserExcludePattern reports whether a walk entry matches one of the
+// user's --exclude-pattern values. filepath.Walk reads a directory before it
+// calls the walk callback, so a directory the user excluded is still opened;
+// when it cannot be read, that must not surface as an unreadable-entry error:
+// the user asked the crawl to leave it alone, and none of its files was ever
+// part of the report. stats may be nil.
+func matchesUserExcludePattern(path string, stats *FilterStats) bool {
+	if stats == nil {
+		return false
+	}
+
+	stats.mu.Lock()
+	defer stats.mu.Unlock()
+
+	for _, pattern := range stats.excludePatterns {
+		if gogenfilter.MatchPattern(path, pattern) {
+			return true
+		}
+	}
+
+	return false
 }
 
 // handleWalkEntry processes a single entry during directory walk.
