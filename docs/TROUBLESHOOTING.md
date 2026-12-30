@@ -1,5 +1,37 @@
 # Troubleshooting Guide
 
+## Reading an error message
+
+Every error the CLI prints carries a stable code in square brackets, `[family:code]`, followed by a `Fix:` and a `Way out:` line. Real example:
+
+```text
+ERROR
+Configuration validation failed (paths: [.]): [rejection:usage.threshold] threshold must be >= 1: 0 (use --threshold/-t with a value of 1 or higher; default is 5).
+
+Fix: Pass a value of 1 or higher, for example --threshold 5.
+
+Way out: Run without --threshold to use the default 5.
+```
+
+The six families and their exit codes:
+
+- **rejection** — a flag, a path or a file was refused; nothing ran. Exit 2 when the code starts with `usage.` or `config.`, otherwise exit 1.
+- **conflict** — the run finished and found what it looked for, e.g. `check` with new clones. Exit 1.
+- **transient** — canceled or timed out; run again. Exit 130 when the context ended.
+- **corruption** — a cache or baseline file could not be read back; delete it and run again. Exit 1.
+- **infrastructure** — the environment refused: a path, a permission, disk, a missing tool. Exit 1.
+- **orchestration** — an internal pipeline failure. Exit 3.
+
+All codes are listed in [ERROR_REFERENCE.md](ERROR_REFERENCE.md). When reporting a problem, quote the code, not the message text.
+
+#### Issue: exit code 3 with an `[orchestration:...]` code
+
+**Solution:** This is an internal pipeline failure. Report it with the full code and the output of `art-dupl version`.
+
+#### Issue: exit code 2 with a `[rejection:config...]` code
+
+**Solution:** The config file was refused. Check its syntax (`jq . dupl.json`) and see the `Fix:` line of the error for the exact problem.
+
 ## Common Issues
 
 ### Installation
