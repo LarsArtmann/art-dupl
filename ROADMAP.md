@@ -1,6 +1,6 @@
 # Roadmap
 
-**Last Updated:** 2026-12-17 (living-docs sync: the 2026-12-17 master plan's quick wins are tracked as TODO_LIST rows; the 2026-11-23 docs-health pass had corrected the pattern counts to the 43 canon)
+**Last Updated:** 2026-12-30 (five error-experience ideas harvested from `docs/status/2026-12-30_14-00_coded-errors-migration-status-and-self-review.md`; 2026-12-17: living-docs sync, the master plan's quick wins are tracked as TODO_LIST rows; 2026-11-23: the pattern counts corrected to the 43 canon)
 
 **No timeline.** Aspirational items for future consideration. Items graduate to `TODO_LIST.md` when they become actionable.
 
@@ -90,6 +90,9 @@ Shipped 2026-09-14: nested-block statements (loop/if/switch/select bodies, else-
 
 ## UX and Defaults
 
+- **JSON error document for `--json` runs**: a failing `--json` run prints the human error text; emit `{code, family, message, fix, way_out}` on stderr so a machine consumer can branch on the code. (harvested 2026-12-30)
+- **`art-dupl errors explain <code>`**: print one entry of the error reference offline, from the template registry in `cmd/error_templates.go`, for a code read in a CI log. (harvested 2026-12-30)
+- **Lenient crawl mode**: a flag that turns the `path.read` failure of an unreadable entry into a warning, if the strict default of 2026-12-30 proves too harsh on large trees with protected directories; waits for the owner's answer to the strictness question of the 2026-12-30 status report. (harvested 2026-12-30)
 - **`--since <ref>` git-aware scan scope**: analyze only files changed since a git ref.
 
 - **Threshold cliff mitigation**: Binary on/off between t=2 and t=3 causes abrupt jumps in clone count. Approaches: fractional thresholds (token-based), `--explain-threshold` mode showing what each value produces, or recommending a range. (art-dupl-threshold-cliff, licenseforge feedback)
@@ -112,6 +115,8 @@ From the public-presence sprints (`docs/status/2026-07-13_21-18`, `_22-14`) - st
 
 ## Documentation and Adoption
 
+- **Error reference on the website**: build `docs/ERROR_REFERENCE.md` into the site's documentation at build time, so a code can be looked up without the repository. (harvested 2026-12-30)
+- **`--help` epilogue**: one line saying that every error carries a code and naming the error reference. (harvested 2026-12-30)
 - **v1.0 release-notes doc**: CacheVersion migration notes for the awesome-go submission.
 
 - **SARIF output validation**: Validate emitted SARIF JSON against GitHub's official schema validator library in CI.
