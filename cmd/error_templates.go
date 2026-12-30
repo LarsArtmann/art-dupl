@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"errors"
+	"maps"
 
 	errorfamily "github.com/larsartmann/go-error-family"
 )
@@ -44,9 +45,7 @@ func allErrorTemplates() map[string]errorfamily.MessageTemplate {
 	merged := make(map[string]errorfamily.MessageTemplate)
 
 	for _, table := range templateTables {
-		for code, tmpl := range table {
-			merged[code] = tmpl
-		}
+		maps.Copy(merged, table)
 	}
 
 	return merged
