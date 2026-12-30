@@ -77,15 +77,47 @@ func TestAnnotate(t *testing.T) {
 				t.Errorf("Error() carries %d code prefixes, want exactly 1", got)
 			}
 
-			_, coded := result.(*errorfamily.Error)
-			if coded != tc.wantCoded {
-				t.Errorf("result is a *errorfamily.Error = %v, want %v", coded, tc.wantCoded)
+			if tc.wantCoded {
+				assertCodedFallback(t, result, tc.message, tc.cause)
+			} else {
+				assertPlainWrapper(t, result)
 			}
 
 			if !errors.Is(result, tc.cause) {
 				t.Errorf("errors.Is(result, cause) = false, want true")
 			}
 		})
+	}
+}
+
+// assertPlainWrapper asserts that result is not itself a coded error: every
+// coded node renders its "[family:code]" prefix first, a plain context wrapper
+// starts with its own message instead.
+func assertPlainWrapper(t *testing.T, result error) {
+	t.Helper()
+
+	if strings.HasPrefix(result.Error(), "[") {
+		t.Errorf("Error() = %q, want no code prefix of its own", result.Error())
+	}
+}
+
+// assertCodedFallback asserts that result is itself a coded error carrying
+// message as its own message and cause as its direct cause, as the uncoded
+// fallback path of Annotate builds it.
+func assertCodedFallback(t *testing.T, result error, message string, cause error) {
+	t.Helper()
+
+	coded, ok := errors.AsType[*errorfamily.Error](result)
+	if !ok {
+		t.Fatal("fallback result is not a coded error")
+	}
+
+	if got := coded.Message(); got != message {
+		t.Errorf("message = %q, want %q", got, message)
+	}
+
+	if got := coded.Cause(); !errors.Is(got, cause) {
+		t.Errorf("cause = %v, want %v", got, cause)
 	}
 }
 
