@@ -85,6 +85,12 @@ var usageTemplates = map[string]errorfamily.MessageTemplate{
 		Fix:    "Check the permissions of the .gitignore file named in the message above.",
 		WayOut: "Pass --include-ignored to analyze every file without reading .gitignore rules.",
 	},
+	"json.encode": {
+		What:   "The JSON report document could not be encoded for printing.",
+		Why:    "The report data was collected, but turning it into the JSON document failed inside the program.",
+		Fix:    "Run the command again; if the failure repeats, report it with the command line that triggered it.",
+		WayOut: "Run without --json to print the plain text report instead.",
+	},
 	"json.marshal": {
 		What:   "A JSON document the tool builds for its output could not be produced.",
 		Why:    "Reports such as the version info or the diff report are serialized before they are written.",

@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	errorfamily "github.com/larsartmann/go-error-family"
 	"github.com/spf13/cobra"
 )
 
@@ -206,5 +207,43 @@ func TestValidateMutualExclusionSuggestGenerics(t *testing.T) {
 				t.Errorf("unexpected validation error for %v: %v", tt.args, err)
 			}
 		})
+	}
+}
+
+func TestExplicitZeroThresholdIsRejected(t *testing.T) {
+	t.Parallel()
+
+	cmd := newValidationCmd(t)
+	parseTestFlags(t, cmd, "--threshold", "0")
+
+	cfg, err := BuildConfigFromFlags(cmd, nil)
+	if err == nil {
+		t.Fatalf("BuildConfigFromFlags(--threshold 0) expected error, got nil (cfg: %+v)", cfg)
+	}
+
+	if code := errorfamily.Code(err); code != "usage.threshold" {
+		t.Errorf("error code = %q, want %q", code, "usage.threshold")
+	}
+
+	if code := ExitCodeForError(err); code != ExitConfigError {
+		t.Errorf("exit code = %d, want %d", code, ExitConfigError)
+	}
+}
+
+func TestExplicitZeroWorkersMeansAuto(t *testing.T) {
+	t.Parallel()
+
+	cmd := newValidationCmd(t)
+	// workers is a root-only flag, not part of addSharedFlags.
+	cmd.Flags().Int("workers", 0, "number of concurrent workers for file parsing (0 = auto-detect based on CPU cores)")
+	parseTestFlags(t, cmd, "--workers", "0")
+
+	cfg, err := BuildConfigFromFlags(cmd, nil)
+	if err != nil {
+		t.Fatalf("BuildConfigFromFlags(--workers 0) unexpected error: %v", err)
+	}
+
+	if cfg.Workers != 0 {
+		t.Errorf("cfg.Workers = %d, want 0 (explicit zero flag reaches the config)", cfg.Workers)
 	}
 }
