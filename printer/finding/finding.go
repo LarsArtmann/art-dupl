@@ -195,7 +195,7 @@ func toFinding(
 
 	b := tmpl.Builder(
 		gofinding.RuleName(RuleCloneDetected),
-		fmt.Sprintf("Duplicate code: %d tokens in %d instances", size, len(group.Clones)),
+		findingMessage(group),
 		severityFor(size, threshold),
 		positionOf(cl),
 	).
@@ -225,6 +225,12 @@ func toFinding(
 	// error that must fail loudly (the wire goldens pin the bytes) rather than
 	// silently emit a malformed finding.
 	return b.MustBuild()
+}
+
+// findingMessage is the human-readable summary of a clone group that every
+// finding of the group carries.
+func findingMessage(group domain.ProcessedCloneGroup) string {
+	return fmt.Sprintf("Duplicate code: %d tokens in %d instances", group.TotalTokenCount(), len(group.Clones))
 }
 
 // severityFor mirrors the SARIF printer's level ladder so both output paths
