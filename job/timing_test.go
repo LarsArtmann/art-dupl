@@ -96,8 +96,9 @@ func TestStageTimingRecordSpanWidensToTheWallExtent(t *testing.T) {
 
 func TestStageTimingSpanReplacesSummedTime(t *testing.T) {
 	st := NewStageTiming()
-	st.Record(PhaseSearch, time.Second)
 	base := time.Now()
+
+	st.Record(PhaseSearch, time.Second)
 	st.RecordSpan(PhaseSearch, base, base.Add(2*time.Second))
 
 	if got := st.Snapshot()[PhaseSearch]; got != 2*time.Second {
@@ -113,10 +114,10 @@ func TestRecordStageUnderLabelFilesASubStage(t *testing.T) {
 	st := NewStageTiming()
 	ctx := WithStageTiming(t.Context(), st)
 
-	RecordStage(ctx, StageParse, 30*time.Millisecond)
 	labeled, cancel := context.WithCancel(WithStageLabel(ctx, "type-aware"))
 	defer cancel()
 
+	RecordStage(ctx, StageParse, 30*time.Millisecond)
 	RecordStage(labeled, StageParse, 10*time.Millisecond)
 	RecordStage(labeled, StageTreeBuild, 4*time.Millisecond)
 

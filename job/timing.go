@@ -111,15 +111,15 @@ func StageTimingFrom(ctx context.Context) *StageTiming {
 // duration under the stage's labeled sub-stage, so one pass's share of a
 // stage can be read beside the sum.
 func RecordStage(ctx context.Context, stage string, d time.Duration) {
-	st := StageTimingFrom(ctx)
-	if st == nil {
+	timing := StageTimingFrom(ctx)
+	if timing == nil {
 		return
 	}
 
-	st.Record(stage, d)
+	timing.Record(stage, d)
 
 	if label := StageLabelFrom(ctx); label != "" {
-		st.Record(LabeledStage(stage, label), d)
+		timing.Record(LabeledStage(stage, label), d)
 	}
 }
 
