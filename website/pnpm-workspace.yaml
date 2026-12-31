@@ -4,10 +4,11 @@ minimumReleaseAgeExclude:
   - "@astrojs/starlight@0.42.2"
   - "@astrojs/markdown-satteri@0.4.10"
   - "@astrojs/sitemap@3.7.5"
-  - "@astrojs/vite-plugin-astro@0.1.3"
-  - astro@7.4.12 || 7.5.2 || 7.5.5
+  - '@astrojs/vite-plugin-astro@0.1.3 || 0.1.10'
+  - astro@7.4.12 || 7.5.2 || 7.5.5 || 7.5.6
   - html-validate@11.22.1 || 11.27.0
-  - "@astrojs/runtime@0.1.7"
+  - '@astrojs/runtime@0.1.7 || 0.1.8'
+  - '@astrojs/internal-helpers@0.14.2'
 # domutils below 4.0.3 carries two high advisories (GHSA-42h4-gpjh-8xhf,
 # GHSA-67qx-9g9r-35qr). svgo 4.1.0, which astro pins, requires css-select 6, and
 # css-select 6 declares domutils ^3.2.2: no update inside the declared ranges
