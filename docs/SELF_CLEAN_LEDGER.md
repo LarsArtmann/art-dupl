@@ -476,3 +476,12 @@ at 1283 detected). Both judged; zero harmful duplication found.
 
 - The four ledger-only groups are recorded with `LEDGER_DIFF_SCAN_ARGS="-t 1" scripts/ledger-diff.sh --record`, so the next plain `-t 1` diff lists only what is new; the default `-t 1 --type-aware` diff has nothing to record.
 - The same session closed three `--timing` accounting gaps that this sweep exposed (the user's report showed 25.7 s of `ingest` with no `type-load` row on the stale binary; the current tree recorded no `ingest` in combined mode, no `search-wait` under `--json-out`, and summed two concurrent searches into a row labelled wall). The record is the AGENTS.md `--timing` bullet.
+
+## 2026-12-31 — ledger-diff record
+
+Recorded by `scripts/ledger-diff.sh --record` at `-t 1`: 4 group(s), keyed by content hash. Only the `ledger-group` lines below are machine-read; the judgment of each group belongs in this section.
+
+- ledger-group `4c97b09f6fe64655` `cmd/type_aware.go:122-124` `detection/coverage_test.go:111-113`
+- ledger-group `7f5622ade2cca5c7` `printer/actionability/extractability_engine.go:416-419` `syntax/syntax_bench_test.go:59-62`
+- ledger-group `95a06200147e8981` `pkg/artdupl/combined.go:69-76` `pkg/artdupl/combined.go:79-86` `syntax/fingerprint_test.go:82-89`
+- ledger-group `d497f72efe857514` `printer/actionability/actionability_collector_test.go:579-583` `syntax/syntax_match.go:233-237`
