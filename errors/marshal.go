@@ -93,14 +93,5 @@ func SafeMarshalIndentNilSafe(v any, prefix, indent, nilErrorMessage string) ([]
 		return nil, errorfamily.NewRejection("json.nil_value", nilErrorMessage)
 	}
 
-	data, err := jsonutil.MarshalIndent(v, prefix, indent)
-	if err != nil {
-		return nil, HandleMarshalingError(
-			"marshal indent",
-			fmt.Sprintf("%s (prefix: %q)", nilErrorMessage, prefix),
-			err,
-		)
-	}
-
-	return data, nil
+	return SafeMarshalIndent(v, prefix, indent, nilErrorMessage)
 }
