@@ -20,6 +20,7 @@ func (d *detector) convertToCloneGroup(
 	maxLines := 0
 
 	for _, frag := range frags {
+		//art-dupl:accept nil-guard continue idiom, shared with the accept-directive and type-cache walkers (2026-12-31 self-scan)
 		clone := d.convertFragmentToClone(frag)
 		if clone == nil {
 			continue
