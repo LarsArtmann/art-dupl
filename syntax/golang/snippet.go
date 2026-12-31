@@ -309,6 +309,7 @@ func parseSnippetWrapped(
 
 	nodes := make([]*syntax.Node, 0, len(targets))
 	for _, target := range targets {
+		//art-dupl:accept nil-guard continue idiom, shared with the package-scope and syntax-file walkers (2026-12-31 self-scan)
 		node := t.trans(target)
 		if node == nil {
 			continue
