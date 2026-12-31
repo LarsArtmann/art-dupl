@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Every error carries a stable code and a family** (2026-12-30): the code is `prefix.name`, for example `usage.threshold`, and the family decides the exit code; the CLI prints a `Fix:` line and a `Way out:` line under every coded error so you know what to do next.
 - **A generated error reference lists every code** (2026-12-30): `docs/ERROR_REFERENCE.md` documents every code with what it means, why it happened, how to fix it, a way out, and the families with their exit codes.
+- **`--timing` lists one row per pass in combined mode** (2026-12-31): with `--type-aware` and `--suggest-generics` together, `parse`, `serialize` and `tree-build` each show an indented row for the type-aware pass and for the type-erased pass beside their sum, so the cost of the two passes can be compared.
 
 ### Changed
 
@@ -21,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`--timing` accounts for the whole run again** (2026-12-31): a `--json-out` run records `search-wait` (its output phase starts by draining the match stream, and that wait was recorded nowhere); combined mode records the `ingest` row it never had, and its `search` row is one wall span over the two searches instead of their sum, so the phase rows add up to `total`.
 - **A flag value of zero is no longer treated as "not given"** (2026-12-30): an explicitly passed `--threshold 0` (or any flag with a zero value) reaches validation and is rejected with exit 2 instead of being silently replaced by the default.
 - **Error messages no longer print function pointers or whole structs** (2026-12-30): context such as `fread=0x...` is gone, so failures render readable details instead of memory addresses.
 - **A file the run cannot read no longer disappears silently** (2026-12-30): when the crawl meets a directory or file it may not read, the run now fails with `[infrastructure:path.read]`, names the entry, and offers the two ways out (make it readable, or exclude it with `--exclude-pattern`) instead of reporting a result that lacks those files; hash-only mode and the `--files` stdin feed are not covered yet.

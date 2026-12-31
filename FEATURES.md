@@ -1,6 +1,6 @@
 # art-dupl Feature Documentation
 
-> **Last Updated:** 2026-12-24
+> **Last Updated:** 2026-12-31
 > **Version:** v0.11.0 (latest release)
 
 ## Overview
@@ -197,7 +197,7 @@
 | **Test Threshold**           | FULLY_FUNCTIONAL | `--test-threshold` sets a separate (higher) threshold for groups whose clones are all in test files                                                                                                                                                                              |
 | **Test Suppression**         | FULLY_FUNCTIONAL | `--suppress-test-low` suppresses low-priority groups whose clones are all in test files                                                                                                                                                                                          |
 | **Token Dump**               | FULLY_FUNCTIONAL | `--dump-tokens` outputs serialized token stream with byte offsets and `line:col` source positions (span for multi-line statement tokens) for debugging false positives                                                                                                           |
-| **Stage Timing**             | FULLY_FUNCTIONAL | `--timing` prints what each row measures (active vs wall), one row per module of a type load, search wait split from formatting, allocation totals and peak resident memory                                                                                                      |
+| **Stage Timing**             | FULLY_FUNCTIONAL | `--timing` prints what each row measures (active vs wall), one row per module of a type load, one row per pass in combined mode, search wait split from formatting, allocation totals and peak resident memory                   |
 | **Rich Text Output**         | FULLY_FUNCTIONAL | `--rich-text` adds priority/category/actionability badges to text output                                                                                                                                                                                                         |
 | **Explain Mode**             | FULLY_FUNCTIONAL | `--explain` prints a per-group rationale (type, actionability, category, savings)                                                                                                                                                                                                |
 | **Actionability Toggle**     | FULLY_FUNCTIONAL | `--no-actionability` shows all clones, including non-actionable boilerplate                                                                                                                                                                                                      |
