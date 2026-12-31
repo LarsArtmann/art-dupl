@@ -446,3 +446,33 @@ at 1283 detected). Both judged; zero harmful duplication found.
 
 - The ledger had no machine-readable group key before today. From now on each sweep ends with `scripts/ledger-diff.sh --record` after the judgments, so the next sweep lists only what is really new.
 - This run has nothing to record: the one group it found is gone.
+
+## 2026-12-31 — off-cadence `-t 1` sweep, plain and `--type-aware` (4 → 0 and 15 → 4)
+
+**Shown: 4 → 0 at `-t 1 --type-aware`, 15 → 4 at plain `-t 1`.** The run was requested with `--sort total-tokens -t 1 --suggest-generics --type-aware --timing --html` (combined mode, whose shown groups are the type-aware groups plus generics candidates). All numbers come from the built tree: the `art-dupl` on PATH was a `dev` build of 2026-12-19 whose report still lacked the `type-load` row and printed the pre-2026-12-17 `search`/`print` pair, and showed 29 groups that the current tree no longer has. After the extractions `scripts/ledger-diff.sh` (default scan) reports `shown: 0 | new: 0`; next due 2027-01-31 (AGENTS.md, "Monthly self-scan cadence").
+
+### Extracted
+
+| Clone | Action |
+| --- | --- |
+| `errors/marshal.go:81-86` / `96-105` (group `fac82773322a78ba`): `SafeMarshalIndent` and `SafeMarshalIndentNilSafe` both marshal indented and wrap the failure | `SafeMarshalIndentNilSafe` does its nil check and calls `SafeMarshalIndent`, the shape `SafeMarshalNilSafe` already had. The existing `TestSafeMarshalIndentNilSafe` pins success, nil and marshal failure. |
+| `cmd/combined_analysis.go:264-266` / `cmd/type_aware.go:162-164` (group `83b922feb5e7f91f`): the `.go` filter loop, twice in cmd | New `goFilesOnly` (`cmd/type_aware.go`). The two loaders also share `loadGoFilesTypeData` (filter, progress label, the load, the `type-load` record, the syntax-only fallback), so `loadTypeAwareData` and `loadCombinedTypeData` are thin wrappers. |
+| `job/parse.go:199-202` / `258-261` (group `a0c4339eaa4a6b70`) and `job/parse.go:261-262` / `pkg/artdupl/detector_pipeline.go:116-117` (group `368191213c27eedc`): the `case <-ctx.Done(): close(x); return` twins and their `return` + `default:` tails | `serializeAST` no longer opens each item with a check-then-send select: its send is `sendCtx`, which already declines on a canceled context and closes the output, so the select only saved one serialization after a cancel. The SDK's `feedFiles` keeps its early-out (it skips a `validateFile` call). |
+| `printer/finding/finding.go:259-263`, `233-240`, `323-325` / `finding_builder_test.go:76-80`, `65-72`, `139-141` (groups `002e2f0823aab42e`, `90d5584e97e3ec5e`, `d79b54fdbe74387f`): the parity oracle's copies of `confidenceOf`, `severityFor` and `relatedOf` | The oracle guards the go-finding construction (`NewFinding` plus assignment against the Builder), and its copied helpers had already drifted (no `Column`). The package's tests are internal now (the house form: 298 internal test files against 7 external), `legacyToFinding` reuses the production helpers and `findingIDs`, and the new `findingMessage` holds the one format string. The file went from 274 to 165 lines and the parity test kept its purpose. |
+| `printer/html_test.go:879-881` / `syntax/syntax_match.go:114-116` (group `46ebc04fd94ca585`): set a flag and break | Both are `slices.ContainsFunc` now. |
+
+### Accepted (intentional)
+
+| Clone | Rationale | Suppression |
+| --- | --- | --- |
+| Nil-guard continue, `if x == nil { continue }` (`internal/accept/accept.go:216-218`, `pkg/artdupl/detector_conversion.go:24-26`, `syntax/golang/typecache.go:232-234`, group `9aa881fe210e2285`; `syntax/golang/interface_method.go:57-59`, `syntax/golang/snippet.go:313-315`, `syntax/golang/typeinfo.go:543-545`, group `fd2b6ba150beebb0`) | The loop form of the nil guard, two tokens: the condition names a different variable at every site and the body is `continue`. `guard-clause` and `nil-guard-after-helper` both require a return-only body. More evidence for the TODO row "Actionability: a lone guard-continue statement", which should cover the nil comparison too. | Dated `//art-dupl:accept` above the guard in `detector_conversion.go` and `snippet.go`. |
+| `suffixtree/findtran.go:35-41` / `suffixtree/tran_parity_test.go:18-24` (group `04d7a2a5476f10d6`): the linear scan of `findTran` and of `referenceFindTran` | The reference is the oracle: a naive full scan that must stay independent of the cutoff it checks. | Dated `// art-dupl:accept` in the reference's doc comment (gofmt's canonical form). |
+| `cmd/type_aware.go:122-124` / `detection/coverage_test.go:111-113` (group `4c97b09f6fe64655`): `close(ch)`, then `return ch` | Two tokens of the only way to hand back a closed channel; a buffered channel fed from a slice has no stdlib constructor. | Ledger only (a plain `-t 1` shape match). |
+| `printer/actionability/extractability_engine.go:416-419` / `syntax/syntax_bench_test.go:59-62` (group `7f5622ade2cca5c7`) | A format-verb scanner's loop tail and a benchmark's tree generator share four tokens of shape and no logic. | Ledger only. |
+| `pkg/artdupl/combined.go:69-76` / `79-86` / `syntax/fingerprint_test.go:82-89` (group `95a06200147e8981`) | The two production blocks annotate a failed pass with a literal code (the errorgate's legal shape keeps the code a string literal at the `errors.Annotate` call); on their own they are the `error-wrapping` idiom. The third member is a hand-built `Node` fixture that shares the three-token window by coincidence. | Ledger only. |
+| `printer/actionability/actionability_collector_test.go:579-583` / `syntax/syntax_match.go:233-237` (group `d497f72efe857514`) | A test's disabled-set builder and the divisor table of a cycle check: both fill a map in a loop and share nothing else. | Ledger only. |
+
+### Notes
+
+- The four ledger-only groups are recorded with `LEDGER_DIFF_SCAN_ARGS="-t 1" scripts/ledger-diff.sh --record`, so the next plain `-t 1` diff lists only what is new; the default `-t 1 --type-aware` diff has nothing to record.
+- The same session closed three `--timing` accounting gaps that this sweep exposed (the user's report showed 25.7 s of `ingest` with no `type-load` row on the stale binary; the current tree recorded no `ingest` in combined mode, no `search-wait` under `--json-out`, and summed two concurrent searches into a row labelled wall). The record is the AGENTS.md `--timing` bullet.
