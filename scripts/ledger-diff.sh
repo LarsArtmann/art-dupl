@@ -13,10 +13,16 @@
 # --record writes one machine-readable line per new group, and only these
 # lines are read back:
 #
-#   - ledger-group `<hash>` `path:start-end` [`path:start-end` ...]
+#   - ledger-group `<hash>` `path:start-end` [`path:start-end` ...] — scan `<flags>`
 #
 # Paths are relative to the scan root. A new group needs a human judgment in
 # the ledger (see scripts/self-scan.sh); --record only remembers its key.
+#
+# The trailing scan tag names the flags the group was recorded under. A hash
+# depends on the hashing policy (`--type-aware` is part of it), so every scan
+# keeps its own keys: a diff reads the lines of its own scan and the lines
+# without a tag (the default scan); a group recorded under another scan is
+# neither new nor gone.
 #
 # Exit codes: 0 nothing new, 1 new groups wait for a judgment, 2 usage error
 # or a failed scan.
@@ -96,6 +102,33 @@ for group in document.get("clone_groups") or []:
 PY
 )
 
+# The scan flags of this run, for the record tag and for the report.
+scan_args=${LEDGER_DIFF_SCAN_ARGS:--t 1 --type-aware}
+
+# recorded_lines prints the ledger-group lines recorded under the given scan
+# flags. A line without a scan tag was recorded under the default scan.
+recorded_lines=$(
+	cat <<'PY'
+import re
+import sys
+
+ledger, scan = sys.argv[1], sys.argv[2]
+line_re = re.compile(r"^- ledger-group `([0-9a-f]{16})` (.*)$")
+tag_re = re.compile(r" — scan `(.*)`$")
+try:
+    with open(ledger, encoding="utf-8") as handle:
+        for line in handle:
+            match = line_re.match(line.rstrip("\n"))
+            if not match:
+                continue
+            tag = tag_re.search(match.group(2))
+            if (tag.group(1) if tag else "-t 1 --type-aware") == scan:
+                print(line, end="")
+except FileNotFoundError:
+    pass
+PY
+)
+
 # count prints the number of lines of a file.
 count() {
 	wc -l <"$1" | tr -d ' '
@@ -107,28 +140,27 @@ scan_to() {
 		cp "$json_file" "$1"
 		return
 	fi
-	local -a scan_args
-	read -r -a scan_args <<<"${LEDGER_DIFF_SCAN_ARGS:--t 1 --type-aware}"
+	local -a scan_flags
+	read -r -a scan_flags <<<"$scan_args"
 	# shellcheck disable=SC2086  # ART_DUPL may carry arguments
-	(cd "$repo_root" && ${ART_DUPL:-go run ./cmd/art-dupl} "${scan_args[@]}" --json "$root") >"$1"
+	(cd "$repo_root" && ${ART_DUPL:-go run ./cmd/art-dupl} "${scan_flags[@]}" --json "$root") >"$1"
 }
 
 # collect fills the work directory: the scan document, the shown groups and
-# their hashes, the recorded hashes, and the new and gone hashes.
+# their hashes, the hashes this scan recorded, and the new and gone hashes.
 collect() {
 	scan_to "$work/scan.json"
 	python3 -c "$group_lines" "$root" <"$work/scan.json" | sort -t "$(printf '\t')" -k1,1 >"$work/shown.tsv"
 	cut -f1 "$work/shown.tsv" | sort -u >"$work/shown.hashes"
 
 	if [ -f "$ledger" ]; then
-		# shellcheck disable=SC2016  # the backticks are literal ledger syntax
-		grep -o -E 'ledger-group `[0-9a-f]{16}`' "$ledger" | grep -o -E '[0-9a-f]{16}' | sort -u >"$work/recorded.hashes" || true
-		# shellcheck disable=SC2016
-		grep -E '^- ledger-group `[0-9a-f]{16}` ' "$ledger" >"$work/recorded.lines" || true
+		python3 -c "$recorded_lines" "$ledger" "$scan_args" >"$work/recorded.lines"
 	else
-		: >"$work/recorded.hashes"
 		: >"$work/recorded.lines"
 	fi
+
+	# The hash is the third space-separated token of a ledger-group line.
+	cut -d ' ' -f3 "$work/recorded.lines" | tr -d '`' | sort -u >"$work/recorded.hashes"
 
 	comm -23 "$work/shown.hashes" "$work/recorded.hashes" >"$work/new.hashes"
 	comm -13 "$work/shown.hashes" "$work/recorded.hashes" >"$work/gone.hashes"
@@ -136,8 +168,8 @@ collect() {
 
 # report prints the summary and both lists; its exit status is the verdict.
 report() {
-	echo "== ledger-diff: ${LEDGER_DIFF_SCAN_ARGS:--t 1 --type-aware} on $root =="
-	echo "shown: $(count "$work/shown.hashes") | recorded in the ledger: $(count "$work/recorded.hashes") | new: $(count "$work/new.hashes") | gone: $(count "$work/gone.hashes")"
+	echo "== ledger-diff: $scan_args on $root =="
+	echo "shown: $(count "$work/shown.hashes") | recorded in the ledger for this scan: $(count "$work/recorded.hashes") | new: $(count "$work/new.hashes") | gone: $(count "$work/gone.hashes")"
 
 	if [ -s "$work/new.hashes" ]; then
 		echo "NEW: judge each group in $ledger, then run scripts/ledger-diff.sh --record"
@@ -170,9 +202,9 @@ record() {
 		echo
 		echo "## $(date '+%Y-%m-%d') — ledger-diff record"
 		echo
-		echo "Recorded by \`scripts/ledger-diff.sh --record\` at \`${LEDGER_DIFF_SCAN_ARGS:--t 1 --type-aware}\`: $(count "$work/new.hashes") group(s), keyed by content hash. Only the \`ledger-group\` lines below are machine-read; the judgment of each group belongs in this section."
+		echo "Recorded by \`scripts/ledger-diff.sh --record\` at \`$scan_args\`: $(count "$work/new.hashes") group(s), keyed by content hash. Only the \`ledger-group\` lines below are machine-read; the judgment of each group belongs in this section."
 		echo
-		join -t "$(printf '\t')" "$work/new.hashes" "$work/shown.tsv" | awk -F '\t' '{ print "- ledger-group `" $1 "` " $2 }'
+		join -t "$(printf '\t')" "$work/new.hashes" "$work/shown.tsv" | awk -F '\t' -v scan="$scan_args" '{ print "- ledger-group `" $1 "` " $2 " — scan `" scan "`" }'
 	} >>"$ledger"
 	echo "ledger-diff: recorded $(count "$work/new.hashes") group(s) in $ledger"
 }
