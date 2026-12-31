@@ -14,16 +14,19 @@ Your tree differs, so measure it before tuning anything.
 art-dupl --timing .
 ```
 
-`--timing` prints one row per stage after the report, on stderr. The rows
-overlap and do not add up to the total.
+`--timing` prints one row per stage after the report, on stderr. Active rows
+(`parse`, `serialize`, `tree-build`) are summed over all workers; wall rows
+overlap, and `ingest`, `search-wait` and `print` together account for the run.
 
-| Row         | What it counts                                                             |
-| ----------- | -------------------------------------------------------------------------- |
-| `crawl`     | walking the tree, and the pauses while the parsers work                    |
-| `parse`     | parsing, summed over all workers                                           |
-| `type-load` | the type check of `--type-aware` and `--suggest-generics`                  |
-| `search`    | the suffix-tree walk and the consumer that turns matches into clone groups |
-| `print`     | formatting and writing after the last match arrived                        |
+| Row           | What it counts                                                             |
+| ------------- | -------------------------------------------------------------------------- |
+| `crawl`       | walking the tree, and the pauses while the parsers work                    |
+| `parse`       | parsing, summed over all workers; one row per pass in combined mode        |
+| `type-load`   | the type check of `--type-aware` and `--suggest-generics`                  |
+| `ingest`      | crawl, type load, parse, serialize and tree build, overlapped              |
+| `search`      | the suffix-tree walk and the consumer that turns matches into clone groups |
+| `search-wait` | the part of the output phase spent waiting for the last match              |
+| `print`       | formatting and writing after the last match arrived                        |
 
 ## What a run costs
 
