@@ -123,10 +123,13 @@ func spawnCloneDetection(
 ) chan syntax.Match {
 	duplChan := make(chan syntax.Match)
 
+	// The search span starts when the search is launched, not when the
+	// goroutine happens to run: under load that gap is a scheduler delay, and
+	// the search row must cover the whole wait the output phase sees.
+	searchStart := time.Now()
+
 	go func() {
 		defer close(duplChan)
-
-		searchStart := time.Now()
 
 		matches := detector.FindDuplOver(ctx, threshold)
 		for match := range matches {
