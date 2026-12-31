@@ -141,10 +141,10 @@ func collectFiles(ctx context.Context, filesChan chan string) []string {
 	return allFiles
 }
 
-// loadTypeAwareData drains the files channel, collects .go file paths, and
-// loads type-checking data via go/packages. Returns the type-aware data map and
-// a new channel that replays all collected files (both .go and .templ) for the
-// subsequent parsing phase.
+// loadTypeAwareData drains the files channel, loads type-checking data via
+// go/packages, and returns the type-aware data map and a new channel that
+// replays all collected files (both .go and .templ) for the subsequent
+// parsing phase.
 //
 // This is a blocking operation: the entire file set must be known before
 // go/packages can resolve imports and type-check.
@@ -155,20 +155,26 @@ func loadTypeAwareData(
 	opts typeLoadOptions,
 ) (golang.TypeAwareData, chan string) {
 	allFiles := collectFiles(ctx, filesChan)
+	typeData := loadGoFilesTypeData(ctx, stderr, allFiles, typeLoadLabel(opts.eraseHash), opts)
 
-	goFiles := make([]string, 0, len(allFiles))
+	return typeData, replayFiles(allFiles)
+}
 
-	for _, f := range allFiles {
-		if filepath.Ext(f) == ".go" {
-			goFiles = append(goFiles, f)
-		}
-	}
-
+// loadGoFilesTypeData loads type-checking data for the .go files of a crawled
+// file list via go/packages, reporting progress under label and recording
+// the type-load phase. It returns nil when there is no Go file to load or the
+// load failed; the caller then analyzes without type information.
+func loadGoFilesTypeData(
+	ctx context.Context,
+	stderr io.Writer,
+	allFiles []string,
+	label string,
+	opts typeLoadOptions,
+) golang.TypeAwareData {
+	goFiles := goFilesOnly(allFiles)
 	if len(goFiles) == 0 {
-		return nil, replayFiles(allFiles)
+		return nil
 	}
-
-	label := typeLoadLabel(opts.eraseHash)
 
 	fmt.Fprintf(stderr, "🔍 %s: loading type information for %d Go files...\n", label, len(goFiles))
 
@@ -185,7 +191,7 @@ func loadTypeAwareData(
 	job.RecordStage(ctx, job.PhaseTypeLoad, time.Since(typeLoadStart))
 	if err != nil {
 		if ctx.Err() == nil {
-			logger.Default.Error("type-aware mode failed, falling back to syntax-only", "err", err)
+			logger.Default.Error("type loading failed, falling back to syntax-only", "mode", label, "err", err)
 		}
 
 		typeData = nil
@@ -193,5 +199,20 @@ func loadTypeAwareData(
 
 	progress.reportSkipped()
 
-	return typeData, replayFiles(allFiles)
+	return typeData
+}
+
+// goFilesOnly keeps the Go source files of a crawled file list: go/packages
+// loads types for .go files alone, and .templ files are analyzed without
+// type information.
+func goFilesOnly(files []string) []string {
+	goFiles := make([]string, 0, len(files))
+
+	for _, f := range files {
+		if filepath.Ext(f) == ".go" {
+			goFiles = append(goFiles, f)
+		}
+	}
+
+	return goFiles
 }
