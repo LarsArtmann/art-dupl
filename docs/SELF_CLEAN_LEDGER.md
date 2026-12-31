@@ -485,3 +485,12 @@ Recorded by `scripts/ledger-diff.sh --record` at `-t 1`: 4 group(s), keyed by co
 - ledger-group `7f5622ade2cca5c7` `printer/actionability/extractability_engine.go:416-419` `syntax/syntax_bench_test.go:59-62` — scan `-t 1`
 - ledger-group `95a06200147e8981` `pkg/artdupl/combined.go:69-76` `pkg/artdupl/combined.go:79-86` `syntax/fingerprint_test.go:82-89` — scan `-t 1`
 - ledger-group `d497f72efe857514` `printer/actionability/actionability_collector_test.go:579-583` `syntax/syntax_match.go:233-237` — scan `-t 1`
+
+## 2026-12-31 — ledger-diff record
+
+Recorded by `scripts/ledger-diff.sh --record` at `-t 1 --suggest-generics`: 4 group(s), keyed by content hash. Only the `ledger-group` lines below are machine-read; the judgment of each group belongs in this section.
+
+- ledger-group `4c97b09f6fe64655` `cmd/type_aware.go:122-124` `detection/coverage_test.go:111-113` — scan `-t 1 --suggest-generics`
+- ledger-group `7f5622ade2cca5c7` `printer/actionability/extractability_engine.go:416-419` `syntax/syntax_bench_test.go:59-62` — scan `-t 1 --suggest-generics`
+- ledger-group `95a06200147e8981` `pkg/artdupl/combined.go:69-76` `pkg/artdupl/combined.go:79-86` `syntax/fingerprint_test.go:82-89` — scan `-t 1 --suggest-generics`
+- ledger-group `d497f72efe857514` `printer/actionability/actionability_collector_test.go:579-583` `syntax/syntax_match.go:233-237` — scan `-t 1 --suggest-generics`
