@@ -1,21 +1,26 @@
 package finding
 
 import (
-	"strconv"
 	"strings"
 	"testing"
 
-	"github.com/LarsArtmann/art-dupl/config"
 	"github.com/LarsArtmann/art-dupl/domain"
 	"github.com/LarsArtmann/art-dupl/internal/jsonutil"
 	gofinding "github.com/larsartmann/go-finding"
 )
 
-// legacyToFinding replicates the pre-Builder construction path (unvalidated
-// NewFinding + direct field assignment) byte for byte. TestBuilderParity pins
-// the Builder conversion to it: if a go-finding upgrade ever changes Builder
-// semantics (ID generation, defaults, normalization), this test fails before
-// the wire format can drift.
+// legacyToFinding is the pre-Builder construction path: an unvalidated
+// NewFinding plus direct field assignment, fed the same helper outputs the
+// Builder path consumes (message, severity, position, confidence, tags,
+// range, metadata, related references and the sibling IDs).
+// TestBuilderConversionIsByteIdenticalToLegacyConstruction pins the Builder
+// conversion to it: if a go-finding upgrade ever changes Builder semantics
+// (ID generation, defaults, normalization), that test fails before the wire
+// format can drift.
+//
+// The helpers are shared on purpose. The test isolates the go-finding
+// construction, and a copied helper only drifts: the column-less position and
+// range copies this file used to carry had already fallen behind production.
 func legacyToFinding(
 	group domain.ProcessedCloneGroup,
 	cl domain.ProcessedClone,
@@ -23,34 +28,22 @@ func legacyToFinding(
 	index int,
 	opts Options,
 ) gofinding.Finding {
-	size := group.TotalTokenCount()
-
-	threshold := opts.Threshold
-	if threshold <= 0 {
-		threshold = config.DefaultThreshold
-	}
-
 	f := gofinding.NewFinding(
 		gofinding.RuleName(RuleCloneDetected),
 		gofinding.ToolName(ToolName),
-		"Duplicate code: "+strconv.Itoa(size)+" tokens in "+strconv.Itoa(len(group.Clones))+" instances",
-		severityForLegacy(size, threshold),
-		positionOfLegacy(cl),
-		confidenceOfLegacy(cl),
+		findingMessage(group),
+		severityFor(group.TotalTokenCount(), resolveThreshold(opts.Threshold)),
+		positionOf(cl),
+		confidenceOf(cl),
 	)
 
 	f.Category = gofinding.CategoryDuplication
 	f.GroupID = GroupIDOf(group)
-
-	f.Tags = []gofinding.Tag{gofinding.Tag(gofinding.CategoryDuplication)}
-	if t := cl.Classification.CloneType; t != "" {
-		f.Tags = append(f.Tags, gofinding.Tag(t))
-	}
-
-	f.Range = rangeOfLegacy(cl)
+	f.Tags = cloneTags(cl)
+	f.Range = rangeOf(cl)
 	f.Snippet = cl.Fragment
-	f.Metadata = metadataOfLegacy(group, cl, opts)
-	f.Related = relatedOfLegacy(group, ids, index)
+	f.Metadata = metadataFor(group, cl, opts)
+	f.Related = relatedOf(group, ids, index)
 
 	if cl.Classification.Suggestion != "" {
 		f.FixStrategy = gofinding.FixStrategySuggest
@@ -58,96 +51,6 @@ func legacyToFinding(
 	}
 
 	return f
-}
-
-func severityForLegacy(size, threshold int) gofinding.Severity {
-	switch {
-	case size >= threshold*4:
-		return gofinding.SeverityError
-	case size >= threshold*2:
-		return gofinding.SeverityWarning
-	default:
-		return gofinding.SeverityInfo
-	}
-}
-
-func confidenceOfLegacy(cl domain.ProcessedClone) gofinding.Confidence {
-	if cl.Classification.Analysis == nil {
-		return gofinding.ConfidenceNone
-	}
-
-	return gofinding.Confidence(cl.Classification.Analysis.Confidence).Clamp()
-}
-
-func positionOfLegacy(cl domain.ProcessedClone) gofinding.Position {
-	return gofinding.Position{
-		File:   gofinding.FilePath(cl.Filename),
-		Line:   cl.LineStart,
-		Offset: int(cl.StartPos),
-	}
-}
-
-func rangeOfLegacy(cl domain.ProcessedClone) *gofinding.Range {
-	return &gofinding.Range{
-		Start: positionOfLegacy(cl),
-		End: gofinding.Position{
-			File:   gofinding.FilePath(cl.Filename),
-			Line:   cl.LineEnd,
-			Offset: int(cl.EndPos),
-		},
-	}
-}
-
-func metadataOfLegacy(
-	group domain.ProcessedCloneGroup,
-	cl domain.ProcessedClone,
-	opts Options,
-) map[string]string {
-	metadata := map[string]string{
-		MetadataKeyGroupSize:     strconv.Itoa(len(group.Clones)),
-		MetadataKeyGroupTokens:   strconv.Itoa(group.TotalTokenCount()),
-		MetadataKeyLines:         strconv.Itoa(cl.LineCount()),
-		MetadataKeyCloneType:     string(cl.Classification.CloneType),
-		MetadataKeyCategory:      string(cl.Classification.Category),
-		MetadataKeyPriority:      string(cl.Classification.Priority),
-		MetadataKeyActionability: string(cl.Classification.Actionability),
-	}
-
-	if opts.DetectionMethod != "" {
-		metadata[MetadataKeyDetectionMethod] = opts.DetectionMethod
-	}
-
-	if cl.Classification.NonActionablePattern != "" {
-		metadata[MetadataKeyNonActionablePattern] = cl.Classification.NonActionablePattern
-	}
-
-	if cl.Classification.GenericsCandidate {
-		metadata[MetadataKeyGenericsCandidate] = "true"
-		if cl.Classification.GenericsHint != "" {
-			metadata[MetadataKeyGenericsHint] = cl.Classification.GenericsHint
-		}
-	}
-
-	return metadata
-}
-
-func relatedOfLegacy(group domain.ProcessedCloneGroup, ids []gofinding.ID, index int) []gofinding.RelatedRef {
-	refs := make([]gofinding.RelatedRef, 0, len(group.Clones)-1)
-
-	for i, cl := range group.Clones {
-		if i == index {
-			continue
-		}
-
-		refs = append(refs, gofinding.RelatedRef{
-			FindingID: ids[i],
-			Relation:  gofinding.RelationCloneOf,
-			Position:  positionOfLegacy(cl),
-			Range:     rangeOfLegacy(cl),
-		})
-	}
-
-	return refs
 }
 
 // TestBuilderConversionIsByteIdenticalToLegacyConstruction marshals both
@@ -167,19 +70,7 @@ func TestBuilderConversionIsByteIdenticalToLegacyConstruction(t *testing.T) {
 		opts := Options{Version: "test", Threshold: 5, DetectionMethod: "semantic"}
 
 		built := ToFindings(group, opts)
-
-		ids := make([]gofinding.ID, 0, len(group.Clones))
-		for _, cl := range group.Clones {
-			ids = append(ids, gofinding.GenerateID(
-				gofinding.ToolName(ToolName),
-				gofinding.RuleName(RuleCloneDetected),
-				gofinding.Position{
-					File:   gofinding.FilePath(cl.Filename),
-					Line:   cl.LineStart,
-					Offset: int(cl.StartPos),
-				},
-			))
-		}
+		ids := findingIDs(group)
 
 		legacy := make([]gofinding.Finding, 0, len(group.Clones))
 		for i, cl := range group.Clones {
