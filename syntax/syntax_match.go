@@ -1,6 +1,7 @@
 package syntax
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/LarsArtmann/art-dupl/suffixtree"
@@ -107,15 +108,9 @@ func getUnitsIndexes(nodeSeq []*Node, threshold int) []int {
 		split   bool
 	)
 
-	hasStatements := false
-
-	for i := range nodeSeq {
-		if nodeSeq[i].Statement {
-			hasStatements = true
-
-			break
-		}
-	}
+	hasStatements := slices.ContainsFunc(nodeSeq, func(n *Node) bool {
+		return n.Statement
+	})
 
 	for i := 0; i < len(nodeSeq); {
 		n := nodeSeq[i]
