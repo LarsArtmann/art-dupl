@@ -3,6 +3,7 @@ package printer
 import (
 	"bytes"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 
@@ -872,17 +873,9 @@ func TestLineDiff_Different(t *testing.T) {
 		t.Error("want diff for different content")
 	}
 
-	found := false
-
-	for _, line := range result.Base {
-		if line.Type == DiffLineModified {
-			found = true
-
-			break
-		}
-	}
-
-	if !found {
+	if !slices.ContainsFunc(result.Base, func(line DiffLine) bool {
+		return line.Type == DiffLineModified
+	}) {
 		t.Error("want at least one modified line")
 	}
 }
