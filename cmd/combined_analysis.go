@@ -62,6 +62,8 @@ func executeCombinedAnalysis(
 	}
 
 	// Crawl and filter once; both passes replay the same file list.
+	ingestStart := time.Now()
+
 	filesChan := params.getFilesChan()
 	filesChan = progressFilesChan(ctx, filesChan, cfg, outputFormat, stderr)
 	allFiles := collectFiles(ctx, filesChan)
@@ -76,12 +78,12 @@ func executeCombinedAnalysis(
 		return nil, job.ParseStats{}, nil, nil, err
 	}
 
-	resultTa := runCombinedPass(params, allFiles, typeAwareData, passStatus{
+	resultTa := runCombinedPass(params.labeled("type-aware"), allFiles, typeAwareData, passStatus{
 		verbose: "Building suffix tree (type-aware pass)",
 		text:    "    📖 Parsing files and building analysis tree...",
 	})
 
-	resultSg := runCombinedPass(params, allFiles, erasedData, passStatus{
+	resultSg := runCombinedPass(params.labeled("type-erased"), allFiles, erasedData, passStatus{
 		verbose: "Building suffix tree (type-erased generics pass)",
 		text:    "    🧬 Parsing with type-erased hashing...",
 	})
@@ -97,6 +99,8 @@ func executeCombinedAnalysis(
 			)
 		}
 	}
+
+	job.RecordStage(ctx, job.PhaseIngest, time.Since(ingestStart))
 
 	taChan := spawnCloneDetection(ctx, combinedDetector(cfg, resultTa), cfg.Threshold)
 	sgChan := spawnCloneDetection(ctx, combinedDetector(cfg, resultSg), cfg.Threshold)
@@ -120,6 +124,15 @@ func combinedDetector(cfg *config.Config, result treeBuildResult) *detection.Mul
 type passStatus struct {
 	verbose string
 	text    string
+}
+
+// labeled returns the parameters under which the stages this pass records
+// are also filed under the pass's name, so the --timing report shows each
+// pass's share of the parse, serialize and tree-build stages.
+func (p buildParams) labeled(pass string) buildParams {
+	p.ctx = job.WithStageLabel(p.ctx, pass)
+
+	return p
 }
 
 // runCombinedPass runs one parse + tree-build pass over a replay of the

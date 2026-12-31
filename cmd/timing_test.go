@@ -237,12 +237,12 @@ func TestPrintStageTimingReportRowOrder(t *testing.T) {
 // under a later stage.
 func TestPrintStageTimingReportListsPassRowsUnderTheirStage(t *testing.T) {
 	stages := map[string]time.Duration{
-		job.StageCrawl:                                 10 * time.Millisecond,
-		job.StageParse:                                 150 * time.Millisecond,
-		job.LabeledStage(job.StageParse, "type-erased"):  70 * time.Millisecond,
+		job.StageCrawl: 10 * time.Millisecond,
+		job.StageParse: 150 * time.Millisecond,
+		job.LabeledStage(job.StageParse, "type-erased"): 70 * time.Millisecond,
 		job.LabeledStage(job.StageParse, "type-aware"):  80 * time.Millisecond,
-		job.StageSerialize:                             30 * time.Millisecond,
-		job.LabeledStage(job.StageSerialize, "orphan"): time.Millisecond,
+		job.StageSerialize: 30 * time.Millisecond,
+		job.LabeledStage(job.StageTreeBuild, "orphan"): time.Millisecond,
 	}
 
 	var (
@@ -281,8 +281,16 @@ func TestPrintStageTimingReportListsPassRowsUnderTheirStage(t *testing.T) {
 		t.Errorf("pass rows must follow the parse row, type-aware first, before serialize:\n%s", out)
 	}
 
-	if lineOf("orphan") >= 0 {
-		t.Errorf("a sub-row whose stage is absent must not print:\n%s", out)
+	if lineOf("orphan") >= 0 || lineOf("(indented pass rows") >= 0 {
+		t.Errorf("a sub-row whose stage is absent must not print, nor may the pass-row header:\n%s", out)
+	}
+
+	stages[job.LabeledStage(job.StageParse, "type-erased")] = 0
+	withPasses := &bytes.Buffer{}
+	printStageTimingReport(withPasses, stages, nil, &before, &after)
+
+	if !strings.Contains(withPasses.String(), "(indented pass rows are one pass's share of the stage above them)") {
+		t.Errorf("a report with pass rows must explain them:\n%s", withPasses.String())
 	}
 
 	if strings.Count(out, "(parse/serialize/tree-build sum active time across workers;") != 1 {
