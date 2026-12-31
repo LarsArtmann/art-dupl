@@ -251,17 +251,11 @@ func collectResults(
 	close(achan)
 }
 
-// serializeAST serializes AST nodes to token sequences.
+// serializeAST serializes AST nodes to token sequences. Cancellation is
+// handled by the context-aware send alone: after a cancel at most one more
+// node is serialized before the send declines and the output is closed.
 func serializeAST(ctx context.Context, achan <-chan *syntax.Node, schan chan<- []*syntax.Node, maxChildren int) {
 	for ast := range achan {
-		select {
-		case <-ctx.Done():
-			close(schan)
-
-			return
-		default:
-		}
-
 		serializeStart := time.Now()
 		seq := syntax.SerializeWithMaxChildren(ast, maxChildren)
 
