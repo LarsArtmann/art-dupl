@@ -1,4 +1,4 @@
-package finding_test
+package finding
 
 import (
 	"context"
@@ -11,7 +11,6 @@ import (
 
 	"github.com/LarsArtmann/art-dupl/config"
 	"github.com/LarsArtmann/art-dupl/domain"
-	"github.com/LarsArtmann/art-dupl/printer/finding"
 	gofinding "github.com/larsartmann/go-finding"
 )
 
@@ -70,12 +69,12 @@ func testGroup(hash string, tokensPerClone ...int) domain.ProcessedCloneGroup {
 func TestGroupIDOfIsDeterministicAndMachineSafe(t *testing.T) {
 	group := testGroup("abcdef0123456789", 10)
 
-	got := finding.GroupIDOf(group)
+	got := GroupIDOf(group)
 	if got != gofinding.GroupID("abcdef0123456789") {
 		t.Errorf("GroupIDOf() = %q, want the group hash", got)
 	}
 
-	if got != finding.GroupIDOf(group) {
+	if got != GroupIDOf(group) {
 		t.Error("GroupIDOf() must be deterministic for identical input")
 	}
 
@@ -87,7 +86,7 @@ func TestGroupIDOfIsDeterministicAndMachineSafe(t *testing.T) {
 func TestGroupIDOfEmptyHashIsNotGrouped(t *testing.T) {
 	group := testGroup("", 10)
 
-	if got := finding.GroupIDOf(group); got != "" {
+	if got := GroupIDOf(group); got != "" {
 		t.Errorf("GroupIDOf(empty hash) = %q, want empty (not grouped)", got)
 	}
 }
@@ -95,23 +94,23 @@ func TestGroupIDOfEmptyHashIsNotGrouped(t *testing.T) {
 func TestToFindingsOneFindingPerCloneSharingGroupID(t *testing.T) {
 	group := testGroup("group0123456789a", 10)
 
-	findings := finding.ToFindings(group, finding.Options{Version: "test"})
+	findings := ToFindings(group, Options{Version: "test"})
 	if len(findings) != len(group.Clones) {
 		t.Fatalf("ToFindings() = %d findings, want %d (one per clone)", len(findings), len(group.Clones))
 	}
 
-	wantID := finding.GroupIDOf(group)
+	wantID := GroupIDOf(group)
 	for i, f := range findings {
 		if f.GroupID != wantID {
 			t.Errorf("findings[%d].GroupID = %q, want %q", i, f.GroupID, wantID)
 		}
 
-		if f.ToolName != finding.ToolName {
-			t.Errorf("findings[%d].ToolName = %q, want %q", i, f.ToolName, finding.ToolName)
+		if f.ToolName != ToolName {
+			t.Errorf("findings[%d].ToolName = %q, want %q", i, f.ToolName, ToolName)
 		}
 
-		if f.Rule != finding.RuleCloneDetected {
-			t.Errorf("findings[%d].Rule = %q, want %q", i, f.Rule, finding.RuleCloneDetected)
+		if f.Rule != RuleCloneDetected {
+			t.Errorf("findings[%d].Rule = %q, want %q", i, f.Rule, RuleCloneDetected)
 		}
 
 		if f.Category != gofinding.CategoryDuplication {
@@ -139,8 +138,8 @@ func TestToFindingsOneFindingPerCloneSharingGroupID(t *testing.T) {
 func TestToFindingsIDsAreDeterministicForReportDiffing(t *testing.T) {
 	group := testGroup("group0123456789a", 10)
 
-	first := finding.ToFindings(group, finding.Options{Version: "test"})
-	second := finding.ToFindings(group, finding.Options{Version: "test"})
+	first := ToFindings(group, Options{Version: "test"})
+	second := ToFindings(group, Options{Version: "test"})
 
 	for i := range first {
 		if first[i].ID != second[i].ID {
@@ -152,7 +151,7 @@ func TestToFindingsIDsAreDeterministicForReportDiffing(t *testing.T) {
 func TestToFindingsMetadataCarriesCloneData(t *testing.T) {
 	group := testGroup("group0123456789a", 10)
 
-	findings := finding.ToFindings(group, finding.Options{
+	findings := ToFindings(group, Options{
 		Version:         "test",
 		DetectionMethod: "semantic",
 	})
@@ -160,14 +159,14 @@ func TestToFindingsMetadataCarriesCloneData(t *testing.T) {
 	first := findings[0].Metadata
 
 	want := map[string]string{
-		finding.MetadataKeyGroupSize:       "2",
-		finding.MetadataKeyGroupTokens:     "20",
-		finding.MetadataKeyLines:           "10",
-		finding.MetadataKeyCloneType:       string(domain.CloneType1),
-		finding.MetadataKeyCategory:        string(domain.CategoryFunction),
-		finding.MetadataKeyPriority:        string(domain.PriorityMedium),
-		finding.MetadataKeyActionability:   string(domain.Actionable),
-		finding.MetadataKeyDetectionMethod: "semantic",
+		MetadataKeyGroupSize:       "2",
+		MetadataKeyGroupTokens:     "20",
+		MetadataKeyLines:           "10",
+		MetadataKeyCloneType:       string(domain.CloneType1),
+		MetadataKeyCategory:        string(domain.CategoryFunction),
+		MetadataKeyPriority:        string(domain.PriorityMedium),
+		MetadataKeyActionability:   string(domain.Actionable),
+		MetadataKeyDetectionMethod: "semantic",
 	}
 	for key, wantValue := range want {
 		if first[key] != wantValue {
@@ -176,17 +175,17 @@ func TestToFindingsMetadataCarriesCloneData(t *testing.T) {
 	}
 
 	second := findings[1].Metadata
-	if second[finding.MetadataKeyNonActionablePattern] != "signature-only" {
+	if second[MetadataKeyNonActionablePattern] != "signature-only" {
 		t.Errorf("metadata[%q] = %q, want %q",
-			finding.MetadataKeyNonActionablePattern,
-			second[finding.MetadataKeyNonActionablePattern], "signature-only")
+			MetadataKeyNonActionablePattern,
+			second[MetadataKeyNonActionablePattern], "signature-only")
 	}
 
-	if _, has := first[finding.MetadataKeyNonActionablePattern]; has {
+	if _, has := first[MetadataKeyNonActionablePattern]; has {
 		t.Error("actionable finding must not carry a non-actionable-pattern key")
 	}
 
-	if _, has := first[finding.MetadataKeyGenericsCandidate]; has {
+	if _, has := first[MetadataKeyGenericsCandidate]; has {
 		t.Error("finding without generics candidacy must not carry the key")
 	}
 }
@@ -196,18 +195,18 @@ func TestToFindingsGenericsCandidateMetadata(t *testing.T) {
 	group.Clones[0].Classification.GenericsCandidate = true
 	group.Clones[0].Classification.GenericsHint = "same algorithm, different types: A vs B"
 
-	findings := finding.ToFindings(group, finding.Options{})
+	findings := ToFindings(group, Options{})
 	metadata := findings[0].Metadata
 
-	if metadata[finding.MetadataKeyGenericsCandidate] != "true" {
+	if metadata[MetadataKeyGenericsCandidate] != "true" {
 		t.Errorf("metadata[%q] = %q, want %q",
-			finding.MetadataKeyGenericsCandidate,
-			metadata[finding.MetadataKeyGenericsCandidate], "true")
+			MetadataKeyGenericsCandidate,
+			metadata[MetadataKeyGenericsCandidate], "true")
 	}
 
-	if metadata[finding.MetadataKeyGenericsHint] != "same algorithm, different types: A vs B" {
+	if metadata[MetadataKeyGenericsHint] != "same algorithm, different types: A vs B" {
 		t.Errorf("metadata[%q] = %q, want the hint",
-			finding.MetadataKeyGenericsHint, metadata[finding.MetadataKeyGenericsHint])
+			MetadataKeyGenericsHint, metadata[MetadataKeyGenericsHint])
 	}
 }
 
@@ -227,7 +226,7 @@ func TestToFindingsSeverityMirrorsSARIFLadder(t *testing.T) {
 			pair := testGroup("group0123456789a", tt.groupSize)
 			group := domain.NewProcessedCloneGroup(pair.Hash, pair.Clones[:1])
 
-			findings := finding.ToFindings(group, finding.Options{})
+			findings := ToFindings(group, Options{})
 			for i, f := range findings {
 				if f.Severity != tt.level {
 					t.Errorf("findings[%d].Severity = %q, want %q for size %d", i, f.Severity, tt.level, tt.groupSize)
@@ -240,7 +239,7 @@ func TestToFindingsSeverityMirrorsSARIFLadder(t *testing.T) {
 func TestToFindingsZeroThresholdUsesDefault(t *testing.T) {
 	group := testGroup("group0123456789a", config.DefaultThreshold*4)
 
-	findings := finding.ToFindings(group, finding.Options{})
+	findings := ToFindings(group, Options{})
 	if findings[0].Severity != gofinding.SeverityError {
 		t.Errorf(
 			"Severity = %q, want %q when size reaches the default threshold escalation",
@@ -254,7 +253,7 @@ func TestToFindingsConfidenceFromAnalysis(t *testing.T) {
 	group := testGroup("group0123456789a", 10)
 	group.Clones[0].Classification.Analysis = &domain.ExtractabilityAnalysis{Confidence: 0.9}
 
-	findings := finding.ToFindings(group, finding.Options{})
+	findings := ToFindings(group, Options{})
 	if findings[0].Confidence != gofinding.Confidence(0.9) {
 		t.Errorf("Confidence = %v, want 0.9 from the extractability analysis", findings[0].Confidence)
 	}
@@ -268,7 +267,7 @@ func TestToFindingsSuggestionSetsFixStrategy(t *testing.T) {
 	group := testGroup("group0123456789a", 10)
 	group.Clones[0].Classification.Suggestion = "extract to a shared helper"
 
-	findings := finding.ToFindings(group, finding.Options{})
+	findings := ToFindings(group, Options{})
 	if findings[0].FixStrategy != gofinding.FixStrategySuggest {
 		t.Errorf(
 			"FixStrategy = %q, want %q when a suggestion exists",
@@ -289,7 +288,7 @@ func TestToFindingsSuggestionSetsFixStrategy(t *testing.T) {
 func TestToFindingsRelatedLinksAllSiblings(t *testing.T) {
 	group := testGroup("group0123456789a", 10)
 
-	findings := finding.ToFindings(group, finding.Options{})
+	findings := ToFindings(group, Options{})
 	if len(findings[0].Related) != 1 {
 		t.Fatalf("findings[0] has %d related refs, want 1 sibling", len(findings[0].Related))
 	}
@@ -313,7 +312,7 @@ func TestToFindingsRelatedLinksAllSiblings(t *testing.T) {
 
 	single := domain.NewProcessedCloneGroup("solo", group.Clones[:1])
 
-	soloFindings := finding.ToFindings(single, finding.Options{})
+	soloFindings := ToFindings(single, Options{})
 	if soloFindings[0].Related != nil {
 		t.Errorf("single-clone finding has %d related refs, want none", len(soloFindings[0].Related))
 	}
@@ -325,7 +324,7 @@ func TestToReportValidates(t *testing.T) {
 		testGroup("groupbcdef01234567", 40),
 	}
 
-	report := finding.ToReport(groups, finding.Options{Version: "test"})
+	report := ToReport(groups, Options{Version: "test"})
 	if err := report.Validate(); err != nil {
 		t.Fatalf("Report.Validate() = %v, want nil", err)
 	}
@@ -340,7 +339,7 @@ func TestReportGroupFindingsReconstructsCloneGroups(t *testing.T) {
 		testGroup("groupbcdef01234567", 40),
 	}
 
-	report := finding.ToReport(groups, finding.Options{Version: "test"})
+	report := ToReport(groups, Options{Version: "test"})
 
 	grouped := report.GroupFindings()
 	if len(grouped) != len(groups) {
@@ -348,7 +347,7 @@ func TestReportGroupFindingsReconstructsCloneGroups(t *testing.T) {
 	}
 
 	for _, group := range groups {
-		wantID := finding.GroupIDOf(group)
+		wantID := GroupIDOf(group)
 
 		findings, ok := grouped[wantID]
 		if !ok {
@@ -388,7 +387,7 @@ func TestSARIFRoundTripPreservesGroupID(t *testing.T) {
 		testGroup("groupbcdef01234567", 40),
 	}
 
-	report := finding.ToReport(groups, finding.Options{Version: "test"})
+	report := ToReport(groups, Options{Version: "test"})
 
 	data, err := report.ToSARIF()
 	if err != nil {
@@ -417,26 +416,26 @@ func TestSARIFRoundTripPreservesGroupID(t *testing.T) {
 	}
 
 	for _, group := range groups {
-		ids, ok := byGroup[finding.GroupIDOf(group)]
+		ids, ok := byGroup[GroupIDOf(group)]
 		if !ok {
-			t.Errorf("SARIF round-trip lost group %q", finding.GroupIDOf(group))
+			t.Errorf("SARIF round-trip lost group %q", GroupIDOf(group))
 
 			continue
 		}
 
 		if len(ids) != len(group.Clones) {
 			t.Errorf("group %q carries %d findings after round-trip, want %d",
-				finding.GroupIDOf(group), len(ids), len(group.Clones))
+				GroupIDOf(group), len(ids), len(group.Clones))
 		}
 	}
 }
 
 // TestToLSPRoundTripPreservesGroupID is issue #1's third verification
-// criterion: finding.ToLSP() round-trip preserves GroupID via Data.GroupID.
+// criterion: ToLSP() round-trip preserves GroupID via Data.GroupID.
 func TestToLSPRoundTripPreservesGroupID(t *testing.T) {
 	group := testGroup("group0123456789a", 10)
 
-	for i, f := range finding.ToFindings(group, finding.Options{Version: "test"}) {
+	for i, f := range ToFindings(group, Options{Version: "test"}) {
 		diag := f.ToLSP()
 		if diag.Data == nil {
 			t.Fatalf("findings[%d].ToLSP() has no Data payload", i)
@@ -456,7 +455,7 @@ func TestToLSPRoundTripPreservesGroupID(t *testing.T) {
 func TestFindingJSONCarriesGroupID(t *testing.T) {
 	group := testGroup("group0123456789a", 10)
 
-	data, err := json.Marshal(finding.ToFindings(group, finding.Options{Version: "test"})[0])
+	data, err := json.Marshal(ToFindings(group, Options{Version: "test"})[0])
 	if err != nil {
 		t.Fatalf("json.Marshal() = %v, want nil", err)
 	}
@@ -476,7 +475,7 @@ func TestToFindingsTagsCarryCategoryAndCloneType(t *testing.T) {
 	t.Parallel()
 
 	group := testGroup("tags0000000000001", 10)
-	findings := finding.ToFindings(group, finding.Options{Version: "test"})
+	findings := ToFindings(group, Options{Version: "test"})
 
 	wantPerFile := map[string]gofinding.Tag{
 		"a.go": "type-1",

@@ -1,4 +1,4 @@
-package finding_test
+package finding
 
 import (
 	"strconv"
@@ -8,7 +8,6 @@ import (
 	"github.com/LarsArtmann/art-dupl/config"
 	"github.com/LarsArtmann/art-dupl/domain"
 	"github.com/LarsArtmann/art-dupl/internal/jsonutil"
-	"github.com/LarsArtmann/art-dupl/printer/finding"
 	gofinding "github.com/larsartmann/go-finding"
 )
 
@@ -22,7 +21,7 @@ func legacyToFinding(
 	cl domain.ProcessedClone,
 	ids []gofinding.ID,
 	index int,
-	opts finding.Options,
+	opts Options,
 ) gofinding.Finding {
 	size := group.TotalTokenCount()
 
@@ -32,8 +31,8 @@ func legacyToFinding(
 	}
 
 	f := gofinding.NewFinding(
-		gofinding.RuleName(finding.RuleCloneDetected),
-		gofinding.ToolName(finding.ToolName),
+		gofinding.RuleName(RuleCloneDetected),
+		gofinding.ToolName(ToolName),
 		"Duplicate code: "+strconv.Itoa(size)+" tokens in "+strconv.Itoa(len(group.Clones))+" instances",
 		severityForLegacy(size, threshold),
 		positionOfLegacy(cl),
@@ -41,7 +40,7 @@ func legacyToFinding(
 	)
 
 	f.Category = gofinding.CategoryDuplication
-	f.GroupID = finding.GroupIDOf(group)
+	f.GroupID = GroupIDOf(group)
 
 	f.Tags = []gofinding.Tag{gofinding.Tag(gofinding.CategoryDuplication)}
 	if t := cl.Classification.CloneType; t != "" {
@@ -102,30 +101,30 @@ func rangeOfLegacy(cl domain.ProcessedClone) *gofinding.Range {
 func metadataOfLegacy(
 	group domain.ProcessedCloneGroup,
 	cl domain.ProcessedClone,
-	opts finding.Options,
+	opts Options,
 ) map[string]string {
 	metadata := map[string]string{
-		finding.MetadataKeyGroupSize:     strconv.Itoa(len(group.Clones)),
-		finding.MetadataKeyGroupTokens:   strconv.Itoa(group.TotalTokenCount()),
-		finding.MetadataKeyLines:         strconv.Itoa(cl.LineCount()),
-		finding.MetadataKeyCloneType:     string(cl.Classification.CloneType),
-		finding.MetadataKeyCategory:      string(cl.Classification.Category),
-		finding.MetadataKeyPriority:      string(cl.Classification.Priority),
-		finding.MetadataKeyActionability: string(cl.Classification.Actionability),
+		MetadataKeyGroupSize:     strconv.Itoa(len(group.Clones)),
+		MetadataKeyGroupTokens:   strconv.Itoa(group.TotalTokenCount()),
+		MetadataKeyLines:         strconv.Itoa(cl.LineCount()),
+		MetadataKeyCloneType:     string(cl.Classification.CloneType),
+		MetadataKeyCategory:      string(cl.Classification.Category),
+		MetadataKeyPriority:      string(cl.Classification.Priority),
+		MetadataKeyActionability: string(cl.Classification.Actionability),
 	}
 
 	if opts.DetectionMethod != "" {
-		metadata[finding.MetadataKeyDetectionMethod] = opts.DetectionMethod
+		metadata[MetadataKeyDetectionMethod] = opts.DetectionMethod
 	}
 
 	if cl.Classification.NonActionablePattern != "" {
-		metadata[finding.MetadataKeyNonActionablePattern] = cl.Classification.NonActionablePattern
+		metadata[MetadataKeyNonActionablePattern] = cl.Classification.NonActionablePattern
 	}
 
 	if cl.Classification.GenericsCandidate {
-		metadata[finding.MetadataKeyGenericsCandidate] = "true"
+		metadata[MetadataKeyGenericsCandidate] = "true"
 		if cl.Classification.GenericsHint != "" {
-			metadata[finding.MetadataKeyGenericsHint] = cl.Classification.GenericsHint
+			metadata[MetadataKeyGenericsHint] = cl.Classification.GenericsHint
 		}
 	}
 
@@ -165,15 +164,15 @@ func TestBuilderConversionIsByteIdenticalToLegacyConstruction(t *testing.T) {
 	}
 
 	for _, group := range groups {
-		opts := finding.Options{Version: "test", Threshold: 5, DetectionMethod: "semantic"}
+		opts := Options{Version: "test", Threshold: 5, DetectionMethod: "semantic"}
 
-		built := finding.ToFindings(group, opts)
+		built := ToFindings(group, opts)
 
 		ids := make([]gofinding.ID, 0, len(group.Clones))
 		for _, cl := range group.Clones {
 			ids = append(ids, gofinding.GenerateID(
-				gofinding.ToolName(finding.ToolName),
-				gofinding.RuleName(finding.RuleCloneDetected),
+				gofinding.ToolName(ToolName),
+				gofinding.RuleName(RuleCloneDetected),
 				gofinding.Position{
 					File:   gofinding.FilePath(cl.Filename),
 					Line:   cl.LineStart,
@@ -264,7 +263,7 @@ func TestBuilderRejectsMalformedConstruction(t *testing.T) {
 	t.Run("adapter output passes validation", func(t *testing.T) {
 		t.Parallel()
 
-		for _, f := range finding.ToFindings(testGroup("valid1234567890", 10), finding.Options{Threshold: 5}) {
+		for _, f := range ToFindings(testGroup("valid1234567890", 10), Options{Threshold: 5}) {
 			if err := f.Validate(); err != nil {
 				t.Fatalf("adapter finding must validate: %v", err)
 			}

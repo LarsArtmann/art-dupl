@@ -1,4 +1,4 @@
-package finding_test
+package finding
 
 import (
 	"context"
@@ -10,7 +10,6 @@ import (
 	"testing"
 
 	"github.com/LarsArtmann/art-dupl/domain"
-	"github.com/LarsArtmann/art-dupl/printer/finding"
 	gofinding "github.com/larsartmann/go-finding"
 )
 
@@ -27,7 +26,7 @@ func acceptNone(domain.ProcessedCloneGroup) bool { return false }
 func TestAcceptedGroupFindingsCarryInSourceSuppression(t *testing.T) {
 	group := testGroup("accept0123456789ab", 10)
 
-	findings := finding.ToFindings(group, finding.Options{
+	findings := ToFindings(group, Options{
 		Version:                "test",
 		EmitSuppressedAccepted: true,
 		Accepted:               acceptAll,
@@ -49,9 +48,9 @@ func TestAcceptedGroupFindingsCarryInSourceSuppression(t *testing.T) {
 				f.ID, f.Suppression.Kind, gofinding.SuppressionInSource)
 		}
 
-		if f.Suppression.Rule != gofinding.RuleName(finding.RuleCloneDetected) {
+		if f.Suppression.Rule != gofinding.RuleName(RuleCloneDetected) {
 			t.Errorf("finding %q: Suppression.Rule = %q, want %q",
-				f.ID, f.Suppression.Rule, finding.RuleCloneDetected)
+				f.ID, f.Suppression.Rule, RuleCloneDetected)
 		}
 
 		if f.Suppression.Reason != "//art-dupl:accept directive" {
@@ -70,11 +69,11 @@ func TestAcceptedGroupFindingsCarryInSourceSuppression(t *testing.T) {
 func TestUnacceptedGroupStaysUnsuppressed(t *testing.T) {
 	group := testGroup("plain0123456789ab", 10)
 
-	for name, opts := range map[string]finding.Options{
+	for name, opts := range map[string]Options{
 		"predicate declines": {EmitSuppressedAccepted: true, Accepted: acceptNone},
 		"nil predicate":      {EmitSuppressedAccepted: true},
 	} {
-		findings := finding.ToFindings(group, opts)
+		findings := ToFindings(group, opts)
 
 		for _, f := range findings {
 			if f.Suppression != nil {
@@ -94,9 +93,9 @@ func TestUnacceptedGroupStaysUnsuppressed(t *testing.T) {
 func TestSuppressionRoundTripsViaSARIFIncludeSuppressed(t *testing.T) {
 	group := testGroup("round0123456789ab", 10)
 
-	report := finding.ToReport(
+	report := ToReport(
 		[]domain.ProcessedCloneGroup{group},
-		finding.Options{
+		Options{
 			Version:                "test",
 			EmitSuppressedAccepted: true,
 			Accepted:               acceptAll,
@@ -118,8 +117,8 @@ func TestSuppressionRoundTripsViaSARIFIncludeSuppressed(t *testing.T) {
 	}
 
 	for _, f := range imported {
-		if f.GroupID != finding.GroupIDOf(group) {
-			t.Errorf("imported finding %q GroupID = %q, want %q", f.ID, f.GroupID, finding.GroupIDOf(group))
+		if f.GroupID != GroupIDOf(group) {
+			t.Errorf("imported finding %q GroupID = %q, want %q", f.ID, f.GroupID, GroupIDOf(group))
 		}
 
 		if f.Suppression == nil {
@@ -162,9 +161,9 @@ func TestSuppressionRoundTripsViaSARIFIncludeSuppressed(t *testing.T) {
 func TestEmitSuppressedAcceptedOffIsByteIdentical(t *testing.T) {
 	group := testGroup("guard0123456789ab", 10)
 
-	baseline := finding.ToFindings(group, finding.Options{Version: "test"})
+	baseline := ToFindings(group, Options{Version: "test"})
 
-	flagOff := finding.ToFindings(group, finding.Options{
+	flagOff := ToFindings(group, Options{
 		Version:                "test",
 		EmitSuppressedAccepted: false,
 		// A predicate that WOULD accept the group: if the flag-off path
