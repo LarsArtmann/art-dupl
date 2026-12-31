@@ -2,16 +2,13 @@ package cmd
 
 import (
 	"context"
-	"fmt"
 	"io"
-	"path/filepath"
 	"time"
 
 	"github.com/LarsArtmann/art-dupl/config"
 	"github.com/LarsArtmann/art-dupl/detection"
 	errors "github.com/LarsArtmann/art-dupl/errors"
 	"github.com/LarsArtmann/art-dupl/job"
-	"github.com/LarsArtmann/art-dupl/pkg/logger"
 	"github.com/LarsArtmann/art-dupl/syntax"
 	"github.com/LarsArtmann/art-dupl/syntax/golang"
 	"github.com/LarsArtmann/gogenfilter/v3"
@@ -260,6 +257,9 @@ func sendMatch(ctx context.Context, ch chan<- syntax.Match, match syntax.Match) 
 	}
 }
 
+// combinedModeLabel names the combined mode in its type-load progress lines.
+const combinedModeLabel = "Combined mode"
+
 // loadCombinedTypeData loads type information once and derives both hash
 // dispositions from the single go/packages load. Falls back to syntax-only
 // (nil, nil) on load failure, in which case both passes produce identical
@@ -271,41 +271,13 @@ func loadCombinedTypeData(
 	verbose bool,
 	workers int,
 ) (golang.TypeAwareData, golang.TypeAwareData) {
-	goFiles := make([]string, 0, len(allFiles))
-
-	for _, f := range allFiles {
-		if filepath.Ext(f) == ".go" {
-			goFiles = append(goFiles, f)
-		}
-	}
-
-	if len(goFiles) == 0 {
-		return nil, nil
-	}
-
-	const label = "Combined mode"
-
-	fmt.Fprintf(stderr, "🔍 %s: loading type information for %d Go files...\n", label, len(goFiles))
-
-	progress := newTypeLoadProgress(ctx, stderr, label, typeLoadOptions{verbose: verbose, workers: workers})
-
-	typeLoadStart := time.Now()
-
-	typeData, err := golang.LoadTypeAwareDataWithOptions(ctx, goFiles, golang.TypeLoadOptions{
-		Observer: progress.observer,
-		Workers:  workers,
+	typeData := loadGoFilesTypeData(ctx, stderr, allFiles, combinedModeLabel, typeLoadOptions{
+		verbose: verbose,
+		workers: workers,
 	})
-
-	job.RecordStage(ctx, job.PhaseTypeLoad, time.Since(typeLoadStart))
-	if err != nil {
-		if ctx.Err() == nil {
-			logger.Default.Error("combined mode type loading failed, falling back to syntax-only", "err", err)
-		}
-
+	if typeData == nil {
 		return nil, nil
 	}
-
-	progress.reportSkipped()
 
 	return typeData, typeData.WithEraseHash(true)
 }
