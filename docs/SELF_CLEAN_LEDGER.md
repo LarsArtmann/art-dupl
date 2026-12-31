@@ -474,8 +474,8 @@ at 1283 detected). Both judged; zero harmful duplication found.
 
 ### Notes
 
-- The four ledger-only groups are recorded with `LEDGER_DIFF_SCAN_ARGS="-t 1" scripts/ledger-diff.sh --record`, so the next plain `-t 1` diff lists only what is new; the default `-t 1 --type-aware` diff has nothing to record.
-- The same session closed three `--timing` accounting gaps that this sweep exposed (the user's report showed 25.7 s of `ingest` with no `type-load` row on the stale binary; the current tree recorded no `ingest` in combined mode, no `search-wait` under `--json-out`, and summed two concurrent searches into a row labelled wall). The record is the AGENTS.md `--timing` bullet.
+- The four ledger-only groups are recorded with `LEDGER_DIFF_SCAN_ARGS="-t 1" scripts/ledger-diff.sh --record`, so the next plain `-t 1` diff lists only what is new; the default `-t 1 --type-aware` diff has nothing to record. The first recording showed a defect in the script: it read every `ledger-group` line for every scan, so the monthly diff reported the four plain-scan groups as `gone`. Each line now ends with `— scan `<flags>``, a diff reads only the lines of its own scan (untagged means the default scan), and the self-test grew from 19 to 23 checks with its cross-scan check canaried.
+- The same session closed three `--timing` accounting gaps that this sweep exposed (the request's report showed `ingest 25.677s` with no `type-load` row, on a PATH binary built on 2026-12-19; the current tree recorded no `ingest` in combined mode, no `search-wait` under `--json-out`, and summed two concurrent searches into a row labelled wall). The record is the AGENTS.md `--timing` bullet.
 
 ## 2026-12-31 — ledger-diff record
 
