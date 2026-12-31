@@ -15,7 +15,7 @@ import (
 // findTran applies. If findTran's binary-search branch had an off-by-one,
 // this would disagree on high-fanout states.
 //
-//art-dupl:accept naive reference oracle: the parity test needs a lookup that shares nothing with findTran
+// art-dupl:accept naive reference oracle: the parity test needs a lookup that shares nothing with findTran
 func referenceFindTran(s *state, data []TokenValue, c TokenValue) *tran {
 	for i := range s.trans {
 		if data[s.trans[i].start] == c {
