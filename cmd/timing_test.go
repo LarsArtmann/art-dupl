@@ -84,6 +84,72 @@ func timingReportValue(report, label string) string {
 	return ""
 }
 
+// hasTimingRow reports whether the timing report has a stage row for stage.
+func hasTimingRow(report, stage string) bool {
+	for line := range strings.SplitSeq(report, "\n") {
+		if strings.HasPrefix(line, "  "+stage+" ") {
+			return true
+		}
+	}
+
+	return false
+}
+
+// timingSubRow reports whether the timing report lists label as a sub-row of
+// base: a row indented under the base stage's row, before the next stage.
+func timingSubRow(report, base, label string) bool {
+	lines := strings.Split(report, "\n")
+
+	inBase := false
+	for _, line := range lines {
+		switch {
+		case strings.HasPrefix(line, "  "+base+" "):
+			inBase = true
+		case strings.HasPrefix(line, "  ") && !strings.HasPrefix(line, "       "):
+			inBase = false
+		case inBase && strings.HasPrefix(strings.TrimSpace(line), label+" "):
+			return true
+		}
+	}
+
+	return false
+}
+
+// TestTimingJSONOutRunRecordsSearchWait pins that a --json-out run files the
+// wait for the search under search-wait: the drain of the match stream is
+// where such a run waits, and it belongs to the output phase. The phase used
+// to start after the drain, so the wait was recorded nowhere.
+func TestTimingJSONOutRunRecordsSearchWait(t *testing.T) {
+	tmpDir := t.TempDir()
+
+	createDuplicateTestFiles(t, tmpDir)
+
+	cmd := NewRootCommand()
+	AddFlags(cmd)
+	cmd.SetArgs([]string{
+		flagKeyThreshold, "10", "--timing", "--quiet",
+		"--json-out", filepath.Join(t.TempDir(), "report.json"), tmpDir,
+	})
+
+	buf := &bytes.Buffer{}
+	cmd.SetOut(buf)
+	cmd.SetErr(buf)
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("runCmd() error = %v", err)
+	}
+
+	out := buf.String()
+
+	if !hasTimingRow(out, job.PhaseSearchWait) {
+		t.Errorf("--json-out run recorded no search-wait row:\n%s", out)
+	}
+
+	if !hasTimingRow(out, job.PhasePrint) {
+		t.Errorf("--json-out run recorded no print row:\n%s", out)
+	}
+}
+
 // TestTimingDisabledByDefault verifies no timing output appears without the
 // flag, so default runs stay clean.
 func TestTimingDisabledByDefault(t *testing.T) {
@@ -163,6 +229,64 @@ func TestPrintStageTimingReportRowOrder(t *testing.T) {
 		if i > 0 && lineOf[stage] <= lineOf[rows[i-1]] {
 			t.Errorf("stage %q printed before %q:\n%s", rows[i-1], stage, out)
 		}
+	}
+}
+
+// TestPrintStageTimingReportListsPassRowsUnderTheirStage requires the
+// labeled sub-rows of a stage under that stage's row, label-sorted, and never
+// under a later stage.
+func TestPrintStageTimingReportListsPassRowsUnderTheirStage(t *testing.T) {
+	stages := map[string]time.Duration{
+		job.StageCrawl:                                 10 * time.Millisecond,
+		job.StageParse:                                 150 * time.Millisecond,
+		job.LabeledStage(job.StageParse, "type-erased"):  70 * time.Millisecond,
+		job.LabeledStage(job.StageParse, "type-aware"):  80 * time.Millisecond,
+		job.StageSerialize:                             30 * time.Millisecond,
+		job.LabeledStage(job.StageSerialize, "orphan"): time.Millisecond,
+	}
+
+	var (
+		before runtime.MemStats
+		after  runtime.MemStats
+	)
+
+	buf := &bytes.Buffer{}
+	printStageTimingReport(buf, stages, nil, &before, &after)
+
+	out := buf.String()
+	lines := strings.Split(out, "\n")
+
+	lineOf := func(needle string) int {
+		t.Helper()
+
+		for i, line := range lines {
+			if strings.HasPrefix(line, needle) {
+				return i
+			}
+		}
+
+		return -1
+	}
+
+	parse := lineOf("  " + job.StageParse + " ")
+	aware := lineOf("       type-aware ")
+	erased := lineOf("       type-erased ")
+	serialize := lineOf("  " + job.StageSerialize + " ")
+
+	if parse < 0 || aware < 0 || erased < 0 || serialize < 0 {
+		t.Fatalf("stage or pass rows missing from report:\n%s", out)
+	}
+
+	if !(parse < aware && aware < erased && erased < serialize) {
+		t.Errorf("pass rows must follow the parse row, type-aware first, before serialize:\n%s", out)
+	}
+
+	if lineOf("orphan") >= 0 {
+		t.Errorf("a sub-row whose stage is absent must not print:\n%s", out)
+	}
+
+	if strings.Count(out, "(parse/serialize/tree-build sum active time across workers;") != 1 {
+		t.Errorf("the report header must print once:\n%s", out)
 	}
 }
 
@@ -356,6 +480,24 @@ func TestShortenStart(t *testing.T) {
 	}
 }
 
+// writeGoModule writes a one-file Go module into dir.
+func writeGoModule(t *testing.T, dir string) {
+	t.Helper()
+
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatalf("mkdir %s: %v", dir, err)
+	}
+
+	goMod := fmt.Sprintf("module example.com/%s\n\ngo 1.27\n", filepath.Base(dir))
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goMod), 0o600); err != nil {
+		t.Fatalf("write go.mod: %v", err)
+	}
+
+	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte("package main\n\nfunc main() {}\n"), 0o600); err != nil {
+		t.Fatalf("write main.go: %v", err)
+	}
+}
+
 // TestTimingListsEveryTypeLoadModule runs --type-aware --timing over a tree
 // with two Go modules and requires one row per module under the type-load
 // phase: on a 41-module tree that phase used to be a single two-hour number.
@@ -363,19 +505,7 @@ func TestTimingListsEveryTypeLoadModule(t *testing.T) {
 	root := t.TempDir()
 
 	for _, mod := range []string{"alpha", "beta"} {
-		dir := filepath.Join(root, mod)
-		if err := os.MkdirAll(dir, 0o700); err != nil {
-			t.Fatalf("mkdir %s: %v", dir, err)
-		}
-
-		goMod := fmt.Sprintf("module example.com/%s\n\ngo 1.27\n", mod)
-		if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goMod), 0o600); err != nil {
-			t.Fatalf("write go.mod: %v", err)
-		}
-
-		if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte("package main\n\nfunc main() {}\n"), 0o600); err != nil {
-			t.Fatalf("write main.go: %v", err)
-		}
+		writeGoModule(t, filepath.Join(root, mod))
 	}
 
 	cmd := NewRootCommand()
@@ -419,5 +549,49 @@ func TestTimingListsEveryTypeLoadModule(t *testing.T) {
 
 	if ticks != 2 {
 		t.Errorf("got %d progress ticks, want 2\noutput:\n%s", ticks, out)
+	}
+}
+
+// TestTimingCombinedModeRecordsIngestAndPassRows runs combined mode with
+// --timing and requires the ingest row (the phase the type load sits in, which
+// combined mode used not to record at all) and one sub-row per pass under the
+// parse, serialize and tree-build stages, whose sums span both passes.
+func TestTimingCombinedModeRecordsIngestAndPassRows(t *testing.T) {
+	root := t.TempDir()
+
+	for _, mod := range []string{"alpha", "beta"} {
+		writeGoModule(t, filepath.Join(root, mod))
+	}
+
+	cmd := NewRootCommand()
+	AddFlags(cmd)
+	cmd.SetArgs([]string{"--type-aware", "--suggest-generics", "--timing", "--quiet", root})
+
+	buf := &bytes.Buffer{}
+	cmd.SetOut(buf)
+	cmd.SetErr(buf)
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("runCmd() error = %v", err)
+	}
+
+	out := buf.String()
+
+	for _, stage := range []string{job.PhaseTypeLoad, job.PhaseIngest, job.PhaseSearch, job.PhaseTotal} {
+		if !hasTimingRow(out, stage) {
+			t.Errorf("combined mode timing report has no %q row:\n%s", stage, out)
+		}
+	}
+
+	for _, stage := range []string{job.StageParse, job.StageSerialize, job.StageTreeBuild} {
+		for _, pass := range []string{"type-aware", "type-erased"} {
+			if !timingSubRow(out, stage, pass) {
+				t.Errorf("no %q row under %q; the two passes must be told apart:\n%s", pass, stage, out)
+			}
+		}
+	}
+
+	if timingSubRow(out, job.StageCrawl, "type-aware") {
+		t.Errorf("the crawl runs once for both passes and has no pass rows:\n%s", out)
 	}
 }
