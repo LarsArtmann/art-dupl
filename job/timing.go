@@ -177,7 +177,7 @@ func (s *StageTiming) RecordSpan(stage string, start, end time.Time) {
 
 	span, ok := s.spans[stage]
 	if !ok {
-	s.spans[stage] = stageSpan{start: start, end: end}
+		s.spans[stage] = stageSpan{start: start, end: end}
 
 		return
 	}
