@@ -264,6 +264,14 @@ EOF
 		set -e
 	}
 
+	# run_at executes the script on the fixture under other scan flags.
+	run_at() {
+		set +e
+		out=$(LEDGER_DIFF_SCAN_ARGS="$1" bash "$0" --root "$fixture" --ledger "$book" 2>&1)
+		rc=$?
+		set -e
+	}
+
 	# passed counts one passed check.
 	passed() {
 		checks=$((checks + 1))
@@ -306,10 +314,22 @@ EOF
 		bail "the ledger must hold exactly $shown ledger-group line(s)"
 	fi
 	passed "the ledger holds one machine-readable line per group"
+	# Every record names the scan its keys belong to.
+	# shellcheck disable=SC2016  # the backticks are literal ledger syntax
+	if [ "$(grep -c -F -- ' — scan `-t 1`' "$book")" -ne "$shown" ]; then
+		bail "every ledger-group line must carry the scan tag"
+	fi
+	passed "every recorded line names its scan"
 
 	run
 	check "the recorded clone is no longer new" 0
 	holds "the second run has nothing to judge" "new: 0 | gone: 0"
+
+	# A hash depends on the hashing policy, so another scan shares no keys.
+	run_at "-t 1 --type-aware"
+	check "a group recorded under another scan does not count here" 1
+	holds "it is new for that scan, and nothing is gone" "new: $shown | gone: 0"
+	holds "the other scan has nothing recorded" "for this scan: 0 |"
 
 	run --json "$work/first-scan.json" --ledger "$work/EMPTY.md"
 	check "a stored document against an empty ledger is new again" 1
