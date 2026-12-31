@@ -1,6 +1,6 @@
 # How to Use art-dupl - A Practical Guide
 
-**Last Updated:** 2026-12-18 (provider section names the coverage evidence, run properties and relative IDs; Stage Timing section with the measured Kubernetes example; `--json-out` on `check` and `stats`; `--timing` module rows)
+**Last Updated:** 2026-12-31 (Stage Timing: the combined-mode pass rows and the `search-wait` row of a `--json-out` run; previous, 2026-12-18: provider section names the coverage evidence, run properties and relative IDs; Stage Timing section with the measured Kubernetes example; `--json-out` on `check` and `stats`; `--timing` module rows)
 
 This guide provides practical examples and workflows for using **art-dupl** effectively in real-world scenarios.
 
@@ -361,6 +361,33 @@ art-dupl --timing --type-aware ./src
   cost, not the output.
 - `peak memory` is the high-water mark of the process's resident memory (Linux
   and macOS; omitted on Windows).
+
+Combined mode (`--type-aware` with `--suggest-generics`) runs two passes over
+one type load, and the report tells them apart: one indented row per pass
+under `parse`, `serialize` and `tree-build`, beside their sum. `search` is
+one wall span over both searches, which run at the same time, so the phase
+rows add up to `total`.
+
+```bash
+art-dupl --timing --type-aware --suggest-generics ./src
+# ⏱️  Stage timing:
+#      (parse/serialize/tree-build sum active time across workers; phases are wall and may overlap)
+#      (indented pass rows are one pass's share of the stage above them)
+#   crawl         108ms   wall; includes back-pressure while feeding parsers
+#   parse         1.311s  active, summed across workers
+#        type-aware        652ms
+#        type-erased       659ms
+#   type-load     37.318s  wall; go/packages type check (--type-aware/--suggest-generics)
+#   ingest        37.661s  wall; type-load + crawl+parse+serialize+build overlapped
+#   search        5.332s   wall; includes print back-pressure
+#   search-wait   5.332s   wall; output phase waiting for the search to finish
+#   print         249ms    wall; formatting and writing after the last match arrived
+#   total         43.253s  wall
+```
+
+A `--json-out` run records `search-wait` as well: its output phase starts by
+draining the match stream, and until 2026-12-31 that wait was recorded
+nowhere.
 
 Benchmark baselines committed under `docs/benchmarks/` use this report;
 allocation counts (not wall time) are the deterministic comparison metric
