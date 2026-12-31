@@ -143,10 +143,11 @@ func formatStageDuration(d time.Duration) string {
 }
 
 // printStageTimingReport writes the per-stage table, the per-module type-load
-// rows, and the allocation and memory counters. Active stages sum
-// goroutine-local time and can exceed the total when workers run in parallel;
-// phase rows are wall-clock and can overlap where the pipeline streams
-// concurrently.
+// rows, the per-pass rows, and the allocation and memory counters. Active
+// stages sum goroutine-local time and can exceed the total when workers run in
+// parallel; phase rows are wall-clock and can overlap where the pipeline
+// streams concurrently. A stage recorded under a stage label (combined mode's
+// two passes) lists one indented row per pass under its sum.
 func printStageTimingReport(
 	w io.Writer,
 	stages map[string]time.Duration,
@@ -155,6 +156,10 @@ func printStageTimingReport(
 ) {
 	_, _ = fmt.Fprintln(w, "⏱️  Stage timing:")
 	_, _ = fmt.Fprintln(w, "     (parse/serialize/tree-build sum active time across workers; phases are wall and may overlap)")
+
+	if hasPassRows(stages) {
+		_, _ = fmt.Fprintln(w, "     (indented pass rows are one pass's share of the stage above them)")
+	}
 
 	for _, stage := range timingStageOrder {
 		d, ok := stages[stage]
@@ -168,6 +173,8 @@ func printStageTimingReport(
 		if stage == job.PhaseTypeLoad {
 			printTypeLoadRows(w, typeLoads)
 		}
+
+		printPassRows(w, stage, stages)
 	}
 
 	objects := after.Mallocs - before.Mallocs
@@ -190,6 +197,43 @@ func printStageTimingReport(
 	if peak := peakResidentBytes(); peak > 0 {
 		_, _ = fmt.Fprintf(w, "  peak memory: %s resident (process high-water mark)\n", humanize.IBytes(peak))
 	}
+}
+
+// hasPassRows reports whether any stage of the snapshot was recorded under a
+// stage label.
+func hasPassRows(stages map[string]time.Duration) bool {
+	for _, stage := range timingStageOrder {
+		if passesOf(stage, stages) != nil {
+			return true
+		}
+	}
+
+	return false
+}
+
+// printPassRows lists the labeled sub-stages of stage under its row, one
+// indented row per pass, sorted by name so the report does not depend on map
+// order.
+func printPassRows(w io.Writer, stage string, stages map[string]time.Duration) {
+	for _, pass := range passesOf(stage, stages) {
+		_, _ = fmt.Fprintf(w, "       %-12s %10s\n", pass, formatStageDuration(stages[job.LabeledStage(stage, pass)]))
+	}
+}
+
+// passesOf returns the names of the passes stage was recorded under, sorted,
+// or nil when the stage has no pass rows.
+func passesOf(stage string, stages map[string]time.Duration) []string {
+	var passes []string
+
+	for name := range stages {
+		if job.IsLabeledStage(name, stage) {
+			passes = append(passes, name[len(stage)+2:len(name)-1])
+		}
+	}
+
+	slices.Sort(passes)
+
+	return passes
 }
 
 // printTypeLoadRows lists the per-module type loads under the type-load row,
