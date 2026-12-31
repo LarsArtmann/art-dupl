@@ -20,15 +20,15 @@ Your tree differs. Measure it.
 `--timing` prints one row per stage after the report. Active rows are summed
 over all workers and can exceed the total; wall rows overlap each other.
 
-| Row           | What it counts                                                                                     |
-| ------------- | -------------------------------------------------------------------------------------------------- |
-| `crawl`       | walking the tree, and the pauses while the parsers work through the files                           |
-| `parse`       | parsing, summed over all workers                                                                  |
-| `type-load`   | the type check of `--type-aware` and `--suggest-generics`, one row per module follows               |
-| `ingest`      | crawl, type load, parse, serialize and tree build, overlapped (both passes in combined mode)        |
-| `search`      | the suffix-tree walk and the consumer that turns matches into clone groups, as one wall span       |
-| `search-wait` | the part of the output phase spent waiting for the last match                                      |
-| `print`       | formatting and writing after the last match arrived                                                |
+| Row           | What it counts                                                                               |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| `crawl`       | walking the tree, and the pauses while the parsers work through the files                    |
+| `parse`       | parsing, summed over all workers                                                             |
+| `type-load`   | the type check of `--type-aware` and `--suggest-generics`, one row per module follows        |
+| `ingest`      | crawl, type load, parse, serialize and tree build, overlapped (both passes in combined mode) |
+| `search`      | the suffix-tree walk and the consumer that turns matches into clone groups, as one wall span |
+| `search-wait` | the part of the output phase spent waiting for the last match                                |
+| `print`       | formatting and writing after the last match arrived                                          |
 
 In combined mode (`--type-aware` with `--suggest-generics`) `parse`, `serialize`
 and `tree-build` list one indented row per pass under their sum. The wall rows
