@@ -137,7 +137,7 @@ func spawnCloneDetection(
 			}
 		}
 
-		job.RecordStage(ctx, job.PhaseSearch, time.Since(searchStart))
+		job.RecordSpan(ctx, job.PhaseSearch, searchStart, time.Now())
 	}()
 
 	return duplChan

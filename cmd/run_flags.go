@@ -189,6 +189,11 @@ func runStandardAnalysis(
 		return ctx.Err()
 	}
 
+	// The output phase starts here: a --json-out run consumes the match stream
+	// first in drainMatches, so the phase clock starts before that drain or
+	// the wait for the search would be recorded nowhere.
+	printStart := time.Now()
+
 	// A second render target (--json-out) needs the match stream once more, so
 	// the single analysis is buffered and replayed instead of re-run: the
 	// crawl and detection phases are the expensive part, not rendering.
@@ -246,8 +251,6 @@ func runStandardAnalysis(
 
 	suppression := buildSuppressionConfig(mergedConfig)
 	suppression.GenericDecls = genericDecls
-
-	printStart := time.Now()
 
 	err = printDupls(
 		ctx,
